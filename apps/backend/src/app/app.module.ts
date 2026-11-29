@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { ConfigModule, HealthModule, NpmModule, PluginGeneratorModule } from "./modules/index.js";
+import { ConfigModule, HealthModule, NpmModule, PluginGeneratorModule, VulnerabilityModule } from "./modules/index.js";
 
 @Module({
 	imports: [
@@ -17,6 +17,7 @@ import { ConfigModule, HealthModule, NpmModule, PluginGeneratorModule } from "./
 		// DebugModule, //! Disabled due problems to debug ConfigModule Plugin
 		PluginGeneratorModule,
 		NpmModule,
+		VulnerabilityModule,
 		HealthModule
 		// StaticModule, //! Disabled due problems to debug ConfigModule Plugin in DebugModule
 	],
