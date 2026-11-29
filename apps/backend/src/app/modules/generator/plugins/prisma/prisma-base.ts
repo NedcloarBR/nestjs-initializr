@@ -35,7 +35,8 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 
 	private generateBaseTemplates(): void {
 		const templates = PrismaBaseTemplates(
-			this.ctx.metadata.database.find((db) => db.module === "prisma")?.prismaType || "postgres"
+			this.ctx.metadata.database.find((db) => db.module === "prisma")?.prismaType || "postgres",
+			this.moduleFormat
 		);
 		this.createFile(templates.prismaConfig.name, templates.prismaConfig.path, templates.prismaConfig.content);
 

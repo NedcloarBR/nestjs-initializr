@@ -8,7 +8,8 @@ import { NestJSPrismaTemplates } from "./templates/nestjs-prisma.templates";
 	description: "Prisma ORM integration for database management using nestjs-prisma",
 	priority: 800,
 	conflicts: ["prisma-standalone"],
-	dependencies: ["docker"]
+	dependencies: ["docker"],
+	nestVersions: ["11"]
 })
 export class NestJSPrismaPlugin extends PrismaBasePlugin {
 	public shouldActivate(ctx: GeneratorContext): boolean {

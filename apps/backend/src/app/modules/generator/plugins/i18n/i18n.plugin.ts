@@ -43,7 +43,7 @@ export class I18nPlugin extends BasePlugin {
 
 		this.createFile(translationTemplate.name, translationTemplate.path, translationTemplate.content);
 
-		this.replaceInFile("", "nest-cli.json", i18nFileUpdates.nestCliJson.replacer, i18nFileUpdates.nestCliJson.content);
+		this.addAsset("modules/i18n/locales/**/*");
 
 		this.replaceInFile(
 			"src",

@@ -48,6 +48,17 @@ export class TestRunnerPlugin extends BasePlugin {
 		}
 	}
 
+	/**
+	 * Jest scripts load `--env-file=.env.test`; it is created from the final .env,
+	 * which other plugins only finish writing through file updates.
+	 */
+	protected onAfterGenerate(): void {
+		if (this.testRunner !== "jest") return;
+
+		const env = this.ctx.files.get("/.env");
+		this.ctx.files.set("/.env.test", { name: ".env.test", path: "", content: env?.content ?? "" });
+	}
+
 	private generateVitest(): void {
 		this.addDevPkg("vitest");
 		this.addDevPkg("vite-tsconfig-paths");

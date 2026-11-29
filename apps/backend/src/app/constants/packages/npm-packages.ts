@@ -1,7 +1,7 @@
 export const NPM_DEPENDENCIES = {
 	fastify: {
 		name: "fastify",
-		version: "5.3.0"
+		version: "^5.3.0"
 	},
 	"@nestjs/platform-fastify": {
 		name: "@nestjs/platform-fastify",
@@ -9,11 +9,15 @@ export const NPM_DEPENDENCIES = {
 	},
 	express: {
 		name: "express",
-		version: "^4.21.2"
+		version: "^5.1.0"
 	},
 	"@nestjs/platform-express": {
 		name: "@nestjs/platform-express",
 		version: "^11.0.20"
+	},
+	"@nestjs/platform-node": {
+		name: "@nestjs/platform-node",
+		version: "^12.6.3"
 	},
 	"@nestjs/common": {
 		name: "@nestjs/common",
@@ -113,7 +117,7 @@ export const NPM_DEPENDENCIES = {
 	},
 	"@apollo/server": {
 		name: "@apollo/server",
-		version: "^4.12.1"
+		version: "^5.5.2"
 	},
 	graphql: {
 		name: "graphql",
@@ -121,7 +125,11 @@ export const NPM_DEPENDENCIES = {
 	},
 	"@as-integrations/fastify": {
 		name: "@as-integrations/fastify",
-		version: "^2.1.1"
+		version: "^3.1.0"
+	},
+	"@as-integrations/express5": {
+		name: "@as-integrations/express5",
+		version: "^1.1.2"
 	},
 	"nestjs-i18n": {
 		name: "nestjs-i18n",
@@ -272,11 +280,11 @@ export const DEV_NPM_DEPENDENCIES = {
 	},
 	"@vitest/ui": {
 		name: "@vitest/ui",
-		version: "3.2.2"
+		version: "^3.2.2"
 	},
 	"@vitest/coverage-v8": {
 		name: "@vitest/coverage-v8",
-		version: "3.2.2"
+		version: "^3.2.2"
 	},
 	husky: {
 		name: "husky",

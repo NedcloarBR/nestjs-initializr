@@ -1,14 +1,6 @@
-import { NPM_DEPENDENCIES } from "./npm-packages";
+import type { NestVersion } from "../nest-versions";
+import { type ResolvedPackage, resolvePackage } from "./resolve-package";
 
-export const fastifyPackages = [
-	{
-		name: NPM_DEPENDENCIES["@nestjs/platform-fastify"].name,
-		version: NPM_DEPENDENCIES["@nestjs/platform-fastify"].version,
-		dev: false
-	},
-	{
-		name: NPM_DEPENDENCIES.fastify.name,
-		version: NPM_DEPENDENCIES.fastify.version,
-		dev: false
-	}
-];
+export function getFastifyPackages(nestVersion: NestVersion): ResolvedPackage[] {
+	return [resolvePackage("@nestjs/platform-fastify", nestVersion), resolvePackage("fastify", nestVersion)];
+}

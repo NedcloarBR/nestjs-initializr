@@ -89,6 +89,9 @@ export class NecordCommand {
 `.trim()
 };
 
+/** Import line of necord.config.ts that the necord-* plugins use to add their own imports */
+export const NECORD_CONFIG_IMPORT_ANCHOR = 'import type { NecordModuleOptions } from "necord";';
+
 export const necordConfigTemplate = {
 	name: "necord.config.ts",
 	path: "src/modules/necord",
@@ -96,7 +99,7 @@ export const necordConfigTemplate = {
 import { Injectable, Inject } from "@nestjs/common";
 import { ConfigService } from "@/modules/config/config.service";
 import { Services } from "@/constants/services";
-import type { NecordModuleOptions } from "necord";
+${NECORD_CONFIG_IMPORT_ANCHOR}
 import { IntentsBitField } from 'discord.js';
 
 @Injectable()

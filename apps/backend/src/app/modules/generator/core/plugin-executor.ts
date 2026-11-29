@@ -9,6 +9,7 @@ import type {
 	PluginResult,
 	Script
 } from "@/app/common/interfaces";
+import { getNestVersion } from "./compatibility";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginContainer } from "./plugin-container";
 
@@ -19,6 +20,8 @@ export interface ExecutionResult {
 	rootFolders: string[];
 	success: boolean;
 	errors: string[];
+	/** True when generation was rejected because of the user's selection (not an internal failure) */
+	invalidSelection?: boolean;
 }
 
 /**
@@ -60,10 +63,10 @@ export class PluginExecutor {
 			return !plugin.shouldActivate || plugin.shouldActivate?.(ctx) !== false;
 		});
 
-		const depErrors = this.validateActivePlugins(activePlugins, moduleNames);
+		const depErrors = this.validateActivePlugins(activePlugins, moduleNames, ctx);
 		if (depErrors.length > 0) {
-			this.logger.error(`❌ Plugin validation failed: ${depErrors.join(", ")}`);
-			return this.emptyResult(depErrors);
+			this.logger.warn(`❌ Plugin validation failed: ${depErrors.join(", ")}`);
+			return { ...this.emptyResult(depErrors), invalidSelection: true };
 		}
 
 		const pluginNames = activePlugins.map((p) => this.getPluginDisplayName(p));
@@ -194,13 +197,22 @@ export class PluginExecutor {
 	}
 
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Function is complex but necessary for validating plugin dependencies and conflicts
-	private validateActivePlugins(activePlugins: IGeneratorPlugin[], moduleNames: string[]): string[] {
+	private validateActivePlugins(
+		activePlugins: IGeneratorPlugin[],
+		moduleNames: string[],
+		ctx: GeneratorContext
+	): string[] {
 		const errors: string[] = [];
 		const activeNames = new Set(activePlugins.map((p) => this.getPluginName(p)));
+		const nestVersion = getNestVersion(ctx.metadata);
 
 		for (const plugin of activePlugins) {
 			const metadata = this.container.getMetadataForInstance(plugin);
 			if (!metadata) continue;
+
+			if (metadata.nestVersions && !metadata.nestVersions.includes(nestVersion)) {
+				errors.push(`Plugin "${metadata.name}" does not support NestJS ${nestVersion}`);
+			}
 
 			for (const dep of metadata.dependencies || []) {
 				if (!(activeNames.has(dep) || moduleNames.includes(dep))) {
@@ -292,7 +304,7 @@ export class PluginExecutor {
 
 		const sourceFile = project.createSourceFile("temp.module.ts", fileContent, { overwrite: true });
 
-		if (importString !== undefined) {
+		if (importString) {
 			const existingImport = sourceFile
 				.getImportDeclarations()
 				.find((d) => d.getModuleSpecifierValue() === "@/modules");

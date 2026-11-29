@@ -9,14 +9,20 @@ export function i18nModuleTemplate(withConfigModule: boolean) {
 		content: `
 import { Module } from "@nestjs/common";
 import { AcceptLanguageResolver, I18nModule, QueryResolver, HeaderResolver } from "nestjs-i18n";
-${withConfigModule ? 'import { I18nConfig } from "./i18n.config";' : 'import path from "node:path";'}
+${
+	withConfigModule
+		? 'import { Services } from "@/constants/services";\nimport type { ConfigService } from "@/modules/config/config.service";\nimport { I18nConfig } from "./i18n.config";'
+		: 'import path from "node:path";'
+}
 
 @Module({
   imports: [
     I18nModule.${
 			withConfigModule
 				? `forRootAsync({
-      useClass: I18nConfig,
+      imports: [],
+      useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions(),
+      inject: [Services.Config],
       resolvers: [
         { use: QueryResolver, options: ["lang", "locale", "language"] },
         AcceptLanguageResolver,
@@ -108,10 +114,6 @@ export const translationTemplate = {
 };
 
 export const i18nFileUpdates = {
-	nestCliJson: {
-		replacer: '"compilerOptions": {',
-		content: '"compilerOptions": { "assets": [{ "include": "modules/i18n/locales/**/*", "watchAssets": true }],'
-	},
 	appServiceImport: {
 		replacer: 'import { Injectable } from "@nestjs/common";',
 		content: 'import { Injectable } from "@nestjs/common";\nimport { I18nContext, I18nService } from "nestjs-i18n";'

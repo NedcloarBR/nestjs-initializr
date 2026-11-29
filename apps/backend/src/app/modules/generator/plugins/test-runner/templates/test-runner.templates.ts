@@ -17,7 +17,8 @@ const config: Config = {
   }),
   testRegex: testRegexMap[scope],
   transform: {
-    '^.+\\\\.(t|j)s$': 'ts-jest',
+    // 151002: "hybrid module kind" warning emitted for module: nodenext (NestJS 12 tsconfig)
+    '^.+\\\\.(t|j)s$': ['ts-jest', { diagnostics: { ignoreCodes: [151002] } }],
   },
   collectCoverageFrom: ['**/*.(t|j)s'],
   coverageDirectory: '../coverage',

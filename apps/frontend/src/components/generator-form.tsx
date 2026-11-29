@@ -8,9 +8,20 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { generate, loadConfig } from "@/actions";
 import { getDebugSession } from "@/actions/debug";
-import { extraFields, nodeVersions, packageManagers } from "@/constants";
+import {
+	defaultNestVersion,
+	extraFields,
+	mainTypeLabels,
+	mainTypeNestVersions,
+	mainTypes,
+	moduleFormats,
+	nestVersions,
+	packageManagers,
+	supportedNodeVersions
+} from "@/constants";
 import { databaseModules } from "@/constants/modules";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
+import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
 import type { ConfigStructure } from "@/types/config";
 import type { GeneratorFormDataType } from "@/types/form";
@@ -47,6 +58,8 @@ import {
 
 function configToFormData(data: ConfigStructure) {
 	return {
+		nestVersion: data.nestVersion ?? "11",
+		moduleFormat: data.moduleFormat ?? "cjs",
 		mainType: data.mainType,
 		projectName: data.packageJson.name,
 		projectDescription: data.packageJson.description,
@@ -72,7 +85,9 @@ export function GeneratorForm() {
 	const defaultValues: GeneratorFormDataType = {
 		projectName: t("FormSchema.projectName.default"),
 		projectDescription: t("FormSchema.projectDescription.default"),
-		nodeVersion: "20",
+		nestVersion: defaultNestVersion,
+		moduleFormat: "cjs",
+		nodeVersion: "22",
 		mainType: "fastify",
 		packageManager: "npm",
 		modules: [],
@@ -100,6 +115,8 @@ export function GeneratorForm() {
 	const [debugIsOpen, setDebugIsOpen] = useState(false);
 	const [dataToDebug, setDataToDebug] = useState<GeneratorFormDataType>(defaultValues);
 	const modules = form.watch("modules");
+	const nestVersion = form.watch("nestVersion");
+	useCompatibilityGuard(form);
 
 	useEffect(() => {
 		if (isOpenExtraPackageModal && packages.length === 0) {
@@ -161,7 +178,7 @@ export function GeneratorForm() {
 									<p className="text-muted-foreground text-sm">{t("Metadata.meta_description")}</p>
 								</div>
 
-								<div className="h-[580px] rounded-lg border border-border/50 bg-muted/50 p-3">
+								<div className="h-[580px] overflow-y-auto rounded-lg border border-border/50 bg-muted/50 p-3">
 									<div className="space-y-4 pr-4">
 										<FormField
 											name="projectName"
@@ -191,6 +208,75 @@ export function GeneratorForm() {
 										/>
 
 										<FormField
+											name="nestVersion"
+											control={form.control}
+											render={({ field }) => (
+												<FormItem className="space-y-2">
+													<FormLabel className="font-medium text-sm">{t("Metadata.nestVersion")}</FormLabel>
+													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
+														{nestVersions.map((version) => (
+															<FormControl key={version}>
+																<Label
+																	htmlFor={`nest-${version}`}
+																	className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all hover:bg-accent ${
+																		field.value === version
+																			? "border-primary bg-primary/5 text-primary"
+																			: "border-border"
+																	}`}>
+																	<RadioGroupItem className="sr-only" value={version} id={`nest-${version}`} />
+																	<span className="font-medium text-sm">v{version}</span>
+																</Label>
+															</FormControl>
+														))}
+													</RadioGroup>
+												</FormItem>
+											)}
+										/>
+
+										<FormField
+											name="moduleFormat"
+											control={form.control}
+											render={({ field }) => (
+												<FormItem className="space-y-2">
+													<FormLabel className="font-medium text-sm">{t("Metadata.moduleFormat")}</FormLabel>
+													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
+														{moduleFormats.map((format) => {
+															const disabled = format === "esm" && nestVersion !== "12";
+															return (
+																<FormControl key={format}>
+																	<Tooltip>
+																		<TooltipTrigger asChild>
+																			<Label
+																				htmlFor={`format-${format}`}
+																				className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all ${
+																					disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent"
+																				} ${
+																					field.value === format
+																						? "border-primary bg-primary/5 text-primary"
+																						: "border-border"
+																				}`}>
+																				<RadioGroupItem
+																					className="sr-only"
+																					value={format}
+																					id={`format-${format}`}
+																					disabled={disabled}
+																				/>
+																				<span className="font-medium text-sm">
+																					{t(`Metadata.moduleFormats.${format}`)}
+																				</span>
+																			</Label>
+																		</TooltipTrigger>
+																		{disabled && <TooltipContent>{t("Metadata.requiresNest12")}</TooltipContent>}
+																	</Tooltip>
+																</FormControl>
+															);
+														})}
+													</RadioGroup>
+												</FormItem>
+											)}
+										/>
+
+										<FormField
 											name="nodeVersion"
 											control={form.control}
 											render={({ field }) => (
@@ -200,7 +286,7 @@ export function GeneratorForm() {
 														onValueChange={field.onChange}
 														value={field.value}
 														className="flex flex-wrap gap-2">
-														{nodeVersions.map((version) => (
+														{supportedNodeVersions[nestVersion].map((version) => (
 															<div key={version} className="flex items-center">
 																<FormControl>
 																	<Label
@@ -228,30 +314,35 @@ export function GeneratorForm() {
 												<FormItem className="space-y-2">
 													<FormLabel className="font-medium text-sm">{t("Metadata.mainType")}</FormLabel>
 													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
-														<FormControl>
-															<Label
-																htmlFor="fastify"
-																className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all hover:bg-accent ${
-																	field.value === "fastify"
-																		? "border-primary bg-primary/5 text-primary"
-																		: "border-border"
-																}`}>
-																<RadioGroupItem className="sr-only" value="fastify" id="fastify" />
-																<span className="font-medium text-sm">Fastify</span>
-															</Label>
-														</FormControl>
-														<FormControl>
-															<Label
-																htmlFor="express"
-																className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all hover:bg-accent ${
-																	field.value === "express"
-																		? "border-primary bg-primary/5 text-primary"
-																		: "border-border"
-																}`}>
-																<RadioGroupItem className="sr-only" value="express" id="express" />
-																<span className="font-medium text-sm">Express</span>
-															</Label>
-														</FormControl>
+														{mainTypes.map((type) => {
+															const disabled = !mainTypeNestVersions[type].includes(nestVersion);
+															return (
+																<FormControl key={type}>
+																	<Tooltip>
+																		<TooltipTrigger asChild>
+																			<Label
+																				htmlFor={type}
+																				className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all ${
+																					disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent"
+																				} ${
+																					field.value === type
+																						? "border-primary bg-primary/5 text-primary"
+																						: "border-border"
+																				}`}>
+																				<RadioGroupItem
+																					className="sr-only"
+																					value={type}
+																					id={type}
+																					disabled={disabled}
+																				/>
+																				<span className="font-medium text-sm">{mainTypeLabels[type]}</span>
+																			</Label>
+																		</TooltipTrigger>
+																		{disabled && <TooltipContent>{t("Metadata.requiresNest12")}</TooltipContent>}
+																	</Tooltip>
+																</FormControl>
+															);
+														})}
 													</RadioGroup>
 												</FormItem>
 											)}

@@ -107,4 +107,25 @@ describe("TestRunnerPlugin", () => {
 			expect(names).not.toContain("jest.config.ts");
 		});
 	});
+
+	describe("afterGenerate()", () => {
+		it("creates .env.test from the final .env for jest (scripts use --env-file=.env.test)", async () => {
+			const ctx = makeContext({ testRunner: "jest" });
+			await plugin.generate(ctx);
+			ctx.files.set("/.env", { name: ".env", path: "", content: "PORT=3000" });
+
+			await plugin.afterGenerate(ctx);
+
+			expect(ctx.files.get("/.env.test")).toEqual({ name: ".env.test", path: "", content: "PORT=3000" });
+		});
+
+		it("does not create .env.test for vitest", async () => {
+			const ctx = makeContext({ testRunner: "vitest" });
+			await plugin.generate(ctx);
+
+			await plugin.afterGenerate(ctx);
+
+			expect(ctx.files.has("/.env.test")).toBe(false);
+		});
+	});
 });

@@ -1,3 +1,4 @@
+import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates";
 /**
  * Necord Pagination templates - Paginated embeds for Discord bots
  */
@@ -94,9 +95,9 @@ export const necordPaginationConfigIntegration = {
 	importString: {
 		path: "src/modules/necord",
 		name: "necord.config.ts",
-		replacer: 'import { NecordModule } from "necord";',
-		content:
-			'import { NecordModule } from "necord";\nimport type { NecordPaginationOptions } from "@necord/pagination";'
+		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
+		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
+import type { NecordPaginationOptions } from "@necord/pagination";`
 	},
 	configFunction: {
 		path: "src/modules/necord",

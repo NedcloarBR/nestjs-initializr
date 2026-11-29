@@ -1,4 +1,4 @@
-export function PrismaBaseTemplates(type: string) {
+export function PrismaBaseTemplates(type: string, moduleFormat: "cjs" | "esm" = "cjs") {
 	const databaseProviders: Record<string, string> = {
 		postgres: "postgresql://postgres:password@localhost:5432/mydb"
 	};
@@ -59,7 +59,7 @@ export default defineConfig({
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
-  moduleFormat    = "cjs"
+  moduleFormat    = "${moduleFormat}"
 }
 
 datasource db {

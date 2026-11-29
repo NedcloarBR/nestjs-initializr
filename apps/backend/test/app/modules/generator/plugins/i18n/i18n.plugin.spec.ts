@@ -43,12 +43,11 @@ describe("I18nPlugin", () => {
 			expect(result.packages.map((p) => p.name)).toContain("nestjs-i18n");
 		});
 
-		it("adds file updates for nest-cli.json", async () => {
+		it("registers the locales folder as a nest-cli asset", async () => {
 			const ctx = makeContext({ modules: ["i18n"] });
-			const result = await plugin.generate(ctx);
+			await plugin.generate(ctx);
 
-			const updates = result.fileUpdates.filter((u) => u.fileName === "nest-cli.json");
-			expect(updates.length).toBeGreaterThan(0);
+			expect(ctx.state.get("nest-cli:assets")).toEqual(["modules/i18n/locales/**/*"]);
 		});
 
 		it("adds file updates for app.service.ts", async () => {
@@ -107,6 +106,16 @@ describe("I18nPlugin", () => {
 
 			const envUpdates = result.fileUpdates.filter((u) => u.fileName === ".env");
 			expect(envUpdates.length).toBeGreaterThan(0);
+		});
+
+		it("builds the options with a factory injecting the config service (nestjs-i18n does not register useClass)", async () => {
+			const ctx = makeContext({ modules: ["config", "i18n"] });
+			const result = await plugin.generate(ctx);
+
+			const module = result.files.find((f) => f.name === "i18n.module.ts")!.content;
+			expect(module).not.toContain("useClass");
+			expect(module).toContain("useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions()");
+			expect(module).toContain("inject: [Services.Config]");
 		});
 	});
 });

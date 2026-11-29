@@ -1,3 +1,4 @@
+import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates";
 /**
  * Necord Lavalink templates - Music player integration for Discord bots
  */
@@ -32,7 +33,8 @@ export const playCommandTemplate = {
 	path: "src/modules/necord/commands/play",
 	content: `
 import { Injectable, UseInterceptors } from "@nestjs/common";
-import { NecordLavalinkService, PlayerManager } from "@necord/lavalink";
+import { NecordLavalinkService } from "@necord/lavalink";
+import { LavalinkManager } from "lavalink-client";
 import { Context, Options, SlashCommand, SlashCommandContext } from "necord";
 import { QueryDto } from "./query.dto";
 import { SourceAutocompleteInterceptor } from "./source.autocomplete";
@@ -40,7 +42,7 @@ import { SourceAutocompleteInterceptor } from "./source.autocomplete";
 @Injectable()
 export class PlayCommand {
   public constructor(
-    private readonly playerManager: PlayerManager,
+    private readonly lavalinkManager: LavalinkManager,
     private readonly lavalinkService: NecordLavalinkService
   ) {}
 
@@ -53,8 +55,8 @@ export class PlayCommand {
     @Context() [interaction]: SlashCommandContext,
     @Options() { query, source }: QueryDto
   ) {
-    const player = this.playerManager.get(interaction.guild.id) ??
-      this.playerManager.create({
+    const player = this.lavalinkManager.getPlayer(interaction.guild.id) ??
+      this.lavalinkManager.createPlayer({
         ...this.lavalinkService.extractInfoForPlayer(interaction),
         selfDeaf: true,
         selfMute: false,
@@ -290,9 +292,9 @@ export const necordLavalinkConfigIntegration = {
 	importString: {
 		path: "src/modules/necord",
 		name: "necord.config.ts",
-		replacer: 'import { NecordModule } from "necord";',
-		content:
-			'import { NecordModule } from "necord";\nimport { JSONLocaleLoader } from "./JSONLocale.loader";\nimport type { NecordLavalinkModuleOptions } from "@necord/lavalink";'
+		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
+		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
+import type { NecordLavalinkModuleOptions } from "@necord/lavalink";`
 	},
 	configFunction: {
 		path: "src/modules/necord",

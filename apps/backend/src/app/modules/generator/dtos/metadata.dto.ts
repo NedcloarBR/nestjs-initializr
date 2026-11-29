@@ -1,6 +1,8 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
+import { MODULE_FORMATS, type ModuleFormat, NEST_VERSIONS, type NestVersion } from "@/app/constants/nest-versions";
+import { MAIN_TYPES, type MainType } from "@/app/constants/platforms";
 import type { ExtraNames, ModuleNames } from "@/types";
 import { DatabaseDTO } from "./database.dto";
 import { ExtraPackagesDTO } from "./extra-packages.dto";
@@ -8,9 +10,35 @@ import { PackageJsonMetadataDTO } from "./package-json-metadata.dto";
 
 export class MetadataDTO {
 	@IsString()
-	@IsIn(["express", "fastify"], { message: "Main type must be either 'express' or 'fastify'" })
-	@ApiProperty({ description: "The main framework type", example: "fastify" })
-	public readonly mainType!: "express" | "fastify";
+	@IsIn(MAIN_TYPES, { message: `Main type must be one of: ${MAIN_TYPES.join(", ")}` })
+	@ApiProperty({
+		description: "The HTTP platform (node requires NestJS 12)",
+		example: "fastify",
+		enum: MAIN_TYPES
+	})
+	public readonly mainType!: MainType;
+
+	@IsOptional()
+	@IsString()
+	@IsIn(NEST_VERSIONS, { message: `NestJS version must be one of: ${NEST_VERSIONS.join(", ")}` })
+	@ApiProperty({
+		description: "The NestJS major version (defaults to 11)",
+		example: "12",
+		enum: NEST_VERSIONS,
+		required: false
+	})
+	public readonly nestVersion?: NestVersion;
+
+	@IsOptional()
+	@IsString()
+	@IsIn(MODULE_FORMATS, { message: `Module format must be one of: ${MODULE_FORMATS.join(", ")}` })
+	@ApiProperty({
+		description: "The module format of the generated project (ESM requires NestJS 12; defaults to cjs)",
+		example: "esm",
+		enum: MODULE_FORMATS,
+		required: false
+	})
+	public readonly moduleFormat?: ModuleFormat;
 
 	@ValidateNested()
 	@Type(() => PackageJsonMetadataDTO)

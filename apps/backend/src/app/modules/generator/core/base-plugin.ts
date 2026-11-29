@@ -8,8 +8,13 @@ import type {
 	PluginResult,
 	Script
 } from "@/app/common/interfaces";
-import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "@/app/constants/packages";
+import type { ModuleFormat, NestVersion } from "@/app/constants/nest-versions";
+import { type DevNpmPackageKey, type NpmPackageKey, resolveDevPackage, resolvePackage } from "@/app/constants/packages";
+import type { MainType } from "@/app/constants/platforms";
 import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "@/types";
+import { getModuleFormat, getNestVersion } from "./compatibility";
+
+export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
 
 /**
  * Abstract base class for generator plugins
@@ -158,19 +163,17 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
-	 * Add a dependency by name (auto-fetches version from NPM_DEPENDENCIES)
+	 * Add a dependency by name (version resolved from NPM_DEPENDENCIES for the selected NestJS version)
 	 */
-	protected addPkg(name: keyof typeof NPM_DEPENDENCIES): void {
-		const pkg = NPM_DEPENDENCIES[name];
-		this._packages.push({ name: pkg.name, version: pkg.version, dev: false });
+	protected addPkg(name: NpmPackageKey): void {
+		this._packages.push(resolvePackage(name, this.nestVersion));
 	}
 
 	/**
-	 * Add a dev dependency by name (auto-fetches version from DEV_NPM_DEPENDENCIES)
+	 * Add a dev dependency by name (version resolved from DEV_NPM_DEPENDENCIES for the selected NestJS version)
 	 */
-	protected addDevPkg(name: keyof typeof DEV_NPM_DEPENDENCIES): void {
-		const pkg = DEV_NPM_DEPENDENCIES[name];
-		this._packages.push({ name: pkg.name, version: pkg.version, dev: true });
+	protected addDevPkg(name: DevNpmPackageKey): void {
+		this._packages.push(resolveDevPackage(name, this.nestVersion));
 	}
 
 	/**
@@ -204,6 +207,17 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
+	 * Register a glob (relative to sourceRoot) that `nest build` must copy to dist.
+	 * The core plugin writes the collected globs into nest-cli.json after all plugins ran.
+	 */
+	protected addAsset(include: string): void {
+		const assets = this.getState<string[]>(NEST_CLI_ASSETS_STATE) ?? [];
+		if (!assets.includes(include)) {
+			this.setState(NEST_CLI_ASSETS_STATE, [...assets, include]);
+		}
+	}
+
+	/**
 	 * Set module constants for integration
 	 */
 	protected setConstants(constants: PluginConstants): void {
@@ -232,9 +246,9 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
-	 * Get the main type (fastify or express)
+	 * Get the main type (fastify, express or node)
 	 */
-	protected get mainType(): "fastify" | "express" {
+	protected get mainType(): MainType {
 		return this.ctx.metadata.mainType;
 	}
 
@@ -250,6 +264,34 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	 */
 	protected get isExpress(): boolean {
 		return this.mainType === "express";
+	}
+
+	/**
+	 * Check if using the native node:http adapter (@nestjs/platform-node)
+	 */
+	protected get isNode(): boolean {
+		return this.mainType === "node";
+	}
+
+	/**
+	 * Get the selected NestJS major version
+	 */
+	protected get nestVersion(): NestVersion {
+		return getNestVersion(this.ctx.metadata);
+	}
+
+	/**
+	 * Get the module format of the generated project
+	 */
+	protected get moduleFormat(): ModuleFormat {
+		return getModuleFormat(this.ctx.metadata);
+	}
+
+	/**
+	 * Check if the generated project is ESM
+	 */
+	protected get isEsm(): boolean {
+		return this.moduleFormat === "esm";
 	}
 
 	/**

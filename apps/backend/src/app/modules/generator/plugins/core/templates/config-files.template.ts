@@ -1,4 +1,11 @@
+import type { ModuleFormat, NestVersion } from "@/app/constants/nest-versions";
 import type { StaticTemplate } from "@/types";
+
+export interface ConfigFilesOptions {
+	nestVersion: NestVersion;
+	moduleFormat: ModuleFormat;
+	testRunner?: "jest" | "vitest";
+}
 
 export const nestCliTemplate: StaticTemplate = {
 	name: "nest-cli.json",
@@ -28,6 +35,7 @@ export const tsconfigTemplate: StaticTemplate = {
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
@@ -44,15 +52,70 @@ export const tsconfigTemplate: StaticTemplate = {
 `.trim()
 };
 
+/**
+ * Root-level .ts files (jest/vitest/prisma configs) must stay out of the build,
+ * otherwise tsc's computed rootDir becomes "." and the output lands in dist/src.
+ */
 export const tsconfigBuildTemplate: StaticTemplate = {
 	name: "tsconfig.build.json",
 	path: "",
 	content: `
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src"
+  },
+  "include": ["src"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }
 `.trim()
 };
 
-export const configFilesTemplates: StaticTemplate[] = [nestCliTemplate, tsconfigTemplate, tsconfigBuildTemplate];
+/**
+ * TypeScript 6 (required by NestJS 12 schematics) deprecates `baseUrl` and `module: commonjs`
+ * and defaults `types` to `[]`, `strict` to `true` and `rootDir` to the tsconfig directory.
+ * `module: nodenext` emits CommonJS or ESM depending on package.json "type".
+ */
+function nest12TsconfigTemplate({ moduleFormat, testRunner }: ConfigFilesOptions): StaticTemplate {
+	const types = [
+		"node",
+		...(testRunner === "jest" ? ["jest"] : []),
+		...(testRunner === "vitest" ? ["vitest/globals"] : [])
+	];
+
+	const compilerOptions: Record<string, unknown> = {
+		module: "nodenext",
+		moduleResolution: "nodenext",
+		resolvePackageJsonExports: true,
+		esModuleInterop: true,
+		resolveJsonModule: true,
+		declaration: true,
+		removeComments: true,
+		emitDecoratorMetadata: true,
+		experimentalDecorators: true,
+		allowSyntheticDefaultImports: true,
+		target: "ES2023",
+		sourceMap: true,
+		outDir: "./dist",
+		incremental: true,
+		forceConsistentCasingInFileNames: true,
+		skipLibCheck: true,
+		strict: false,
+		types,
+		...(moduleFormat === "cjs" && { paths: { "@/*": ["./src/*"] } })
+	};
+
+	return {
+		name: "tsconfig.json",
+		path: "",
+		content: JSON.stringify({ compilerOptions }, null, 2)
+	};
+}
+
+export function configFilesTemplates(options: ConfigFilesOptions): StaticTemplate[] {
+	if (options.nestVersion === "11") {
+		return [nestCliTemplate, tsconfigTemplate, tsconfigBuildTemplate];
+	}
+
+	return [nestCliTemplate, nest12TsconfigTemplate(options), tsconfigBuildTemplate];
+}

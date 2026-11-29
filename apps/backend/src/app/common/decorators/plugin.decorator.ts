@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import type { NestVersion } from "@/app/constants/nest-versions";
 import type { PluginConstructor } from "../interfaces";
 
 export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
@@ -11,6 +12,8 @@ export interface PluginOptions {
 	dependencies?: string[];
 	conflicts?: string[];
 	priority?: number;
+	/** NestJS majors this plugin can generate code for (all versions when omitted) */
+	nestVersions?: NestVersion[];
 }
 
 /**

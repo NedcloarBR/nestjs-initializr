@@ -1,6 +1,6 @@
 import { Plugin } from "@/app/common";
 import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
+import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin";
 import { appTemplates, configFilesTemplates, mainTemplate, readmeTemplate } from "./templates";
 
 /**
@@ -31,7 +31,12 @@ export class CorePlugin extends BasePlugin {
 		const main = mainTemplate(this.mainType);
 		this.createFile(main.name, main.path, main.content);
 
-		for (const template of configFilesTemplates) {
+		const configFiles = configFilesTemplates({
+			nestVersion: this.nestVersion,
+			moduleFormat: this.moduleFormat,
+			testRunner: this.testRunner
+		});
+		for (const template of configFiles) {
 			this.createFile(template.name, template.path, template.content);
 		}
 
@@ -43,6 +48,19 @@ export class CorePlugin extends BasePlugin {
 		this.addScript("start", "nest start");
 		this.addScript("start:dev", "nest start --watch");
 		this.addScript("start:debug", "nest start --debug --watch");
-		this.addScript("start:prod", "node dist/main");
+		this.addScript("start:prod", this.nestVersion === "11" ? "node dist/main" : "node dist/main.js");
+	}
+
+	protected onAfterGenerate(): void {
+		const assets = this.getState<string[]>(NEST_CLI_ASSETS_STATE);
+		const nestCli = this.ctx.files.get("/nest-cli.json");
+		if (!(assets?.length && nestCli)) return;
+
+		const config = JSON.parse(nestCli.content);
+		config.compilerOptions = {
+			...config.compilerOptions,
+			assets: assets.map((include) => ({ include, watchAssets: true }))
+		};
+		nestCli.content = JSON.stringify(config, null, 2);
 	}
 }

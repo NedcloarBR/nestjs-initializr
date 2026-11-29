@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsIn, IsNotEmpty, IsOptional, IsString, Matches } from "class-validator";
+import { NODE_VERSIONS, type NodeVersion } from "@/app/constants/nest-versions";
 
 export class PackageJsonMetadataDTO {
 	@IsString()
@@ -14,7 +15,7 @@ export class PackageJsonMetadataDTO {
 	public readonly description?: string;
 
 	@IsString()
-	@IsIn(["20", "21", "22", "23", "24"], { message: "Node version must be one of the following: 20, 21, 22, 23, 24" })
+	@IsIn(NODE_VERSIONS, { message: `Node version must be one of the following: ${NODE_VERSIONS.join(", ")}` })
 	@ApiProperty({ description: "The Node.js version to use", example: "20" })
-	public readonly nodeVersion!: "20" | "21" | "22" | "23" | "24";
+	public readonly nodeVersion!: NodeVersion;
 }

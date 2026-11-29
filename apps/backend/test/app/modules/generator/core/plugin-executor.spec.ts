@@ -86,6 +86,11 @@ class ConflictBPlugin extends BasePlugin {
 	protected onGenerate(): void {}
 }
 
+@Plugin({ name: "nest-11-only", displayName: "Nest 11 Only", nestVersions: ["11"], priority: 50 })
+class Nest11OnlyPlugin extends BasePlugin {
+	protected onGenerate(): void {}
+}
+
 @Plugin({ name: "updater", displayName: "Updater", priority: 50 })
 class UpdaterPlugin extends BasePlugin {
 	protected onGenerate(): void {
@@ -249,6 +254,40 @@ describe("PluginExecutor", () => {
 				expect(result.success).toBe(false);
 				expect(result.errors.some((e) => e.includes("conflict"))).toBe(true);
 			});
+
+			it("flags dependency and conflict errors as an invalid selection", async () => {
+				const { executor } = makeExecutor([NeedsDepPlugin as PluginConstructor]);
+
+				const result = await executor.execute(makeContext(), ["needs-dep"]);
+
+				expect(result.invalidSelection).toBe(true);
+			});
+
+			it("rejects a plugin that does not support the selected NestJS version", async () => {
+				const { executor } = makeExecutor([Nest11OnlyPlugin as PluginConstructor]);
+
+				const result = await executor.execute(makeContext({ nestVersion: "12" }), ["nest-11-only"]);
+
+				expect(result.success).toBe(false);
+				expect(result.invalidSelection).toBe(true);
+				expect(result.errors).toContain('Plugin "nest-11-only" does not support NestJS 12');
+			});
+
+			it("runs a version-restricted plugin on a supported NestJS version", async () => {
+				const { executor } = makeExecutor([Nest11OnlyPlugin as PluginConstructor]);
+
+				const result = await executor.execute(makeContext({ nestVersion: "11" }), ["nest-11-only"]);
+
+				expect(result.success).toBe(true);
+			});
+
+			it("treats a missing nestVersion as NestJS 11", async () => {
+				const { executor } = makeExecutor([Nest11OnlyPlugin as PluginConstructor]);
+
+				const result = await executor.execute(makeContext(), ["nest-11-only"]);
+
+				expect(result.success).toBe(true);
+			});
 		});
 
 		describe("error handling", () => {
@@ -394,6 +433,34 @@ export class AppModule {}`
 
 				const appModule = ctx.files.get("src/app.module.ts")!;
 				expect(appModule.content).toContain("MyModule");
+			});
+
+			it("injects into the imports array without adding an import when constants.import is null", async () => {
+				@Plugin({ name: "array-only", displayName: "Array Only", priority: 50 })
+				class ArrayOnlyPlugin extends BasePlugin {
+					protected onGenerate(): void {
+						this.setConstants({
+							import: null as unknown as undefined,
+							importArray: "GraphQLModule.forRoot({})",
+							importIn: "src/app.module.ts"
+						});
+					}
+				}
+
+				const { executor } = makeExecutor([ArrayOnlyPlugin as PluginConstructor]);
+				const ctx = makeContext();
+				ctx.files.set("src/app.module.ts", {
+					path: "src",
+					name: "app.module.ts",
+					content: "import { Module } from '@nestjs/common';\n@Module({\n  imports: [],\n})\nexport class AppModule {}"
+				});
+
+				const result = await executor.execute(ctx, ["array-only"]);
+
+				expect(result.success).toBe(true);
+				const appModule = ctx.files.get("src/app.module.ts")!.content;
+				expect(appModule).toContain("imports: [GraphQLModule.forRoot({})]");
+				expect(appModule).not.toContain('from "@/modules"');
 			});
 		});
 	});
