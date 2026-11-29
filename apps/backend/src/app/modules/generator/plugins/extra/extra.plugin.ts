@@ -61,7 +61,12 @@ export class ExtraPlugin extends BasePlugin {
 
 		this.replaceInFile("src", "main.ts", templates.mainUpdate.replacer, templates.mainUpdate.content);
 
-		this.addPkg(this.isFastify ? "@fastify/compress" : "compression");
+		if (this.isFastify) {
+			this.addPkg("@fastify/compress");
+		} else {
+			this.addPkg("compression");
+			this.addDevPkg("@types/compression");
+		}
 	}
 
 	private setupValidation(): void {

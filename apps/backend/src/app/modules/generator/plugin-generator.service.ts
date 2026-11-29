@@ -4,6 +4,7 @@ import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
+import type { LinterFormatter } from "../../constants/linter-formatters.js";
 import { resolveNodeEngine } from "../../constants/nest-versions.js";
 import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
 import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
@@ -19,6 +20,18 @@ import type { MetadataDTO } from "./dtos/metadata.dto.js";
  * Plugins are auto-registered via @Plugin decorator
  * The plugins to execute are determined by metadata.modules from the frontend
  */
+/**
+ * Prettier-based projects get Biome's Prettier-compatible output in their style
+ * (Prettier defaults plus the generated .prettierrc), so their first `lint` does not flag every file.
+ */
+const PRETTIER_STYLE_ARGS = [
+	"--indent-style=space",
+	"--indent-width=2",
+	"--line-width=80",
+	"--javascript-formatter-quote-style=single",
+	"--trailing-commas=all"
+];
+
 @Injectable()
 export class PluginGeneratorService {
 	private readonly logger = new Logger(PluginGeneratorService.name);
@@ -75,7 +88,7 @@ export class PluginGeneratorService {
 
 		await this.generatePackageJson(basePath, metadata, result.packages, result.scripts);
 
-		if (!debugCleanup) await this.lintAndFormat(id);
+		if (!debugCleanup) await this.lintAndFormat(id, metadata.linterFormatter);
 
 		this.scheduleCleanup(id, debugCleanup);
 
@@ -118,13 +131,14 @@ export class PluginGeneratorService {
 		scripts: Script[]
 	): Promise<void> {
 		const nestVersion = getNestVersion(metadata);
+		const target = { nestVersion, nodeVersion: metadata.packageJson.nodeVersion };
 		const dependencies: Record<string, string> = {};
 		const devDependencies: Record<string, string> = {};
 
 		// Later sources override earlier ones: base -> platform -> plugins -> user's extra packages
 		const allPackages = [
-			...getCommonPackages(nestVersion),
-			...getPlatformPackages(metadata.mainType, nestVersion),
+			...getCommonPackages(target),
+			...getPlatformPackages(metadata.mainType, target),
 			...packages,
 			...(metadata.extraPackages ?? [])
 		];
@@ -265,7 +279,7 @@ export class PluginGeneratorService {
 			);
 	}
 
-	private async lintAndFormat(id: string): Promise<void> {
+	private async lintAndFormat(id: string, linterFormatter?: LinterFormatter): Promise<void> {
 		const dirPath = this.getPath(id);
 		const configPath = path.join(APP_ROOT, "assets", "biome.config.json");
 
@@ -302,7 +316,8 @@ export class PluginGeneratorService {
 		};
 
 		await runBiomeCommand(["lint", "--write"]);
-		await runBiomeCommand(["format", "--write"]);
+		const usesPrettier = linterFormatter === "eslint-prettier" || linterFormatter === "oxlint-prettier";
+		await runBiomeCommand(["format", "--write", ...(usesPrettier ? PRETTIER_STYLE_ARGS : [])]);
 
 		if (fs.existsSync(biomeTempModuleFile)) {
 			fs.renameSync(biomeTempModuleFile, biomeModuleFile);
@@ -311,9 +326,10 @@ export class PluginGeneratorService {
 
 	private resolvePackageManager(packageManager: string): string | undefined {
 		const versions: Record<string, string> = {
-			pnpm: "pnpm@10.29.1",
-			yarn: "yarn@4.9.2",
-			npm: "npm@10.9.2"
+			pnpm: "pnpm@10.34.9",
+			yarn: "yarn@4.19.0",
+			// npm 10.9's arborist crashes ("edgesOut") on the peer overrides some module combinations need
+			npm: "npm@11.21.3"
 		};
 
 		return versions[packageManager];
