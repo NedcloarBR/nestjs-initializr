@@ -20,9 +20,9 @@ jobs:
       - name: Greet first-time contributors
         uses: actions/first-interaction@v3
         with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          issue-message: |
-            Hi @{{author}} 👋
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          issue_message: |
+            Hi @${{ github.event.issue.user.login }} 👋
 
             Thank you for opening your first issue in this repository — we appreciate the report!
 
@@ -31,8 +31,8 @@ jobs:
             When possible, include reproduction steps, environment information (Node/Yarn/OS), and relevant logs or stack traces so we can triage faster.
 
             Maintainers will take a look soon. Thank you!
-          pr-message: |
-            Hi @{{author}} 👋
+          pr_message: |
+            Hi @${{ github.event.pull_request.user.login }} 👋
 
             Thanks for your first pull request — welcome and thank you for contributing!
 
