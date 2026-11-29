@@ -14,7 +14,8 @@ import { nestwhatsModuleTemplate, nestwhatsServiceTemplate } from "./templates";
 	name: "nestwhats",
 	displayName: "NestWhats",
 	description: "WhatsApp bot framework with whatsapp-web.js integration",
-	priority: 400
+	priority: 400,
+	nestVersions: ["11"]
 })
 export class NestWhatsPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {

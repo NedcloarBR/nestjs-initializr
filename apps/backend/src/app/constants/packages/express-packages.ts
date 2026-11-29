@@ -1,14 +1,6 @@
-import { NPM_DEPENDENCIES } from "./npm-packages";
+import type { NestVersion } from "../nest-versions";
+import { type ResolvedPackage, resolvePackage } from "./resolve-package";
 
-export const expressPackages = [
-	{
-		name: NPM_DEPENDENCIES["@nestjs/platform-express"].name,
-		version: NPM_DEPENDENCIES["@nestjs/platform-express"].version,
-		dev: false
-	},
-	{
-		name: NPM_DEPENDENCIES["express"].name,
-		version: NPM_DEPENDENCIES["express"].version,
-		dev: false
-	}
-];
+export function getExpressPackages(nestVersion: NestVersion): ResolvedPackage[] {
+	return [resolvePackage("@nestjs/platform-express", nestVersion), resolvePackage("express", nestVersion)];
+}

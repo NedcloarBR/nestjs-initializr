@@ -20,6 +20,7 @@ ${
     I18nModule.${
 			withConfigModule
 				? `forRootAsync({
+      imports: [],
       useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions(),
       inject: [Services.Config],
       resolvers: [

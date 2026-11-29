@@ -1,5 +1,6 @@
 import { applyDecorators, HttpStatus } from "@nestjs/common";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
+import { MODULE_FORMATS, NEST_VERSIONS } from "@/app/constants/nest-versions";
 
 export function ApiGenerateProject() {
 	return applyDecorators(
@@ -57,6 +58,16 @@ export function ApiGenerateConfig() {
 								enum: ["fastify", "express"],
 								description: "The HTTP adapter type for the NestJS application"
 							},
+							nestVersion: {
+								type: "string",
+								enum: [...NEST_VERSIONS],
+								description: "The NestJS major version (defaults to 11)"
+							},
+							moduleFormat: {
+								type: "string",
+								enum: [...MODULE_FORMATS],
+								description: "The module format of the generated project (esm requires NestJS 12)"
+							},
 							packageJson: {
 								type: "object",
 								properties: {
@@ -90,6 +101,8 @@ export function ApiGenerateConfig() {
 						},
 						example: {
 							mainType: "fastify",
+							nestVersion: "12",
+							moduleFormat: "cjs",
 							packageJson: {
 								name: "@organization/project-name",
 								description: "A NestJS project generated with NestJS Initializr",

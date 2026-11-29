@@ -1,12 +1,15 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "@/app/common";
-import { commonPackages, expressPackages, fastifyPackages } from "@/app/constants/packages";
+import { resolveNodeEngine } from "@/app/constants/nest-versions";
+import { getCommonPackages, getExpressPackages, getFastifyPackages } from "@/app/constants/packages";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core";
+import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility";
+import { transformToEsm } from "./core/esm-transformer";
 import type { MetadataDTO } from "./dtos/metadata.dto";
 
 /**
@@ -28,6 +31,11 @@ export class PluginGeneratorService {
 	 * @param id - Unique generation ID
 	 */
 	public async generate(metadata: MetadataDTO, id: string, debugCleanup = false): Promise<fs.ReadStream | string> {
+		const compatibilityErrors = validateCompatibility(metadata);
+		if (compatibilityErrors.length > 0) {
+			throw new BadRequestException(compatibilityErrors);
+		}
+
 		const ctx = createContext(id, metadata);
 		const basePath = this.getPath(id);
 
@@ -41,6 +49,10 @@ export class PluginGeneratorService {
 		}
 
 		const result = await this.executor.execute(ctx, selectedModules);
+
+		if (result.invalidSelection) {
+			throw new BadRequestException(result.errors);
+		}
 
 		if (!result.success) {
 			this.logger.error("Generation errors:", result.errors);
@@ -56,7 +68,9 @@ export class PluginGeneratorService {
 			result.files.push({ name: ".envexample", path: "", content: envFile.content });
 		}
 
-		this.writeFilesToDisk(basePath, result.files);
+		const files = getModuleFormat(metadata) === "esm" ? transformToEsm(result.files) : result.files;
+
+		this.writeFilesToDisk(basePath, files);
 
 		await this.generatePackageJson(basePath, metadata, result.packages, result.scripts);
 
@@ -66,7 +80,7 @@ export class PluginGeneratorService {
 
 		if (debugCleanup) return basePath;
 
-		const zipStream = await this.createZipFile(basePath, result.files, result.rootFolders, metadata.packageManager);
+		const zipStream = await this.createZipFile(basePath, files, result.rootFolders, metadata.packageManager);
 
 		return zipStream;
 	}
@@ -103,27 +117,25 @@ export class PluginGeneratorService {
 		packages: PackageDependency[],
 		scripts: Script[]
 	): Promise<void> {
+		const nestVersion = getNestVersion(metadata);
 		const packageJson: Record<string, unknown> = {
 			name: metadata.packageJson.name,
 			version: "1.0.0",
 			description: metadata.packageJson.description ?? "",
 			private: true,
+			...(getModuleFormat(metadata) === "esm" && { type: "module" }),
 			packageManager: this.resolvePackageManager(metadata.packageManager),
 			scripts: {} as Record<string, string>,
 			dependencies: {} as Record<string, string>,
 			devDependencies: {} as Record<string, string>,
 			engines: {
-				node: `>=${metadata.packageJson.nodeVersion}`
+				node: resolveNodeEngine(nestVersion, metadata.packageJson.nodeVersion)
 			}
 		};
 
-		for (const pkg of commonPackages) {
-			const target = pkg.dev ? "devDependencies" : "dependencies";
-			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-		}
-
-		const platformPackages = metadata.mainType === "fastify" ? fastifyPackages : expressPackages;
-		for (const pkg of platformPackages) {
+		const platformPackages =
+			metadata.mainType === "fastify" ? getFastifyPackages(nestVersion) : getExpressPackages(nestVersion);
+		for (const pkg of [...getCommonPackages(nestVersion), ...platformPackages]) {
 			const target = pkg.dev ? "devDependencies" : "dependencies";
 			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
 		}

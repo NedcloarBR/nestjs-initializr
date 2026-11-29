@@ -51,7 +51,10 @@ export class LinterFormatterPlugin extends BasePlugin {
 		this.createFile(
 			eslintPrettierTemplate.eslintConfig.name,
 			eslintPrettierTemplate.eslintConfig.path,
-			eslintPrettierTemplate.eslintConfig.content
+			eslintPrettierTemplate.eslintConfig.content.replace(
+				"sourceType: 'commonjs'",
+				`sourceType: '${this.isEsm ? "module" : "commonjs"}'`
+			)
 		);
 
 		this.addDevPkg("@eslint/eslintrc");
