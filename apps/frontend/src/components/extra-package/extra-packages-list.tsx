@@ -1,6 +1,7 @@
 import { Package } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useController, useFormContext } from "react-hook-form";
+import { useVulnerabilities } from "@/hooks/use-vulnerabilities";
 import type { SimpleNPMPackage } from "@/types/npm";
 import { ExtraPackage } from ".";
 
@@ -11,6 +12,7 @@ export function ExtraPackagesList() {
 		name: "extraPackages",
 		control
 	});
+	const reports = useVulnerabilities(field.value as SimpleNPMPackage[]);
 
 	return (
 		<div className="space-y-3">
@@ -26,7 +28,7 @@ export function ExtraPackagesList() {
 				</div>
 			)}
 			{(field.value as SimpleNPMPackage[]).map((pkg) => (
-				<ExtraPackage.Card key={pkg.name} packageData={pkg} />
+				<ExtraPackage.Card key={pkg.name} packageData={pkg} vulnerabilityReport={reports[pkg.name]} />
 			))}
 		</div>
 	);

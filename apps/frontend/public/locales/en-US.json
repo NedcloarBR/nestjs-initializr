@@ -201,6 +201,27 @@
 				"prod": "Production Dependency"
 			},
 			"search": "Search packages by..."
+		},
+		"Vulnerabilities": {
+			"found": "{count, plural, one {# known vulnerability} other {# known vulnerabilities}} (most severe: {severity})",
+			"more": "and {count} more",
+			"upgrade": "Upgrade to v{version}",
+			"fixedIn": "fixed in v{version}",
+			"noFix": "No fixed version yet.",
+			"severity": {
+				"critical": "critical",
+				"high": "high",
+				"moderate": "moderate",
+				"low": "low",
+				"unknown": "unknown"
+			},
+			"Dialog": {
+				"title": "Packages with known vulnerabilities",
+				"description": "{count, plural, one {# extra package has} other {# extra packages have}} known vulnerabilities in the selected version.",
+				"cancel": "Cancel",
+				"generateAnyway": "Generate anyway",
+				"upgradeAndGenerate": "Use fixed versions and generate"
+			}
 		}
 	},
 	"RecentHistory": {

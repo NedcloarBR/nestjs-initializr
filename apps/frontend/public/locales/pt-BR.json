@@ -203,6 +203,27 @@
 				"prod": "Dependência de Produção"
 			},
 			"search": "Pesquisar pacotes por..."
+		},
+		"Vulnerabilities": {
+			"found": "{count, plural, one {# vulnerabilidade conhecida} other {# vulnerabilidades conhecidas}} (mais grave: {severity})",
+			"more": "e mais {count}",
+			"upgrade": "Atualizar para v{version}",
+			"fixedIn": "corrigida na v{version}",
+			"noFix": "Ainda não há versão corrigida.",
+			"severity": {
+				"critical": "crítica",
+				"high": "alta",
+				"moderate": "moderada",
+				"low": "baixa",
+				"unknown": "desconhecida"
+			},
+			"Dialog": {
+				"title": "Pacotes com vulnerabilidades conhecidas",
+				"description": "{count, plural, one {# pacote extra tem} other {# pacotes extras têm}} vulnerabilidades conhecidas na versão escolhida.",
+				"cancel": "Cancelar",
+				"generateAnyway": "Gerar mesmo assim",
+				"upgradeAndGenerate": "Usar versões corrigidas e gerar"
+			}
 		}
 	},
 	"RecentHistory": {
