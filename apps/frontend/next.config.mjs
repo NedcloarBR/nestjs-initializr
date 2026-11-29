@@ -1,5 +1,4 @@
 //@ts-check
-import { composePlugins, withNx } from "@nx/next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
@@ -8,7 +7,7 @@ const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 const backendUrl = process.env.BACKEND_INTERNAL_URL || "http://localhost:9901";
 
 /**
- * @type {import("@nx/next/plugins/with-nx").WithNxOptions}
+ * @type {import("next").NextConfig}
  **/
 const nextConfig = {
 	output: "standalone",
@@ -26,11 +25,5 @@ const nextConfig = {
 	}
 };
 
-const plugins = [
-	// Add more Next.js plugins to this list if needed.
-	withNx,
-	withNextIntl
-];
-
 // biome-ignore lint/style/noDefaultExport: Next.js loads the config from the default export
-export default composePlugins(...plugins)(nextConfig);
+export default withNextIntl(nextConfig);

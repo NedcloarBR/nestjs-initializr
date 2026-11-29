@@ -53,3 +53,8 @@ vite.config.*.timestamp*
 vitest.config.*.timestamp*
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
+.nx/migrate-runs
+.claude/worktrees
+.claude/settings.local.json
+.nx/polygraph
+.nx/self-healing
