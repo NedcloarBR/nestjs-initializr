@@ -9,7 +9,10 @@ RUN corepack enable
 
 FROM base AS deps
 
+# Workspace manifests are part of the lockfile; without them the immutable install fails
 COPY package.json ./
+COPY apps/backend/package.json apps/backend/
+COPY apps/frontend/package.json apps/frontend/
 
 RUN yarn install --immutable
 
@@ -29,6 +32,9 @@ RUN yarn install
 
 
 FROM base AS runner
+
+# The app runs with node only; the bundled npm ships its own vulnerable dependencies
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 ENV NODE_ENV=production
 

@@ -41,7 +41,7 @@
 		"@radix-ui/react-slot": "^1.2.3",
 		"@radix-ui/react-switch": "^1.2.6",
 		"@radix-ui/react-tooltip": "^1.2.8",
-		"@scalar/nestjs-api-reference": "^1.0.5",
+		"@scalar/nestjs-api-reference": "^1.2.43",
 		"@socket.io/admin-ui": "^0.5.1",
 		"@tailwindcss/postcss": "^4.3.5",
 		"@xterm/addon-fit": "^0.11.0",
@@ -108,7 +108,7 @@
 		"jsdom": "^31.0.1",
 		"lint-staged": "^17.6.2",
 		"nx": "24.0.7",
-		"postcss": "8.5.6",
+		"postcss": "8.5.34",
 		"tailwindcss": "4.1.16",
 		"ts-node": "10.9.2",
 		"tslib": "^2.9.1",
@@ -119,5 +119,8 @@
 	},
 	"engines": {
 		"node": ">=24"
+	},
+	"resolutions": {
+		"next/postcss": "8.5.34"
 	}
 }
