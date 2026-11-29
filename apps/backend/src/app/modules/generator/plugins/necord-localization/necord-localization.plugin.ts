@@ -83,6 +83,7 @@ export class NecordLocalizationPlugin extends BasePlugin {
 
 	private setupConfigIntegration(): void {
 		this.createFile(jsonLocaleLoaderTemplate.name, jsonLocaleLoaderTemplate.path, jsonLocaleLoaderTemplate.content);
+		this.addAsset("common/localization/**/*");
 
 		const { importString, configFunction, envOptions, envValidator } = necordLocalizationConfigIntegration;
 

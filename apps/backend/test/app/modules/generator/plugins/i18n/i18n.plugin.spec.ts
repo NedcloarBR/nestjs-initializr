@@ -43,12 +43,11 @@ describe("I18nPlugin", () => {
 			expect(result.packages.map((p) => p.name)).toContain("nestjs-i18n");
 		});
 
-		it("adds file updates for nest-cli.json", async () => {
+		it("registers the locales folder as a nest-cli asset", async () => {
 			const ctx = makeContext({ modules: ["i18n"] });
-			const result = await plugin.generate(ctx);
+			await plugin.generate(ctx);
 
-			const updates = result.fileUpdates.filter((u) => u.fileName === "nest-cli.json");
-			expect(updates.length).toBeGreaterThan(0);
+			expect(ctx.state.get("nest-cli:assets")).toEqual(["modules/i18n/locales/**/*"]);
 		});
 
 		it("adds file updates for app.service.ts", async () => {

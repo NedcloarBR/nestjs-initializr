@@ -1,6 +1,6 @@
 import { Plugin } from "@/app/common";
 import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
+import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin";
 import { appTemplates, configFilesTemplates, mainTemplate, readmeTemplate } from "./templates";
 
 /**
@@ -44,5 +44,18 @@ export class CorePlugin extends BasePlugin {
 		this.addScript("start:dev", "nest start --watch");
 		this.addScript("start:debug", "nest start --debug --watch");
 		this.addScript("start:prod", "node dist/main");
+	}
+
+	protected onAfterGenerate(): void {
+		const assets = this.getState<string[]>(NEST_CLI_ASSETS_STATE);
+		const nestCli = this.ctx.files.get("/nest-cli.json");
+		if (!(assets?.length && nestCli)) return;
+
+		const config = JSON.parse(nestCli.content);
+		config.compilerOptions = {
+			...config.compilerOptions,
+			assets: assets.map((include) => ({ include, watchAssets: true }))
+		};
+		nestCli.content = JSON.stringify(config, null, 2);
 	}
 }

@@ -11,6 +11,8 @@ import type {
 import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "@/app/constants/packages";
 import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "@/types";
 
+export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
+
 /**
  * Abstract base class for generator plugins
  * Provides utility methods for common operations
@@ -200,6 +202,17 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	protected addRootFolder(folderName: string): void {
 		if (!this._rootFolders.includes(folderName)) {
 			this._rootFolders.push(folderName);
+		}
+	}
+
+	/**
+	 * Register a glob (relative to sourceRoot) that `nest build` must copy to dist.
+	 * The core plugin writes the collected globs into nest-cli.json after all plugins ran.
+	 */
+	protected addAsset(include: string): void {
+		const assets = this.getState<string[]>(NEST_CLI_ASSETS_STATE) ?? [];
+		if (!assets.includes(include)) {
+			this.setState(NEST_CLI_ASSETS_STATE, [...assets, include]);
 		}
 	}
 

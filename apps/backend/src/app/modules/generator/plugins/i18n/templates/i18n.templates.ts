@@ -113,10 +113,6 @@ export const translationTemplate = {
 };
 
 export const i18nFileUpdates = {
-	nestCliJson: {
-		replacer: '"compilerOptions": {',
-		content: '"compilerOptions": { "assets": [{ "include": "modules/i18n/locales/**/*", "watchAssets": true }],'
-	},
 	appServiceImport: {
 		replacer: 'import { Injectable } from "@nestjs/common";',
 		content: 'import { Injectable } from "@nestjs/common";\nimport { I18nContext, I18nService } from "nestjs-i18n";'
