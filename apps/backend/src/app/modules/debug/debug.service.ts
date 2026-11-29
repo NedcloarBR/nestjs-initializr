@@ -1,11 +1,15 @@
-import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { type ChildProcessByStdio, spawn } from "node:child_process";
+import type { Readable } from "node:stream";
 import { Injectable } from "@nestjs/common";
-import { PACKAGE_MANAGER_COMMANDS, type PackageManager } from "@/app/constants/package-manager.commands";
-import type { MetadataDTO } from "../generator/dtos/metadata.dto";
+import { PACKAGE_MANAGER_COMMANDS, type PackageManager } from "../../constants/package-manager.commands.js";
+import type { MetadataDTO } from "../generator/dtos/metadata.dto.js";
 // biome-ignore lint/style/useImportType: Cannot use "import type" in Dependency Injection
-import { PluginGeneratorService } from "../generator/plugin-generator.service";
+import { PluginGeneratorService } from "../generator/plugin-generator.service.js";
 // biome-ignore lint/style/useImportType: Cannot use "import type" in Dependency Injection
-import { DebugGateway } from "./debug.gateway";
+import { DebugGateway } from "./debug.gateway.js";
+
+/** Debug processes are spawned with stdio ["ignore", "pipe", "pipe"] */
+type DebugProcess = ChildProcessByStdio<null, Readable, Readable>;
 
 @Injectable()
 export class DebugService {
@@ -15,7 +19,7 @@ export class DebugService {
 	) {}
 
 	private readonly runningSessions = new Set<string>();
-	private readonly runningProcesses = new Map<string, Set<ChildProcessWithoutNullStreams>>();
+	private readonly runningProcesses = new Map<string, Set<DebugProcess>>();
 
 	public async debugAndStreamProject(metadata: MetadataDTO, id: string, sessionId: string): Promise<void> {
 		const startedAt = Date.now();
@@ -105,7 +109,7 @@ export class DebugService {
 		});
 	}
 
-	private streamProcess(proc: ChildProcessWithoutNullStreams, sessionId: string): void {
+	private streamProcess(proc: DebugProcess, sessionId: string): void {
 		let stdoutBuffer = "";
 		let stderrBuffer = "";
 
@@ -155,7 +159,7 @@ export class DebugService {
 		});
 	}
 
-	private registerProcess(sessionId: string, proc: ChildProcessWithoutNullStreams): void {
+	private registerProcess(sessionId: string, proc: DebugProcess): void {
 		if (!this.runningProcesses.has(sessionId)) {
 			this.runningProcesses.set(sessionId, new Set());
 		}
@@ -177,8 +181,9 @@ export class DebugService {
 				try {
 					process.kill(-proc.pid, "SIGKILL");
 				} catch (error) {
-					if (error.code !== "ESRCH") {
-						this.debugGateway.sendLog(sessionId, `[error] Failed to kill process: ${error.message}`);
+					const { code, message } = error as NodeJS.ErrnoException;
+					if (code !== "ESRCH") {
+						this.debugGateway.sendLog(sessionId, `[error] Failed to kill process: ${message}`);
 					}
 				}
 			}

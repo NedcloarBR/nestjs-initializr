@@ -1,4 +1,4 @@
-import type { StaticTemplate } from "@/types";
+import type { StaticTemplate } from "../../../../../../types/index.js";
 
 export const dotenvTemplate: StaticTemplate = {
 	name: ".env",

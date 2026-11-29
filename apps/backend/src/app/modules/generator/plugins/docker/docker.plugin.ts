@@ -1,7 +1,11 @@
-import { Plugin } from "@/app/common";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
-import { createDockerComposeTemplate, createDockerfileTemplate, createDockerIgnoreTemplate } from "./templates";
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
+import {
+	createDockerComposeTemplate,
+	createDockerfileTemplate,
+	createDockerIgnoreTemplate
+} from "./templates/index.js";
 
 /**
  * Docker Plugin - Generates Docker configuration files
@@ -19,7 +23,7 @@ import { createDockerComposeTemplate, createDockerfileTemplate, createDockerIgno
 })
 export class DockerPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ctx.metadata.docker;
+		return ctx.metadata.docker ?? false;
 	}
 
 	protected onGenerate(): void {

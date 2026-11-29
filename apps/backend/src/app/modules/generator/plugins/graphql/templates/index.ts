@@ -1,1 +1,1 @@
-export * from "./graphql.templates";
+export * from "./graphql.templates.js";

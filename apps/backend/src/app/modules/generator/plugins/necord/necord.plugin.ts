@@ -1,6 +1,6 @@
-import { Plugin } from "@/app/common";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
 import {
 	necordCommandTemplate,
 	necordConfigIntegration,
@@ -9,7 +9,7 @@ import {
 	necordFileUpdates,
 	necordModuleTemplate,
 	necordServiceTemplate
-} from "./templates";
+} from "./templates/index.js";
 
 /**
  * Necord Plugin - Discord bot framework for NestJS
@@ -52,11 +52,9 @@ export class NecordPlugin extends BasePlugin {
 		this.addPkg("discord.js");
 
 		this.setConstants({
-			token: null,
 			import: "NecordWrapperModule",
 			export: 'export { NecordWrapperModule } from "./necord/necord.module";',
 			importArray: "NecordWrapperModule",
-			inject: null,
 			importIn: "src/app.module.ts"
 		});
 	}

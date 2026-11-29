@@ -1,16 +1,17 @@
 import { Logger, Module, type OnModuleInit } from "@nestjs/common";
-import { pluginRegistry } from "../../common/decorators";
-import { loadPluginsSync, PluginContainer, PluginExecutor } from "./core";
-import { GeneratorController } from "./generator.controller";
-import { PluginGeneratorService } from "./plugin-generator.service";
+import { pluginRegistry } from "../../common/decorators/index.js";
+import { loadPlugins, PluginContainer, PluginExecutor } from "./core/index.js";
+import { GeneratorController } from "./generator.controller.js";
+import { PluginGeneratorService } from "./plugin-generator.service.js";
 
-loadPluginsSync();
+// Top-level await: plugins must be registered before Nest instantiates the container
+await loadPlugins();
 
 /**
  * NestJS module for the plugin-based generator system
  *
- * Plugins are automatically discovered from the `plugins/` directory
- * Any file matching `*.plugin.ts` will be loaded and registered via @Plugin decorator
+ * Plugins are discovered at startup from the `plugins/` directory:
+ * every `*.plugin.ts` (`*.plugin.js` once built) is imported and registers itself via @Plugin
  */
 
 @Module({

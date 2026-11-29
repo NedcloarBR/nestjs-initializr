@@ -17,7 +17,7 @@ const baseURL = process.env["BASE_URL"] || "http://localhost:3000";
 
 // biome-ignore lint/style/noDefaultExport: <>
 export default defineConfig({
-	...nxE2EPreset(__filename, { testDir: "./src" }),
+	...nxE2EPreset(import.meta.filename, { testDir: "./src" }),
 	/* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 	use: {
 		baseURL,
@@ -29,7 +29,9 @@ export default defineConfig({
 		command: "npx nx build frontend && node apps/frontend/.next/standalone/apps/frontend/server.js",
 		url: "http://localhost:3000",
 		reuseExistingServer: !process.env.CI,
-		cwd: workspaceRoot
+		cwd: workspaceRoot,
+		// The command builds the Next app first; 60s (default) is too tight when other builds run in parallel
+		timeout: 180_000
 	},
 	projects: [
 		{

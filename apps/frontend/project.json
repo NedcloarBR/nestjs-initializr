@@ -6,8 +6,11 @@
 	"tags": [],
 	"targets": {
 		"test": {
+			"executor": "nx:run-commands",
+			"outputs": ["{workspaceRoot}/coverage/apps/frontend"],
 			"options": {
-				"passWithNoTests": true
+				"command": "vitest run",
+				"cwd": "apps/frontend"
 			}
 		}
 	}

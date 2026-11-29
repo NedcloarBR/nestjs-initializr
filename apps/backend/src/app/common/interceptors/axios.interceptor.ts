@@ -6,7 +6,7 @@ import {
 	type NestInterceptor
 } from "@nestjs/common";
 import { catchError, type Observable } from "rxjs";
-import { AxiosResolveError } from "../errors/axios.error";
+import { AxiosResolveError } from "../errors/axios.error.js";
 
 @Injectable()
 export class AxiosInterceptor implements NestInterceptor {

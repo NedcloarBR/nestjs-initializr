@@ -1,3 +1,4 @@
+import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "../../../../types/index.js";
 import type {
 	FileUpdate,
 	GeneratedFile,
@@ -7,12 +8,16 @@ import type {
 	PluginConstants,
 	PluginResult,
 	Script
-} from "@/app/common/interfaces";
-import type { ModuleFormat, NestVersion } from "@/app/constants/nest-versions";
-import { type DevNpmPackageKey, type NpmPackageKey, resolveDevPackage, resolvePackage } from "@/app/constants/packages";
-import type { MainType } from "@/app/constants/platforms";
-import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "@/types";
-import { getModuleFormat, getNestVersion } from "./compatibility";
+} from "../../../common/interfaces/index.js";
+import type { ModuleFormat, NestVersion } from "../../../constants/nest-versions.js";
+import {
+	type DevNpmPackageKey,
+	type NpmPackageKey,
+	resolveDevPackage,
+	resolvePackage
+} from "../../../constants/packages/index.js";
+import type { MainType } from "../../../constants/platforms.js";
+import { getModuleFormat, getNestVersion } from "./compatibility.js";
 
 export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
 
@@ -184,7 +189,7 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 			this._packages.push({
 				name: pkg.name,
 				version: pkg.version,
-				dev: pkg.dev
+				dev: pkg.dev ?? false
 			});
 		}
 	}

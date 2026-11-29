@@ -1,1 +1,1 @@
-export * from "./toolkit.templates";
+export * from "./toolkit.templates.js";

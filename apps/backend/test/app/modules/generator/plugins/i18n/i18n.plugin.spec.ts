@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { I18nPlugin } from "@/app/modules/generator/plugins/i18n/i18n.plugin";
+import { I18nPlugin } from "../../../../../../src/app/modules/generator/plugins/i18n/i18n.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("I18nPlugin", () => {
 	let plugin: I18nPlugin;

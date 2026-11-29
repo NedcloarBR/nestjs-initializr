@@ -1,10 +1,12 @@
-// biome-ignore lint/suspicious/noVar: <>
-var __TEARDOWN_MESSAGE__: string;
-
-module.exports = async () => {
-	// Start services that that the app needs to run (e.g. database, docker-compose, etc.).
+/**
+ * Start services the app needs to run here (e.g. database, docker-compose).
+ * The returned function runs as the global teardown.
+ */
+// biome-ignore lint/style/noDefaultExport: Vitest loads globalSetup from the default export
+export default function setup(): () => void {
 	console.log("\nSetting up...\n");
 
-	// Hint: Use `globalThis` to pass variables to global teardown.
-	globalThis.__TEARDOWN_MESSAGE__ = "\nTearing down...\n";
-};
+	return () => {
+		console.log("\nTearing down...\n");
+	};
+}

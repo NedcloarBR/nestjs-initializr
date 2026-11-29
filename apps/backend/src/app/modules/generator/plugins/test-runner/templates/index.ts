@@ -1,1 +1,1 @@
-export * from "./test-runner.templates";
+export * from "./test-runner.templates.js";

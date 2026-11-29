@@ -1,6 +1,6 @@
-import { type GeneratorContext, Plugin } from "@/app/common";
-import { PrismaBasePlugin } from "../prisma-base";
-import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templates";
+import { type GeneratorContext, Plugin } from "../../../../../common/index.js";
+import { PrismaBasePlugin } from "../prisma-base.js";
+import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templates.js";
 
 @Plugin({
 	name: "prisma-standalone",
@@ -16,10 +16,7 @@ export class PrismaPlugin extends PrismaBasePlugin {
 	}
 
 	protected generateTemplates(): void {
-		const templates = PrismaStandaloneTemplates(
-			this.withConfig,
-			this.ctx.metadata.database.find((db) => db.module === "prisma")?.prismaType || "postgres"
-		);
+		const templates = PrismaStandaloneTemplates(this.withConfig, this.prismaType);
 		this.createFile(templates.module.name, templates.module.path, templates.module.content);
 		this.createFile(templates.service.name, templates.service.path, templates.service.content);
 	}

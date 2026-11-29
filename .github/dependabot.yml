@@ -29,23 +29,19 @@ updates:
         patterns:
           - "@nx/*"
           - "nx"
-      babel:
-        patterns:
-          - "@babel/*"
-          - "babel-jest"
       testing:
         patterns:
-          - "jest"
-          - "ts-jest"
-          - "jest-*"
+          - "vitest"
+          - "@vitest/*"
+          - "vite"
+          - "unplugin-swc"
+          - "jsdom"
+          - "@vitejs/plugin-react"
+          - "@testing-library/*"
       commit:
         patterns:
           - "@commitlint/*"
           - "lint-staged"
-      webpack:
-        patterns:
-          - "webpack"
-          - "webpack-*"
       swc:
         patterns:
           - "@swc/*"

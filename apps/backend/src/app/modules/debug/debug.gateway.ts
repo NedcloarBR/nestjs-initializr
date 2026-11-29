@@ -7,7 +7,7 @@ export class DebugGateway {
 	private readonly logger = new Logger(DebugGateway.name);
 
 	@WebSocketServer()
-	private readonly server: Server;
+	private readonly server!: Server;
 
 	@SubscribeMessage("debug.join")
 	public handleJoin(@MessageBody() sessionId: string, @ConnectedSocket() client: Socket) {

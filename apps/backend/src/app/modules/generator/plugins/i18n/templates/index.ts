@@ -1,1 +1,1 @@
-export * from "./i18n.templates";
+export * from "./i18n.templates.js";

@@ -1,5 +1,5 @@
-import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "@/app/constants/packages";
-import type { MainType } from "@/app/constants/platforms";
+import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "../app/constants/packages/index.js";
+import type { MainType } from "../app/constants/platforms.js";
 
 type StaticTemplate = {
 	name: string;

@@ -3,9 +3,10 @@ import { HttpService } from "@nestjs/axios";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { of } from "rxjs";
-import { NPM_DEPENDENCIES } from "@/app/constants/packages";
-import { NpmService } from "@/app/modules/npm/npm.service";
-import type { NPMResponse } from "@/types/npm";
+import type { Mock } from "vitest";
+import { NPM_DEPENDENCIES } from "../../../../src/app/constants/packages/index.js";
+import { NpmService } from "../../../../src/app/modules/npm/npm.service.js";
+import type { NPMResponse } from "../../../../src/types/npm.js";
 
 function makePackageObject(name: string): NPMResponse["objects"][number] {
 	return {
@@ -21,12 +22,12 @@ function makePackageObject(name: string): NPMResponse["objects"][number] {
 
 describe("NpmService", () => {
 	let service: NpmService;
-	let mockCacheManager: { get: jest.Mock; set: jest.Mock };
-	let mockHttpService: { get: jest.Mock };
+	let mockCacheManager: { get: Mock; set: Mock };
+	let mockHttpService: { get: Mock };
 
 	beforeEach(async () => {
-		mockCacheManager = { get: jest.fn(), set: jest.fn() };
-		mockHttpService = { get: jest.fn() };
+		mockCacheManager = { get: vi.fn(), set: vi.fn() };
+		mockHttpService = { get: vi.fn() };
 
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [

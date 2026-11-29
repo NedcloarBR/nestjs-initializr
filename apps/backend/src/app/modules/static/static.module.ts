@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { type MiddlewareConsumer, Module, type NestModule } from "@nestjs/common";
 import { ServeStaticModule } from "@nestjs/serve-static";
-import { AdminUiEnabledMiddleware } from "@/app/common/middlewares/admin-ui-auth.middleware";
-import { SocketAdminUIController } from "./socket-admin-ui.controller";
+import { AdminUiEnabledMiddleware } from "../../common/middlewares/admin-ui-auth.middleware.js";
+import { SocketAdminUIController } from "./socket-admin-ui.controller.js";
 
 @Module({
 	imports: [

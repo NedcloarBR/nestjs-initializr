@@ -1,8 +1,8 @@
 import { Controller, DefaultValuePipe, Get, Query } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 //biome-ignore lint/style/useImportType: <>
-import { NpmService } from "./npm.service";
-import { ApiGetPackages } from "./npm.swagger";
+import { NpmService } from "./npm.service.js";
+import { ApiGetPackages } from "./npm.swagger.js";
 
 @ApiTags("NPM")
 @Controller("npm")

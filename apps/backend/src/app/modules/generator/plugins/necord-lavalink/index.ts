@@ -1,1 +1,1 @@
-export * from "./necord-lavalink.plugin";
+export * from "./necord-lavalink.plugin.js";

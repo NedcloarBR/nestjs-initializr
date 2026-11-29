@@ -1,11 +1,10 @@
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { IoAdapter } from "@nestjs/platform-socket.io";
-import type { GatewayMetadata } from "@nestjs/websockets";
 import { instrument } from "@socket.io/admin-ui";
-import type { Server } from "socket.io";
-import { Services } from "@/app/constants/services";
+import type { Server, ServerOptions } from "socket.io";
+import { Services } from "../../constants/services.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { ConfigService } from "@/app/modules/config";
+import { ConfigService } from "../../modules/config/index.js";
 
 export class SocketInstrumentAdapter extends IoAdapter {
 	private readonly configService: ConfigService;
@@ -15,7 +14,8 @@ export class SocketInstrumentAdapter extends IoAdapter {
 		this.configService = app.get<ConfigService>(Services.Config);
 	}
 
-	public createIOServer(port: number, options?: GatewayMetadata): Server {
+	public createIOServer(port: number | undefined, options?: ServerOptions): Server {
+		// Nest passes partial gateway options here; IoAdapter fills in the socket.io defaults
 		const server = super.createIOServer(port, {
 			...options,
 			cors: {
@@ -23,19 +23,18 @@ export class SocketInstrumentAdapter extends IoAdapter {
 				methods: ["GET", "POST"],
 				credentials: false
 			}
-		} as GatewayMetadata);
+		} as ServerOptions);
 
 		const enabled = this.configService.get("SOCKET_ADMIN_ENABLED");
-		if (!enabled) {
+		// ConfigDTO requires both credentials when the admin UI is enabled (@ValidateIf)
+		const username = this.configService.get("SOCKET_ADMIN_USERNAME");
+		const password = this.configService.get("SOCKET_ADMIN_PASSWORD");
+		if (!(enabled && username && password)) {
 			return server;
 		}
 
 		instrument(server, {
-			auth: {
-				type: "basic",
-				username: this.configService.get("SOCKET_ADMIN_USERNAME"),
-				password: this.configService.get("SOCKET_ADMIN_PASSWORD")
-			}
+			auth: { type: "basic", username, password }
 		});
 
 		return server;

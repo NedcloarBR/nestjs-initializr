@@ -1,6 +1,6 @@
 import { plainToInstance } from "class-transformer";
 import { validateSync } from "class-validator";
-import { ConfigDTO } from "./config.dto";
+import { ConfigDTO } from "./config.dto.js";
 
 export function configValidator(config: Record<string, string | number | boolean | undefined>): ConfigDTO {
 	const validatedConfig = plainToInstance(ConfigDTO, config, {

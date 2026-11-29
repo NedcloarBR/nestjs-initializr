@@ -3,14 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
-import { createContext, type GeneratedFile, type PackageDependency, type Script } from "@/app/common";
-import { resolveNodeEngine } from "@/app/constants/nest-versions";
-import { getCommonPackages, getPlatformPackages } from "@/app/constants/packages";
+import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
+import { resolveNodeEngine } from "../../constants/nest-versions.js";
+import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
+import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
+import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility.js";
+import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { PluginExecutor } from "./core";
-import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility";
-import { transformToEsm } from "./core/esm-transformer";
-import type { MetadataDTO } from "./dtos/metadata.dto";
+import { PluginExecutor } from "./core/index.js";
+import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
 /**
  * Main generator service using the plugin system
@@ -117,50 +118,41 @@ export class PluginGeneratorService {
 		scripts: Script[]
 	): Promise<void> {
 		const nestVersion = getNestVersion(metadata);
-		const packageJson: Record<string, unknown> = {
+		const dependencies: Record<string, string> = {};
+		const devDependencies: Record<string, string> = {};
+
+		// Later sources override earlier ones: base -> platform -> plugins -> user's extra packages
+		const allPackages = [
+			...getCommonPackages(nestVersion),
+			...getPlatformPackages(metadata.mainType, nestVersion),
+			...packages,
+			...(metadata.extraPackages ?? [])
+		];
+		for (const pkg of allPackages) {
+			(pkg.dev ? devDependencies : dependencies)[pkg.name] = pkg.version;
+		}
+
+		const packageJson = {
 			name: metadata.packageJson.name,
 			version: "1.0.0",
 			description: metadata.packageJson.description ?? "",
 			private: true,
 			...(getModuleFormat(metadata) === "esm" && { type: "module" }),
 			packageManager: this.resolvePackageManager(metadata.packageManager),
-			scripts: {} as Record<string, string>,
-			dependencies: {} as Record<string, string>,
-			devDependencies: {} as Record<string, string>,
+			scripts: Object.fromEntries(scripts.map((script) => [script.name, script.command])),
+			dependencies: this.sortObject(dependencies),
+			devDependencies: this.sortObject(devDependencies),
 			engines: {
 				node: resolveNodeEngine(nestVersion, metadata.packageJson.nodeVersion)
 			}
 		};
 
-		const platformPackages = getPlatformPackages(metadata.mainType, nestVersion);
-		for (const pkg of [...getCommonPackages(nestVersion), ...platformPackages]) {
-			const target = pkg.dev ? "devDependencies" : "dependencies";
-			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-		}
-
-		for (const pkg of packages) {
-			const target = pkg.dev ? "devDependencies" : "dependencies";
-			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-		}
-
-		if (metadata.extraPackages) {
-			for (const pkg of metadata.extraPackages) {
-				const target = pkg.dev ? "devDependencies" : "dependencies";
-				(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-			}
-		}
-
-		for (const script of scripts) {
-			(packageJson.scripts as Record<string, string>)[script.name] = script.command;
-		}
-		packageJson.dependencies = this.sortObject(packageJson.dependencies as Record<string, string>);
-		packageJson.devDependencies = this.sortObject(packageJson.devDependencies as Record<string, string>);
-
 		const lockfileName = this.getLockfileName(metadata.packageManager);
-		fs.writeFileSync(path.join(basePath, lockfileName), "", "utf-8");
+		if (lockfileName) {
+			fs.writeFileSync(path.join(basePath, lockfileName), "", "utf-8");
+		}
 
-		const filePath = path.join(basePath, "package.json");
-		fs.writeFileSync(filePath, JSON.stringify(packageJson, null, 2), "utf-8");
+		fs.writeFileSync(path.join(basePath, "package.json"), JSON.stringify(packageJson, null, 2), "utf-8");
 	}
 
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: <>
@@ -223,7 +215,7 @@ export class PluginGeneratorService {
 	}
 
 	private getPath(id: string, filePath?: string): string {
-		return path.join(__dirname, "__generated__", id, filePath ?? "");
+		return path.join(GENERATED_ROOT, id, filePath ?? "");
 	}
 
 	/**
@@ -275,7 +267,7 @@ export class PluginGeneratorService {
 
 	private async lintAndFormat(id: string): Promise<void> {
 		const dirPath = this.getPath(id);
-		const configPath = path.join(__dirname, "assets", "biome.config.json");
+		const configPath = path.join(APP_ROOT, "assets", "biome.config.json");
 
 		const biomeModuleFile = this.getPath(id, "biome.json");
 		const biomeTempModuleFile = this.getPath(id, "biome.json.disabled");

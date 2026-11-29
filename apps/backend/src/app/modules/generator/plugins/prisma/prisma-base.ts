@@ -1,8 +1,8 @@
 import { Logger } from "@nestjs/common";
-import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "@/types";
-import { BasePlugin } from "../../core/base-plugin";
-import { PrismaBaseTemplates } from "./templates";
-import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates";
+import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "../../../../../types/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
+import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates.js";
+import { PrismaBaseTemplates } from "./templates/index.js";
 
 export abstract class PrismaBasePlugin extends BasePlugin {
 	public logger = new Logger(PrismaBasePlugin.name);
@@ -14,7 +14,7 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 
 		const primaryDatabase = this.ctx.metadata.database?.find((db) => db.module === "prisma");
 		if (primaryDatabase) {
-			const dbPackages = this.getDatabasePackage(primaryDatabase.prismaType);
+			const dbPackages = this.getDatabasePackage(this.prismaType);
 			for (const pkg of dbPackages) {
 				pkg.dev ? this.addDevPkg(pkg.name as DEV_NPM_PACKAGE_KEYS) : this.addPkg(pkg.name as NPM_PACKAGE_KEYS);
 			}
@@ -33,11 +33,13 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 
 	protected abstract generateTemplates(): void;
 
+	/** Database engine of the prisma entry ("postgres" is the only one supported for now) */
+	protected get prismaType(): "postgres" {
+		return this.ctx.metadata.database?.find((db) => db.module === "prisma")?.prismaType ?? "postgres";
+	}
+
 	private generateBaseTemplates(): void {
-		const templates = PrismaBaseTemplates(
-			this.ctx.metadata.database.find((db) => db.module === "prisma")?.prismaType || "postgres",
-			this.moduleFormat
-		);
+		const templates = PrismaBaseTemplates(this.prismaType, this.moduleFormat);
 		this.createFile(templates.prismaConfig.name, templates.prismaConfig.path, templates.prismaConfig.content);
 
 		this.createFile(templates.prismaSchema.name, templates.prismaSchema.path, templates.prismaSchema.content);

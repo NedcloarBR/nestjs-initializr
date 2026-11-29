@@ -1,10 +1,10 @@
 /** biome-ignore-all lint/suspicious/noEmptyBlockStatements: <> */
 import "reflect-metadata";
-import { Plugin } from "@/app/common/decorators";
-import { InjectPlugin } from "@/app/common/decorators/inject.decorator";
-import type { PluginConstructor } from "@/app/common/interfaces";
-import { BasePlugin } from "@/app/modules/generator/core/base-plugin";
-import { PluginContainer } from "@/app/modules/generator/core/plugin-container";
+import { Plugin } from "../../../../../src/app/common/decorators/index.js";
+import { InjectPlugin } from "../../../../../src/app/common/decorators/inject.decorator.js";
+import type { PluginConstructor } from "../../../../../src/app/common/interfaces/index.js";
+import { BasePlugin } from "../../../../../src/app/modules/generator/core/base-plugin.js";
+import { PluginContainer } from "../../../../../src/app/modules/generator/core/plugin-container.js";
 
 @Plugin({ name: "alpha", displayName: "Alpha", priority: 100 })
 class AlphaPlugin extends BasePlugin {
@@ -201,7 +201,7 @@ describe("PluginContainer", () => {
 
 	describe("initAll()", () => {
 		it("calls onModuleInit on each plugin that defines it", async () => {
-			const initMock = jest.fn();
+			const initMock = vi.fn();
 
 			@Plugin({ name: "initable", displayName: "Initable" })
 			class InitablePlugin extends BasePlugin {

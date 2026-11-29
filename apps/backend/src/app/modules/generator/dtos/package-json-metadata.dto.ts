@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsIn, IsNotEmpty, IsOptional, IsString, Matches } from "class-validator";
-import { NODE_VERSIONS, type NodeVersion } from "@/app/constants/nest-versions";
+import { NODE_VERSIONS, type NodeVersion } from "../../../constants/nest-versions.js";
 
 export class PackageJsonMetadataDTO {
 	@IsString()

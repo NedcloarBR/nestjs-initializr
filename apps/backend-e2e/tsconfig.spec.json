@@ -2,8 +2,10 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"outDir": "../../dist/out-tsc",
-		"module": "commonjs",
-		"types": ["jest", "node"]
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"types": ["node", "vitest/globals"],
+		"noEmit": true
 	},
-	"include": ["jest.config.ts", "src/**/*.ts"]
+	"include": ["vitest.config.ts", "src/**/*.ts"]
 }

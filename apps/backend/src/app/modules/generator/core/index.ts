@@ -1,3 +1,3 @@
-export { PluginContainer } from "./plugin-container";
-export { type ExecutionResult, PluginExecutor } from "./plugin-executor";
-export { loadPluginsSync } from "./plugin-loader";
+export { PluginContainer } from "./plugin-container.js";
+export { type ExecutionResult, PluginExecutor } from "./plugin-executor.js";
+export { findPluginFiles, loadPlugins } from "./plugin-loader.js";

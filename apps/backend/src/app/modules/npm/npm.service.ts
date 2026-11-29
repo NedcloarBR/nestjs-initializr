@@ -4,9 +4,9 @@ import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Inject, Injectable } from "@nestjs/common";
 // biome-ignore lint/style/useImportType: <>
 import { Cache } from "cache-manager";
-import { NPM_DEPENDENCIES } from "@/app/constants/packages";
-import { resolveAxiosObservable } from "@/app/utils/resolve-axios-observable";
-import type { NPMResponse } from "@/types/npm";
+import type { NPMResponse } from "../../../types/npm.js";
+import { NPM_DEPENDENCIES } from "../../constants/packages/index.js";
+import { resolveAxiosObservable } from "../../utils/resolve-axios-observable.js";
 
 @Injectable()
 export class NpmService {

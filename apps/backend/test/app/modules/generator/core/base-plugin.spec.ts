@@ -1,7 +1,7 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "@/app/constants/packages";
-import { BasePlugin } from "@/app/modules/generator/core/base-plugin";
+import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "../../../../../src/app/constants/packages/index.js";
+import { BasePlugin } from "../../../../../src/app/modules/generator/core/base-plugin.js";
+import { makeContext } from "../../../../helpers/make-context.js";
 
 class TestPlugin extends BasePlugin {
 	// biome-ignore lint/suspicious/noEmptyBlockStatements: <>

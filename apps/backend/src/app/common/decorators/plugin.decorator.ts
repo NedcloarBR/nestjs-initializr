@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import type { NestVersion } from "@/app/constants/nest-versions";
-import type { PluginConstructor } from "../interfaces";
+import type { NestVersion } from "../../constants/nest-versions.js";
+import type { PluginConstructor } from "../interfaces/index.js";
 
 export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
 

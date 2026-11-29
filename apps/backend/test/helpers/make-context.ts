@@ -1,5 +1,5 @@
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { createContext } from "@/app/common/interfaces";
+import type { GeneratorContext } from "../../src/app/common/interfaces/index.js";
+import { createContext } from "../../src/app/common/interfaces/index.js";
 
 export function makeContext(overrides: Partial<GeneratorContext["metadata"]> = {}): GeneratorContext {
 	return createContext("test-id", {

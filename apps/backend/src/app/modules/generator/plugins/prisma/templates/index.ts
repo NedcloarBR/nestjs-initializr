@@ -1,1 +1,1 @@
-export * from "./prisma-base.templates";
+export * from "./prisma-base.templates.js";

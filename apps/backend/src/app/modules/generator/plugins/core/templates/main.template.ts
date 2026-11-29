@@ -1,5 +1,5 @@
-import { PLATFORM_ADAPTERS } from "@/app/constants/platforms";
-import type { DynamicTemplate, StaticTemplate } from "@/types";
+import type { DynamicTemplate, StaticTemplate } from "../../../../../../types/index.js";
+import { PLATFORM_ADAPTERS } from "../../../../../constants/platforms.js";
 
 /** Line of the generated main.ts after which extras register their middleware/pipes */
 export const MAIN_PORT_LINE = "const port = 4404;";

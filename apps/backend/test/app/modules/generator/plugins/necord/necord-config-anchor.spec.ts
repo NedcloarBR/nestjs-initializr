@@ -1,7 +1,7 @@
-import { necordConfigTemplate } from "@/app/modules/generator/plugins/necord/templates";
-import { necordLavalinkConfigIntegration } from "@/app/modules/generator/plugins/necord-lavalink/templates";
-import { necordLocalizationConfigIntegration } from "@/app/modules/generator/plugins/necord-localization/templates";
-import { necordPaginationConfigIntegration } from "@/app/modules/generator/plugins/necord-pagination/templates";
+import { necordConfigTemplate } from "../../../../../../src/app/modules/generator/plugins/necord/templates/index.js";
+import { necordLavalinkConfigIntegration } from "../../../../../../src/app/modules/generator/plugins/necord-lavalink/templates/index.js";
+import { necordLocalizationConfigIntegration } from "../../../../../../src/app/modules/generator/plugins/necord-localization/templates/index.js";
+import { necordPaginationConfigIntegration } from "../../../../../../src/app/modules/generator/plugins/necord-pagination/templates/index.js";
 
 describe("necord.config.ts integrations", () => {
 	it.each([

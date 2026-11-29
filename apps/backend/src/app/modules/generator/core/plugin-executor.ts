@@ -8,10 +8,10 @@ import type {
 	PackageDependency,
 	PluginResult,
 	Script
-} from "@/app/common/interfaces";
-import { getNestVersion } from "./compatibility";
+} from "../../../common/interfaces/index.js";
+import { getNestVersion } from "./compatibility.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { PluginContainer } from "./plugin-container";
+import { PluginContainer } from "./plugin-container.js";
 
 export interface ExecutionResult {
 	files: GeneratedFile[];

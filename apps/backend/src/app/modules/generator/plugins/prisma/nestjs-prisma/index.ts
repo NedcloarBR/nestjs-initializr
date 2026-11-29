@@ -1,1 +1,1 @@
-export * from "./nestjs-prisma.plugin";
+export * from "./nestjs-prisma.plugin.js";

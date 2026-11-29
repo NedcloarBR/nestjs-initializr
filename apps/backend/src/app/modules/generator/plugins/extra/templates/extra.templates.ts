@@ -1,6 +1,6 @@
-import type { MainType } from "@/app/constants/platforms";
-import { CONFIG_MAIN_PORT_LINE } from "../../config/templates/main.template";
-import { MAIN_PORT_LINE } from "../../core/templates/main.template";
+import type { MainType } from "../../../../../constants/platforms.js";
+import { CONFIG_MAIN_PORT_LINE } from "../../config/templates/main.template.js";
+import { MAIN_PORT_LINE } from "../../core/templates/main.template.js";
 
 /**
  * Extra templates - Generates configuration snippets for extras (cors, helmet, compression, validation)

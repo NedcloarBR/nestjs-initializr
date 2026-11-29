@@ -1,2 +1,2 @@
-export { AxiosInterceptor } from "./axios.interceptor";
-export { RequestIdInterceptor } from "./request-id.interceptor";
+export { AxiosInterceptor } from "./axios.interceptor.js";
+export { RequestIdInterceptor } from "./request-id.interceptor.js";

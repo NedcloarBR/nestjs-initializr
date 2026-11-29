@@ -1,9 +1,9 @@
-import type { NestVersion } from "../nest-versions";
-import type { MainType } from "../platforms";
-import { getExpressPackages } from "./express-packages";
-import { getFastifyPackages } from "./fastify-packages";
-import { getNodePackages } from "./node-packages";
-import type { ResolvedPackage } from "./resolve-package";
+import type { NestVersion } from "../nest-versions.js";
+import type { MainType } from "../platforms.js";
+import { getExpressPackages } from "./express-packages.js";
+import { getFastifyPackages } from "./fastify-packages.js";
+import { getNodePackages } from "./node-packages.js";
+import type { ResolvedPackage } from "./resolve-package.js";
 
 const PLATFORM_PACKAGES: Record<MainType, (nestVersion: NestVersion) => ResolvedPackage[]> = {
 	fastify: getFastifyPackages,

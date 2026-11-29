@@ -58,6 +58,10 @@
 					"suspicious": {
 						"noSuspiciousSemicolonInJsx": "error"
 					}
+				},
+				"domains": {
+					"react": "recommended",
+					"next": "recommended"
 				}
 			}
 		}

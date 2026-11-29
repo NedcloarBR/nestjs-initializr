@@ -1,8 +1,8 @@
 import "reflect-metadata";
 import { HttpException, HttpStatus } from "@nestjs/common";
 import { Test, type TestingModule } from "@nestjs/testing";
-import { HttpExceptionFilter } from "@/app/common/filters/http-exception.filter";
-import { ConfigService } from "@/app/modules/config";
+import { HttpExceptionFilter } from "../../../../src/app/common/filters/http-exception.filter.js";
+import { ConfigService } from "../../../../src/app/modules/config/index.js";
 
 function makeRequest(
 	overrides: Partial<{
@@ -17,7 +17,7 @@ function makeRequest(
 		url: "/test",
 		method: "GET",
 		requestId: "req-123",
-		headers: { "user-agent": "jest" },
+		headers: { "user-agent": "vitest" },
 		ip: "127.0.0.1",
 		...overrides
 	};

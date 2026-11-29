@@ -1,7 +1,7 @@
-import { Plugin } from "@/app/common";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
-import { configMainTemplate, configTemplates, dotenvTemplate } from "./templates";
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
+import { configMainTemplate, configTemplates, dotenvTemplate } from "./templates/index.js";
 
 /**
  * Config Plugin - Generates the NestJS configuration module
@@ -21,7 +21,7 @@ import { configMainTemplate, configTemplates, dotenvTemplate } from "./templates
 })
 export class ConfigPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ctx.metadata.modules?.includes("config");
+		return ctx.metadata.modules?.includes("config") ?? false;
 	}
 
 	protected onGenerate(): void {

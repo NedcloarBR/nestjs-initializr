@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { ConfigModule, HealthModule, NpmModule, PluginGeneratorModule } from "./modules";
+import { ConfigModule, HealthModule, NpmModule, PluginGeneratorModule } from "./modules/index.js";
 
 @Module({
 	imports: [

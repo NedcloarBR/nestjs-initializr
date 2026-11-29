@@ -17,12 +17,13 @@ jobs:
     if: ${{ github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' }}
     runs-on: ubuntu-latest
     steps:
+      # actions/first-interaction@v3 greets every pull request of an author who never opened an issue
+      # (it ORs the issue and PR checks, and its PR check ignores the author), so the check lives here
       - name: Greet first-time contributors
-        uses: actions/first-interaction@v3
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          issue_message: |
-            Hi @${{ github.event.issue.user.login }} 👋
+        uses: actions/github-script@v8
+        env:
+          ISSUE_MESSAGE: |
+            Hi @{author} 👋
 
             Thank you for opening your first issue in this repository — we appreciate the report!
 
@@ -31,19 +32,42 @@ jobs:
             When possible, include reproduction steps, environment information (Node/Yarn/OS), and relevant logs or stack traces so we can triage faster.
 
             Maintainers will take a look soon. Thank you!
-          pr_message: |
-            Hi @${{ github.event.pull_request.user.login }} 👋
+          PR_MESSAGE: |
+            Hi @{author} 👋
 
             Thanks for your first pull request — welcome and thank you for contributing!
 
             Before we review, please ensure your branch follows the commit message convention (Conventional Commits) and that tests & linters pass locally:
             - `yarn install`
-            - `nx test`
+            - `yarn nx run-many -t test`
             - `yarn lint`
 
             See the contributing guide for details: https://github.com/NedcloarBR/nestjs-initializr/blob/master/.github/CONTRIBUTING.md
 
             A maintainer will review your PR shortly.
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const isPullRequest = context.eventName === "pull_request";
+            const item = isPullRequest ? context.payload.pull_request : context.payload.issue;
+            const author = item.user.login;
+
+            if (["OWNER", "MEMBER", "COLLABORATOR"].includes(item.author_association)) {
+              core.info(`Skipping: ${author} is a ${item.author_association.toLowerCase()}`);
+              return;
+            }
+
+            // Previous issues/PRs opened by the same author (the issues API lists both; PRs carry `pull_request`)
+            const items = await github.paginate(github.rest.issues.listForRepo, { owner, repo, creator: author, state: "all", per_page: 100 });
+            const previous = items.filter((i) => i.number < item.number && Boolean(i.pull_request) === isPullRequest);
+
+            if (previous.length > 0) {
+              core.info(`Skipping: ${author} already opened ${previous.length} ${isPullRequest ? "pull request(s)" : "issue(s)"}`);
+              return;
+            }
+
+            const template = isPullRequest ? process.env.PR_MESSAGE : process.env.ISSUE_MESSAGE;
+            await github.rest.issues.createComment({ owner, repo, issue_number: item.number, body: template.replaceAll("{author}", author) });
 
       - name: Add triage label to new issues
         if: github.event_name == 'issues'

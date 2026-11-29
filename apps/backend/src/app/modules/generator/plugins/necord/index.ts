@@ -1,1 +1,1 @@
-export * from "./necord.plugin";
+export * from "./necord.plugin.js";

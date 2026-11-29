@@ -1,4 +1,4 @@
-import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates";
+import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates/index.js";
 /**
  * Necord Lavalink templates - Music player integration for Discord bots
  */

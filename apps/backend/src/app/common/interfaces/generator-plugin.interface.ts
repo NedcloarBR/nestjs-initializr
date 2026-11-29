@@ -1,4 +1,4 @@
-import type { GeneratorContext } from "./generator-context.interface";
+import type { GeneratorContext } from "./generator-context.interface.js";
 
 /**
  * Result returned by a plugin's generate method

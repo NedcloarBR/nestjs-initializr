@@ -1,6 +1,6 @@
-import { Plugin } from "@/app/common";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin } from "../../core/base-plugin";
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
 import {
 	i18nConfigIntegration,
 	i18nConfigTemplate,
@@ -8,7 +8,7 @@ import {
 	i18nFileUpdates,
 	i18nModuleTemplate,
 	translationTemplate
-} from "./templates";
+} from "./templates/index.js";
 
 /**
  * i18n Plugin - Generates nestjs-i18n module with translation support
@@ -71,11 +71,9 @@ export class I18nPlugin extends BasePlugin {
 		this.addPkg("nestjs-i18n");
 
 		this.setConstants({
-			token: null,
 			import: "I18nWrapperModule",
 			export: 'export { I18nWrapperModule } from "./i18n/i18n.module";',
 			importArray: "I18nWrapperModule",
-			inject: null,
 			importIn: "src/app.module.ts"
 		});
 	}

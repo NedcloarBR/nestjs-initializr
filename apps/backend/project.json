@@ -6,16 +6,27 @@
 	"tags": [],
 	"targets": {
 		"build": {
-			"executor": "nx:run-commands",
+			"executor": "@nx/js:tsc",
+			"outputs": ["{options.outputPath}"],
 			"options": {
-				"command": "webpack-cli build",
-				"args": ["node-env=production"],
-				"output-path": "dist"
+				"outputPath": "apps/backend/dist",
+				"main": "apps/backend/src/main.ts",
+				"rootDir": "apps/backend/src",
+				"tsConfig": "apps/backend/tsconfig.app.json",
+				"assets": [
+					{
+						"input": "apps/backend/src/assets",
+						"glob": "**/*",
+						"output": "assets"
+					}
+				],
+				"generatePackageJson": true,
+				"clean": true,
+				"updateBuildableProjectDepsInPackageJson": true
 			},
 			"configurations": {
-				"development": {
-					"args": ["node-env=development"]
-				}
+				"development": {},
+				"production": {}
 			}
 		},
 		"serve": {
@@ -24,7 +35,10 @@
 			"dependsOn": ["build"],
 			"options": {
 				"buildTarget": "backend:build",
-				"runBuildTargetDependencies": false
+				"runBuildTargetDependencies": false,
+				"buildTargetOptions": {
+					"outputFileName": "main.js"
+				}
 			},
 			"configurations": {
 				"development": {
@@ -36,8 +50,11 @@
 			}
 		},
 		"test": {
+			"executor": "nx:run-commands",
+			"outputs": ["{workspaceRoot}/coverage/apps/backend"],
 			"options": {
-				"passWithNoTests": true
+				"command": "vitest run",
+				"cwd": "apps/backend"
 			}
 		}
 	}

@@ -1,1 +1,1 @@
-export * from "./prisma-standalone.plugin";
+export * from "./prisma-standalone.plugin.js";

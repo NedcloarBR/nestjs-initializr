@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { LinterFormatterPlugin } from "@/app/modules/generator/plugins/linter-formatter/linter-formatter.plugin";
+import { LinterFormatterPlugin } from "../../../../../../src/app/modules/generator/plugins/linter-formatter/linter-formatter.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("LinterFormatterPlugin", () => {
 	let plugin: LinterFormatterPlugin;
