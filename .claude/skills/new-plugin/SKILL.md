@@ -11,10 +11,9 @@ The file must follow this structure exactly:
 
 ```typescript
 import { Injectable } from "@nestjs/common";
-import { Plugin } from "@/app/common/decorators/plugin.decorator";
-import { BasePlugin } from "../../core/base-plugin";
-import type { GeneratorContext } from "@/app/common/interfaces/generator-context.interface";
-import type { PluginResult } from "@/app/common/interfaces/plugin-result.interface";
+import { Plugin } from "../../../../common/decorators/plugin.decorator.js";
+import type { GeneratorContext, PluginResult } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
 
 @Plugin({
   name: "$ARGUMENTS",
@@ -37,16 +36,17 @@ export class <PascalCaseName>Plugin extends BasePlugin {
 
 Rules to follow:
 - File name and plugin `name` must match: `<name>.plugin.ts` and `@Plugin({ name: "<name>" })`
-- The file is auto-discovered by Webpack's `require.context()` at build time — no manual registration needed
+- The file is auto-discovered at startup (`core/plugin-loader.ts` imports every `*.plugin.ts` / built `*.plugin.js`) — no manual registration needed
+- The backend is native ESM: relative imports need the `.js` extension (`./foo.js`, `./dir/index.js`) and there are no path aliases
 - `priority` controls execution order relative to other plugins (higher = runs earlier); `core` is 1000
 - Use `this.hasModule("other-plugin-name")` to conditionally adapt output based on user selections
 - Use `this.isFastify` / `this.isExpress` / `this.isNode` to generate adapter-specific code (`node` = `@nestjs/platform-node`, NestJS 12 only)
 - Use `this.nestVersion` / `this.isEsm` for version- or module-format-specific output; `addPkg`/`addDevPkg` already resolve the version for the selected NestJS major (`constants/packages/version-overrides.ts`)
-- Write imports CommonJS-style (no `.js`, `@/` aliases allowed): ESM output is produced by `core/esm-transformer.ts`
+- Inside template strings (code of the generated project), write imports CommonJS-style (no `.js`, `@/` aliases allowed): ESM output is produced by `core/esm-transformer.ts`
 - Use `this.setState` / `this.getState` to share data with other plugins
 - To inject into AppModule, set `constants.import`, `constants.importArray`, `constants.importIn` in the returned PluginResult
 
 After creating the file:
 1. Check existing plugins in `apps/backend/src/app/modules/generator/plugins/` for patterns
 2. Add the plugin name to `ModuleNames` type if it should appear in the frontend selector
-3. Run `yarn nx build backend` to confirm Webpack picks it up without errors
+3. Run `yarn nx build backend` and `yarn nx test backend` to confirm it compiles and loads

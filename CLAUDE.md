@@ -30,8 +30,7 @@ This project is the **TCC (Trabalho de Conclusão de Curso)** of **Miguel Alexan
 
 **Tests:**
 - Unit: `yarn nx test backend` or `yarn nx test frontend`
-- Single test: `yarn nx test <project> --testNamePattern="My test name"`
-- Single file: `yarn nx test <project> --testPathPattern="apps/<project>/path/to/file"`
+- All projects use Vitest: `yarn nx test <project> -- -t "My test name"` / `yarn nx test <project> -- <path/relative/to/project>.spec.ts`
 - E2E: `yarn nx run backend-e2e:e2e` / `yarn nx run frontend-e2e:e2e`
 
 **Lint / format (Biome):**
@@ -54,7 +53,7 @@ Key backend env vars: `PORT`, `GLOBAL_PREFIX`, `CORS_ORIGIN`, `SOCKET_ADMIN_ENAB
 
 ## Plugin architecture
 
-The generator uses a plugin system. Plugins are auto-discovered at **build time** via Webpack's `require.context()` — every plugin must be a `*.plugin.ts` file.
+The generator uses a plugin system. Plugins are auto-discovered at **startup**: `core/plugin-loader.ts` imports every `*.plugin.ts` (`*.plugin.js` once built) under `plugins/`, awaited at the top level of `generator.module.ts` — every plugin must be a `*.plugin.ts` file.
 
 **New plugin location:** `apps/backend/src/app/modules/generator/plugins/<name>/<name>.plugin.ts`
 
@@ -92,6 +91,15 @@ export class MyPlugin extends BasePlugin {
 **AppModule injection:** Set `constants.import`, `constants.importArray`, `constants.importIn` in `PluginResult` — the executor uses `ts-morph` to inject these into `AppModule`'s AST.
 
 **Cross-plugin state:** `ctx.state` is the only supported mechanism for sharing data between plugins at runtime.
+
+## Runtime & module format
+
+- Node.js 24 (`.nvmrc`), NestJS 12, TypeScript 6; the whole monorepo is ESM (`"type": "module"`), CommonJS configs use `.cjs`
+- Backend builds with `tsc` (`@nx/js:tsc`, output mirrors `src` in `apps/backend/dist`)
+- Tests: Vitest only (no Jest anywhere in the tooling); backend uses `unplugin-swc` for decorator metadata, frontend uses jsdom + `@vitejs/plugin-react`
+- `apps/frontend/package.json` is `"type": "commonjs"` only because Next's standalone `server.js` is CommonJS; `biome.json` enables the react/next domains explicitly for the frontend
+- Backend imports are relative with explicit `.js` / `/index.js` (no path aliases at runtime)
+- Use `APP_ROOT` / `GENERATED_ROOT` from `constants/paths.ts` instead of `__dirname`; generated projects are written to the OS temp dir
 
 ## Code style
 
