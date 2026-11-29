@@ -1,6 +1,7 @@
 import { applyDecorators, HttpStatus } from "@nestjs/common";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
 import { MODULE_FORMATS, NEST_VERSIONS } from "@/app/constants/nest-versions";
+import { MAIN_TYPES } from "@/app/constants/platforms";
 
 export function ApiGenerateProject() {
 	return applyDecorators(
@@ -55,8 +56,8 @@ export function ApiGenerateConfig() {
 						properties: {
 							mainType: {
 								type: "string",
-								enum: ["fastify", "express"],
-								description: "The HTTP adapter type for the NestJS application"
+								enum: [...MAIN_TYPES],
+								description: "The HTTP adapter type for the NestJS application (node requires NestJS 12)"
 							},
 							nestVersion: {
 								type: "string",

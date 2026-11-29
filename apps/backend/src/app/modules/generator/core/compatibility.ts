@@ -5,6 +5,7 @@ import {
 	type NestVersion,
 	SUPPORTED_NODE_VERSIONS
 } from "@/app/constants/nest-versions";
+import { PLATFORM_ADAPTERS } from "@/app/constants/platforms";
 import type { MetadataDTO } from "../dtos/metadata.dto";
 
 export function getNestVersion(metadata: MetadataDTO): NestVersion {
@@ -27,6 +28,16 @@ export function validateCompatibility(metadata: MetadataDTO): string[] {
 
 	if (moduleFormat === "esm" && nestVersion !== "12") {
 		errors.push("ESM output requires NestJS 12");
+	}
+
+	if (!PLATFORM_ADAPTERS[metadata.mainType].nestVersions.includes(nestVersion)) {
+		errors.push(
+			`The "${metadata.mainType}" platform requires NestJS ${PLATFORM_ADAPTERS[metadata.mainType].nestVersions.join(" or ")}`
+		);
+	}
+
+	if (metadata.mainType === "node" && metadata.modules?.includes("graphql")) {
+		errors.push('GraphQL (Apollo) has no integration for the "node" platform, use fastify or express');
 	}
 
 	if (!SUPPORTED_NODE_VERSIONS[nestVersion].includes(nodeVersion)) {

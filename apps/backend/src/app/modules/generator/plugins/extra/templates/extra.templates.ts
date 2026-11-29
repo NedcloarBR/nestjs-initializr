@@ -1,3 +1,4 @@
+import type { MainType } from "@/app/constants/platforms";
 import { CONFIG_MAIN_PORT_LINE } from "../../config/templates/main.template";
 import { MAIN_PORT_LINE } from "../../core/templates/main.template";
 
@@ -18,7 +19,7 @@ export function corsTemplates(withConfigModule: boolean) {
 	};
 }
 
-export function helmetTemplates(mainType: "fastify" | "express", withConfigModule: boolean) {
+export function helmetTemplates(mainType: MainType, withConfigModule: boolean) {
 	const importStatement =
 		mainType === "fastify" ? 'import helmet from "@fastify/helmet";' : 'import helmet from "helmet";';
 
@@ -34,7 +35,7 @@ ${importStatement}`
 	};
 }
 
-export function compressionTemplates(mainType: "fastify" | "express", withConfigModule: boolean) {
+export function compressionTemplates(mainType: MainType, withConfigModule: boolean) {
 	const importStatement =
 		mainType === "fastify" ? 'import compression from "@fastify/compress";' : 'import compression from "compression";';
 

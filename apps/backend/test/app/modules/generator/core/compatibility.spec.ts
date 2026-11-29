@@ -52,4 +52,20 @@ describe("validateCompatibility()", () => {
 	it("accepts Jest on NestJS 12 CommonJS with Node.js 24", () => {
 		expect(validateCompatibility(metadata({ nestVersion: "12", testRunner: "jest" }, "24"))).toEqual([]);
 	});
+
+	it("rejects the node platform on NestJS 11", () => {
+		expect(validateCompatibility(metadata({ nestVersion: "11", mainType: "node" }))).toContain(
+			'The "node" platform requires NestJS 12'
+		);
+	});
+
+	it("accepts the node platform on NestJS 12", () => {
+		expect(validateCompatibility(metadata({ nestVersion: "12", mainType: "node" }))).toEqual([]);
+	});
+
+	it("rejects GraphQL on the node platform", () => {
+		const errors = validateCompatibility(metadata({ nestVersion: "12", mainType: "node", modules: ["graphql"] }));
+
+		expect(errors.some((e) => e.includes("GraphQL"))).toBe(true);
+	});
 });

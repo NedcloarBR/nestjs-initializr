@@ -15,6 +15,10 @@ export const NPM_DEPENDENCIES = {
 		name: "@nestjs/platform-express",
 		version: "^11.0.20"
 	},
+	"@nestjs/platform-node": {
+		name: "@nestjs/platform-node",
+		version: "^12.6.3"
+	},
 	"@nestjs/common": {
 		name: "@nestjs/common",
 		version: "^11.0.20"

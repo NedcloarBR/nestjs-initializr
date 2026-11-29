@@ -2,8 +2,7 @@ import { resolveNodeEngine } from "@/app/constants/nest-versions";
 import {
 	DEV_NPM_DEPENDENCIES,
 	getCommonPackages,
-	getExpressPackages,
-	getFastifyPackages,
+	getPlatformPackages,
 	NPM_DEPENDENCIES,
 	resolveDevPackage,
 	resolvePackage
@@ -39,8 +38,11 @@ describe("package version resolution", () => {
 	});
 
 	it("resolves the platform packages for each adapter", () => {
-		expect(getFastifyPackages("12").map((p) => p.name)).toEqual(["@nestjs/platform-fastify", "fastify"]);
-		expect(getExpressPackages("12").map((p) => p.name)).toEqual(["@nestjs/platform-express", "express"]);
+		expect(getPlatformPackages("fastify", "12").map((p) => p.name)).toEqual(["@nestjs/platform-fastify", "fastify"]);
+		expect(getPlatformPackages("express", "12").map((p) => p.name)).toEqual(["@nestjs/platform-express", "express"]);
+		expect(getPlatformPackages("node", "12")).toEqual([
+			{ name: "@nestjs/platform-node", version: NPM_DEPENDENCIES["@nestjs/platform-node"].version, dev: false }
+		]);
 	});
 });
 

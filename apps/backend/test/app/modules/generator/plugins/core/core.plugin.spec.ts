@@ -73,6 +73,14 @@ describe("CorePlugin", () => {
 			expect(main.content.toLowerCase()).toContain("express");
 		});
 
+		it("node main.ts uses the NodeAdapter from @nestjs/platform-node", async () => {
+			const result = await plugin.generate(makeContext({ mainType: "node", nestVersion: "12" }));
+
+			const main = result.files.find((f) => f.name === "main.ts")!;
+			expect(main.content).toContain('import { NodeAdapter, type NestNodeApplication } from "@nestjs/platform-node";');
+			expect(main.content).toContain("new NodeAdapter()");
+		});
+
 		it("keeps the NestJS 11 tsconfig (commonjs + baseUrl) by default", async () => {
 			const result = await plugin.generate(makeContext());
 

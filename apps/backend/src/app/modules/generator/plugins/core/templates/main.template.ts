@@ -1,17 +1,11 @@
+import { PLATFORM_ADAPTERS } from "@/app/constants/platforms";
 import type { DynamicTemplate, StaticTemplate } from "@/types";
 
 /** Line of the generated main.ts after which extras register their middleware/pipes */
 export const MAIN_PORT_LINE = "const port = 4404;";
 
 export const mainTemplate: DynamicTemplate = (mainType): StaticTemplate => {
-	const MainPlatformImport =
-		mainType === "fastify"
-			? "FastifyAdapter, type NestFastifyApplication"
-			: "ExpressAdapter, type NestExpressApplication";
-
-	const MainPlatform = mainType === "fastify" ? "NestFastifyApplication" : "NestExpressApplication";
-
-	const adapterArg = mainType === "fastify" ? ", new FastifyAdapter()" : ", new ExpressAdapter()";
+	const { adapter, application } = PLATFORM_ADAPTERS[mainType];
 
 	return {
 		name: "main.ts",
@@ -19,11 +13,11 @@ export const mainTemplate: DynamicTemplate = (mainType): StaticTemplate => {
 		content: `
 import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { ${MainPlatformImport} } from "@nestjs/platform-${mainType}";
+import { ${adapter}, type ${application} } from "@nestjs/platform-${mainType}";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create<${MainPlatform}>(AppModule${adapterArg});
+  const app = await NestFactory.create<${application}>(AppModule, new ${adapter}());
   const globalPrefix = "api";
   app.setGlobalPrefix(globalPrefix);
   ${MAIN_PORT_LINE}

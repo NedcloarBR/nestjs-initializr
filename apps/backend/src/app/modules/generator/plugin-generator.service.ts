@@ -5,7 +5,7 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "@/app/common";
 import { resolveNodeEngine } from "@/app/constants/nest-versions";
-import { getCommonPackages, getExpressPackages, getFastifyPackages } from "@/app/constants/packages";
+import { getCommonPackages, getPlatformPackages } from "@/app/constants/packages";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core";
 import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility";
@@ -110,7 +110,6 @@ export class PluginGeneratorService {
 		}
 	}
 
-	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: This method is responsible for generating the package.json file based on the metadata and selected packages. It needs to handle multiple sources of dependencies (common, platform-specific, and extra) and scripts, which adds to its complexity.
 	private async generatePackageJson(
 		basePath: string,
 		metadata: MetadataDTO,
@@ -133,8 +132,7 @@ export class PluginGeneratorService {
 			}
 		};
 
-		const platformPackages =
-			metadata.mainType === "fastify" ? getFastifyPackages(nestVersion) : getExpressPackages(nestVersion);
+		const platformPackages = getPlatformPackages(metadata.mainType, nestVersion);
 		for (const pkg of [...getCommonPackages(nestVersion), ...platformPackages]) {
 			const target = pkg.dev ? "devDependencies" : "dependencies";
 			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;

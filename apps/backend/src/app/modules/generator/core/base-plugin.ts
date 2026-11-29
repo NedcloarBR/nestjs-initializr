@@ -10,6 +10,7 @@ import type {
 } from "@/app/common/interfaces";
 import type { ModuleFormat, NestVersion } from "@/app/constants/nest-versions";
 import { type DevNpmPackageKey, type NpmPackageKey, resolveDevPackage, resolvePackage } from "@/app/constants/packages";
+import type { MainType } from "@/app/constants/platforms";
 import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "@/types";
 import { getModuleFormat, getNestVersion } from "./compatibility";
 
@@ -245,9 +246,9 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
-	 * Get the main type (fastify or express)
+	 * Get the main type (fastify, express or node)
 	 */
-	protected get mainType(): "fastify" | "express" {
+	protected get mainType(): MainType {
 		return this.ctx.metadata.mainType;
 	}
 
@@ -263,6 +264,13 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	 */
 	protected get isExpress(): boolean {
 		return this.mainType === "express";
+	}
+
+	/**
+	 * Check if using the native node:http adapter (@nestjs/platform-node)
+	 */
+	protected get isNode(): boolean {
+		return this.mainType === "node";
 	}
 
 	/**

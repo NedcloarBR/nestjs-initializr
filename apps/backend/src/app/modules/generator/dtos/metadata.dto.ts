@@ -2,6 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
 import { MODULE_FORMATS, type ModuleFormat, NEST_VERSIONS, type NestVersion } from "@/app/constants/nest-versions";
+import { MAIN_TYPES, type MainType } from "@/app/constants/platforms";
 import type { ExtraNames, ModuleNames } from "@/types";
 import { DatabaseDTO } from "./database.dto";
 import { ExtraPackagesDTO } from "./extra-packages.dto";
@@ -9,9 +10,13 @@ import { PackageJsonMetadataDTO } from "./package-json-metadata.dto";
 
 export class MetadataDTO {
 	@IsString()
-	@IsIn(["express", "fastify"], { message: "Main type must be either 'express' or 'fastify'" })
-	@ApiProperty({ description: "The main framework type", example: "fastify" })
-	public readonly mainType!: "express" | "fastify";
+	@IsIn(MAIN_TYPES, { message: `Main type must be one of: ${MAIN_TYPES.join(", ")}` })
+	@ApiProperty({
+		description: "The HTTP platform (node requires NestJS 12)",
+		example: "fastify",
+		enum: MAIN_TYPES
+	})
+	public readonly mainType!: MainType;
 
 	@IsOptional()
 	@IsString()

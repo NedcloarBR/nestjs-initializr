@@ -1,4 +1,5 @@
 import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "@/app/constants/packages";
+import type { MainType } from "@/app/constants/platforms";
 
 type StaticTemplate = {
 	name: string;
@@ -6,7 +7,7 @@ type StaticTemplate = {
 	content: string;
 };
 
-type DynamicTemplate = (mainType: "fastify" | "express") => StaticTemplate;
+type DynamicTemplate = (mainType: MainType) => StaticTemplate;
 
 export type Template = StaticTemplate | DynamicTemplate;
 
