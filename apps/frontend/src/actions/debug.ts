@@ -24,6 +24,8 @@ export async function startDebug(values: z.infer<ReturnType<typeof generatorForm
 		const hasPrisma = values.modules?.includes("prisma-standalone");
 		const rawBody = {
 			mainType: values.mainType,
+			nestVersion: values.nestVersion,
+			moduleFormat: values.moduleFormat,
 			packageJson: {
 				name: values.projectName,
 				description: values.projectDescription,

@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { useController, useFormContext } from "react-hook-form";
+import { useController, useFormContext, useWatch } from "react-hook-form";
 import {
 	dockerRequiredModules,
 	linterFormatterRequiredModules,
@@ -7,6 +7,7 @@ import {
 	moduleConflicts,
 	moduleDependencies
 } from "@/constants/modules";
+import { type CompatibilitySelection, isModuleSupported } from "@/constants/nest-versions";
 import type { Dependency } from "@/types/module";
 import {
 	Card,
@@ -48,6 +49,17 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 		name: "linterFormatter"
 	});
 
+	const [nestVersion, moduleFormat, nodeVersion, mainType] = useWatch({
+		control,
+		name: ["nestVersion", "moduleFormat", "nodeVersion", "mainType"]
+	}) as [
+		CompatibilitySelection["nestVersion"],
+		CompatibilitySelection["moduleFormat"],
+		string,
+		CompatibilitySelection["mainType"]
+	];
+	const isUnsupported = !isModuleSupported(name, { nestVersion, moduleFormat, nodeVersion, mainType });
+
 	const dockerIsMissing = dockerRequiredModules.includes(name) && !dockerField.value;
 
 	const anotherLinterFormatterEnabled = linterFormatterRequiredModules.includes(name) && !linterFormatterField.value;
@@ -65,7 +77,11 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 	const hasActiveConflict = conflictingModules.some((mod) => field.value?.includes(mod));
 
 	const isDisabled =
-		isDisabledModules || dockerIsMissing || anotherLinterFormatterEnabled || (hasActiveConflict && !isSelected);
+		isUnsupported ||
+		isDisabledModules ||
+		dockerIsMissing ||
+		anotherLinterFormatterEnabled ||
+		(hasActiveConflict && !isSelected);
 
 	function findDependents(moduleName: ModuleName, currentModules: ModuleName[]): ModuleName[] {
 		const dependents: Set<ModuleName> = new Set();
@@ -119,6 +135,8 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: <>
 	function getTooltipMessage() {
 		const missingMessages: string[] = [];
+
+		if (isUnsupported) missingMessages.push(t("unsupported", { nestVersion, mainType }));
 
 		if (dockerIsMissing) missingMessages.push(t("dockerMissing"));
 		if (anotherLinterFormatterEnabled) missingMessages.push(t("anotherLinterFormatterEnabled"));

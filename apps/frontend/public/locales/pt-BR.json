@@ -43,13 +43,21 @@
 			"description": "Descrição",
 			"nodeVersion": "Versão do NodeJS",
 			"mainType": "Tipo de Projeto",
-			"packageManager": "Gerenciador de Pacotes"
+			"packageManager": "Gerenciador de Pacotes",
+			"nestVersion": "Versão do NestJS",
+			"moduleFormat": "Formato de Módulo",
+			"moduleFormats": {
+				"cjs": "CommonJS",
+				"esm": "ESM"
+			},
+			"requiresNest12": "Disponível apenas no NestJS 12"
 		},
 		"Modules": {
 			"title": "Módulos opcionais",
 			"description": "Selectione módulos opcionais para o seu projeto",
 			"dependsOn": "Este módulo depende do(s) seguinte(s) módulo(s): {ModuleNames}",
 			"dockerMissing": "Este módulo requer Docker",
+			"unsupported": "Este módulo não é compatível com NestJS {nestVersion} usando a plataforma {mainType}",
 			"anotherLinterFormatterEnabled": "Este módulo requer que o BiomeJS ou Eslint-Prettier esteja habilitado",
 			"config": {
 				"description": "Módulo @nestjs/config, mas com um registro personalizado com validação e serviço personalizado com preenchimento automático e conversão de tipos."
@@ -144,7 +152,8 @@
 				"title": "Vitest",
 				"description": "Vitest é um framework de testes unitários extremamente rápido, impulsionado pelo Vite, proporcionando uma experiência de testes moderna e eficiente.",
 				"disableText": "Não é possível habilitar o Vitest e o Jest ao mesmo tempo."
-			}
+			},
+			"jestUnsupportedOnNest12": "No NestJS 12 o Jest requer CommonJS e Node.js 24+. Use o Vitest."
 		},
 		"Docker": {
 			"description": "Dockerize sua aplicação NestJS"

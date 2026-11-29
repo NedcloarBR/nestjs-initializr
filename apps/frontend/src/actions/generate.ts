@@ -11,6 +11,8 @@ export async function generate(values: z.infer<ReturnType<typeof generatorFormSc
 
 		const rawBody = {
 			mainType: values.mainType,
+			nestVersion: values.nestVersion,
+			moduleFormat: values.moduleFormat,
 			packageJson: {
 				name: values.projectName,
 				description: values.projectDescription,

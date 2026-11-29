@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { defaultNestVersion, mainTypes, moduleFormats, nestVersions } from "@/constants/nest-versions";
+import { nodeVersions } from "@/constants/node-versions";
 
 export const generatorFormSchema = (t: (arg: string) => string) =>
 	z.object({
-		mainType: z.enum(["fastify", "express"]).default("fastify"),
+		nestVersion: z.enum(nestVersions).default(defaultNestVersion),
+		moduleFormat: z.enum(moduleFormats).default("cjs"),
+		mainType: z.enum(mainTypes).default("fastify"),
 		projectName: z
 			.string()
 			.min(1, t("FormSchema.projectName.min"))
@@ -10,7 +14,7 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 			.regex(/^(?:@[a-z0-9-*~][a-z0-9-._~]*\/)?[a-z0-9-*~][a-z0-9-._~]*$/, t("FormSchema.projectName.regex"))
 			.default(t("FormSchema.projectName.default")),
 		projectDescription: z.string().optional().default(t("FormSchema.projectDescription.default")),
-		nodeVersion: z.enum(["20", "21", "22", "23", "24"]).default("20"),
+		nodeVersion: z.enum(nodeVersions).default("20"),
 		packageManager: z.enum(["npm", "yarn", "pnpm"]).default("npm"),
 		modules: z.array(z.string()).optional().default([]),
 		extras: z.array(z.string()).optional().default([]),

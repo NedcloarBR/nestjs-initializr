@@ -1,4 +1,6 @@
-import { useController, useFormContext } from "react-hook-form";
+import { useTranslations } from "next-intl";
+import { useController, useFormContext, useWatch } from "react-hook-form";
+import { type CompatibilitySelection, isJestSupported } from "@/constants/nest-versions";
 import {
 	Card,
 	CardDescription,
@@ -28,9 +30,21 @@ export function TestRunnerCard({ title, name, description, disableText, iconType
 		control
 	});
 
+	const t = useTranslations("Generator.TestRunner");
+	const [nestVersion, moduleFormat, nodeVersion, mainType] = useWatch({
+		control,
+		name: ["nestVersion", "moduleFormat", "nodeVersion", "mainType"]
+	}) as [
+		CompatibilitySelection["nestVersion"],
+		CompatibilitySelection["moduleFormat"],
+		string,
+		CompatibilitySelection["mainType"]
+	];
+	const isUnsupported = name === "jest" && !isJestSupported({ nestVersion, moduleFormat, nodeVersion, mainType });
+
 	const isSelected = field.value === name;
 
-	const disabled = field.value && field.value !== name;
+	const disabled = isUnsupported || (field.value && field.value !== name);
 
 	function toggleTestRunner() {
 		const updatedTestRunner = isSelected ? "" : name;
@@ -66,7 +80,7 @@ export function TestRunnerCard({ title, name, description, disableText, iconType
 								/>
 							</span>
 						</TooltipTrigger>
-						{disabled && <TooltipContent>{disableText}</TooltipContent>}
+						{disabled && <TooltipContent>{isUnsupported ? t("jestUnsupportedOnNest12") : disableText}</TooltipContent>}
 					</Tooltip>
 				</FormControl>
 			</CardFooter>
