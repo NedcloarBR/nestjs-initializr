@@ -22,7 +22,7 @@ jobs:
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           issue_message: |
-            Hi @{{author}} 👋
+            Hi @${{ github.event.issue.user.login }} 👋
 
             Thank you for opening your first issue in this repository — we appreciate the report!
 
@@ -32,7 +32,7 @@ jobs:
 
             Maintainers will take a look soon. Thank you!
           pr_message: |
-            Hi @{{author}} 👋
+            Hi @${{ github.event.pull_request.user.login }} 👋
 
             Thanks for your first pull request — welcome and thank you for contributing!
 
