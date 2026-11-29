@@ -33,6 +33,9 @@ RUN yarn install
 
 FROM base AS runner
 
+# The app runs with node only; the bundled npm ships its own vulnerable dependencies
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 ENV NODE_ENV=production
 
 COPY --from=deps-prod /app/node_modules ./node_modules

@@ -29,6 +29,9 @@ RUN yarn nx build frontend
 
 FROM base AS runner
 
+# The app runs with node only; the bundled npm ships its own vulnerable dependencies
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 ENV NODE_ENV=production
 
 COPY --from=builder /app/apps/frontend/.next/standalone ./
