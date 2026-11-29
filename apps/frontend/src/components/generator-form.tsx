@@ -166,19 +166,19 @@ export function GeneratorForm() {
 	}
 
 	return (
-		<section id="generator-form" className="container mx-auto px-3 py-6 md:px-4 lg:px-6">
+		<section id="generator-form" className="mx-auto w-full max-w-[2560px] px-3 py-6 md:px-4 lg:px-6 2xl:px-10">
 			<Form {...form}>
 				<form className="space-y-6">
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
 						{/* Metadata */}
 						<div className="lg:col-span-4">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
 								<div className="space-y-1">
 									<h2 className="font-semibold text-xl tracking-tight">{t("Metadata.title")}</h2>
 									<p className="text-muted-foreground text-sm">{t("Metadata.meta_description")}</p>
 								</div>
 
-								<div className="h-[580px] overflow-y-auto rounded-lg border border-border/50 bg-muted/50 p-3">
+								<div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border/50 bg-muted/50 p-3">
 									<div className="space-y-4 pr-4">
 										<FormField
 											name="projectName"
@@ -442,7 +442,7 @@ export function GeneratorForm() {
 
 						{/* Modules */}
 						<div className="lg:col-span-5">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 									<div className="space-y-1">
 										<h2 className="font-semibold text-xl tracking-tight">{t("Modules.title")}</h2>
@@ -478,7 +478,7 @@ export function GeneratorForm() {
 
 						{/* Extra Packages */}
 						<div className="lg:col-span-3">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
 								<div className="flex items-center justify-between">
 									<div className="space-y-1">
 										<h2 className="font-semibold text-xl tracking-tight">{t("ExtraPackages.title")}</h2>
