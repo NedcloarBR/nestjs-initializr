@@ -52,6 +52,13 @@ describe("GraphQLPlugin", () => {
 			expect(result.packages.map((p) => p.name)).not.toContain("@as-integrations/fastify");
 		});
 
+		it("adds @as-integrations/express5 for express adapter (Apollo Server 5)", async () => {
+			const ctx = makeContext({ modules: ["graphql"], mainType: "express" });
+			const result = await plugin.generate(ctx);
+
+			expect(result.packages.map((p) => p.name)).toContain("@as-integrations/express5");
+		});
+
 		it("does not inject GraphQLModule through a file update (constants already do it)", async () => {
 			const ctx = makeContext({ modules: ["graphql"] });
 			const result = await plugin.generate(ctx);

@@ -49,6 +49,10 @@ export class GraphQLPlugin extends BasePlugin {
 			this.addPkg("@as-integrations/fastify");
 		}
 
+		if (this.isExpress) {
+			this.addPkg("@as-integrations/express5");
+		}
+
 		this.setConstants({
 			token: null,
 			import: null,
