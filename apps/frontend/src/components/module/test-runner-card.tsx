@@ -52,7 +52,7 @@ export function TestRunnerCard({ title, name, description, disableText, iconType
 	}
 
 	return (
-		<Card className="group hover:-translate-y-0.5 relative flex h-48 w-full flex-col justify-between overflow-hidden p-3 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
+		<Card className="group relative flex h-48 w-full flex-col justify-between overflow-hidden p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5">
 			<div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
 			<div className="relative">

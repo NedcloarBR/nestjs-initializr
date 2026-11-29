@@ -132,7 +132,7 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 
 			{isHovered && (
 				<div
-					className="fade-in slide-in-from-top-1 -translate-x-1/2 absolute top-full left-1/2 z-50 mt-2 w-64 origin-top animate-in duration-200"
+					className="fade-in slide-in-from-top-1 absolute top-full left-1/2 z-50 mt-2 w-64 origin-top -translate-x-1/2 animate-in duration-200"
 					role="tooltip"
 					onMouseEnter={handleMouseEnter}
 					onMouseLeave={handleMouseLeave}>
