@@ -45,5 +45,8 @@
 				"linter": "biome"
 			}
 		}
+	},
+	"affected": {
+		"legacy": true
 	}
 }
