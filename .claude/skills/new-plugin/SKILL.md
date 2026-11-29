@@ -23,6 +23,7 @@ import type { PluginResult } from "@/app/common/interfaces/plugin-result.interfa
   priority: 100,
   // dependencies: ["config"],  // uncomment if needed
   // conflicts: [],              // uncomment if needed
+  // nestVersions: ["11"],        // uncomment if the generated code only works on some NestJS majors
 })
 @Injectable()
 export class <PascalCaseName>Plugin extends BasePlugin {
@@ -39,7 +40,9 @@ Rules to follow:
 - The file is auto-discovered by Webpack's `require.context()` at build time — no manual registration needed
 - `priority` controls execution order relative to other plugins (higher = runs earlier); `core` is 1000
 - Use `this.hasModule("other-plugin-name")` to conditionally adapt output based on user selections
-- Use `this.isFastify` / `this.isExpress` to generate adapter-specific code
+- Use `this.isFastify` / `this.isExpress` / `this.isNode` to generate adapter-specific code (`node` = `@nestjs/platform-node`, NestJS 12 only)
+- Use `this.nestVersion` / `this.isEsm` for version- or module-format-specific output; `addPkg`/`addDevPkg` already resolve the version for the selected NestJS major (`constants/packages/version-overrides.ts`)
+- Write imports CommonJS-style (no `.js`, `@/` aliases allowed): ESM output is produced by `core/esm-transformer.ts`
 - Use `this.setState` / `this.getState` to share data with other plugins
 - To inject into AppModule, set `constants.import`, `constants.importArray`, `constants.importIn` in the returned PluginResult
 

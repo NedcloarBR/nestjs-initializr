@@ -71,11 +71,19 @@ export class MyPlugin extends BasePlugin {
 - `addDependency(name, version)` / `addDevDependency(name, version)`
 - `addPkg(name)` — auto-resolve version from `NPM_DEPENDENCIES` constants
 - `addScript(name, command)` — add a `package.json` script
+- `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
 - `hasModule(name)` / `hasExtra(name)` — check user's selections
-- `isFastify` / `isExpress` — adapter detection
+- `isFastify` / `isExpress` / `isNode` — adapter detection (`node` = `@nestjs/platform-node`, NestJS 12 only)
+- `nestVersion` / `moduleFormat` / `isEsm` — selected NestJS major and output format
 
-**Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`.
+**Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted).
+
+**NestJS versions (11 / 12):**
+- `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.
+- Package versions: `constants/packages/npm-packages.ts` is the NestJS 11 baseline; per-major overrides live in `constants/packages/version-overrides.ts`. Always add packages via `addPkg`/`addDevPkg` so they resolve per version.
+- Invalid combinations (ESM on 11, Node 21/23 on 12, Jest on 12 with ESM or Node < 24, `node` platform on 11, GraphQL on `node`) are rejected in `core/compatibility.ts` with 400; keep `apps/frontend/src/constants/nest-versions.ts` in sync.
+- ESM output: templates stay CommonJS-style; `core/esm-transformer.ts` rewrites relative/`@/` imports to relative `.js` paths and `__dirname` to `import.meta.dirname`.
 
 **Inject other plugins:** `@InjectPlugin("plugin-name")` in the constructor — the container resolves order automatically.
 
