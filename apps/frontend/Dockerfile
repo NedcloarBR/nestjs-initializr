@@ -12,7 +12,10 @@ RUN corepack enable
 
 FROM base AS deps
 
+# Workspace manifests are part of the lockfile; without them the immutable install fails
 COPY package.json ./
+COPY apps/backend/package.json apps/backend/
+COPY apps/frontend/package.json apps/frontend/
 
 RUN yarn install --immutable
 
