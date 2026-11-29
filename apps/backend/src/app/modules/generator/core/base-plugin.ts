@@ -189,7 +189,7 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 			this._packages.push({
 				name: pkg.name,
 				version: pkg.version,
-				dev: pkg.dev
+				dev: pkg.dev ?? false
 			});
 		}
 	}

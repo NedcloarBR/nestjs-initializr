@@ -3,6 +3,11 @@ import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { apiReference } from "@scalar/nestjs-api-reference";
 
+/** swagger-ui passes each operation as an Immutable.js Map */
+interface SwaggerOperation {
+	get(key: "method"): string;
+}
+
 export async function setupSwagger(app: NestFastifyApplication, globalPrefix: string, port: number): Promise<void> {
 	const logger = new Logger("Documentation");
 	const documentConfig = new DocumentBuilder()
@@ -17,7 +22,7 @@ export async function setupSwagger(app: NestFastifyApplication, globalPrefix: st
 		jsonDocumentUrl: `${globalPrefix}/docs/json`,
 		yamlDocumentUrl: `${globalPrefix}/docs/yaml`,
 		swaggerOptions: {
-			operationsSorter: (a, b) => {
+			operationsSorter: (a: SwaggerOperation, b: SwaggerOperation) => {
 				const methodOrder = ["get", "post", "patch", "put", "delete"];
 				const methodA = methodOrder.indexOf(a.get("method").toLowerCase());
 				const methodB = methodOrder.indexOf(b.get("method").toLowerCase());

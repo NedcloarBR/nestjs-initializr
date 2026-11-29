@@ -31,11 +31,9 @@ export class NestWhatsPlugin extends BasePlugin {
 		this.addPkg("whatsapp-web.js");
 
 		this.setConstants({
-			token: null,
 			import: "NestWhatsWrapperModule",
 			export: 'export { NestWhatsWrapperModule } from "./nestwhats/nestwhats.module";',
 			importArray: "NestWhatsWrapperModule",
-			inject: null,
 			importIn: "src/app.module.ts"
 		});
 	}

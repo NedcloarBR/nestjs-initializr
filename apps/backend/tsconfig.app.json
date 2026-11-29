@@ -13,8 +13,7 @@
 		"importHelpers": false,
 		"declaration": false,
 		"sourceMap": true,
-		"strict": false,
-		"strictPropertyInitialization": false,
+		"strict": true,
 		"skipLibCheck": true
 	},
 	"include": ["src/**/*.ts"],

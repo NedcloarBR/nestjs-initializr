@@ -15,6 +15,7 @@ export class SocketInstrumentAdapter extends IoAdapter {
 	}
 
 	public createIOServer(port: number | undefined, options?: ServerOptions): Server {
+		// Nest passes partial gateway options here; IoAdapter fills in the socket.io defaults
 		const server = super.createIOServer(port, {
 			...options,
 			cors: {
@@ -22,19 +23,18 @@ export class SocketInstrumentAdapter extends IoAdapter {
 				methods: ["GET", "POST"],
 				credentials: false
 			}
-		});
+		} as ServerOptions);
 
 		const enabled = this.configService.get("SOCKET_ADMIN_ENABLED");
-		if (!enabled) {
+		// ConfigDTO requires both credentials when the admin UI is enabled (@ValidateIf)
+		const username = this.configService.get("SOCKET_ADMIN_USERNAME");
+		const password = this.configService.get("SOCKET_ADMIN_PASSWORD");
+		if (!(enabled && username && password)) {
 			return server;
 		}
 
 		instrument(server, {
-			auth: {
-				type: "basic",
-				username: this.configService.get("SOCKET_ADMIN_USERNAME"),
-				password: this.configService.get("SOCKET_ADMIN_PASSWORD")
-			}
+			auth: { type: "basic", username, password }
 		});
 
 		return server;

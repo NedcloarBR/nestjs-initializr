@@ -118,50 +118,41 @@ export class PluginGeneratorService {
 		scripts: Script[]
 	): Promise<void> {
 		const nestVersion = getNestVersion(metadata);
-		const packageJson: Record<string, unknown> = {
+		const dependencies: Record<string, string> = {};
+		const devDependencies: Record<string, string> = {};
+
+		// Later sources override earlier ones: base -> platform -> plugins -> user's extra packages
+		const allPackages = [
+			...getCommonPackages(nestVersion),
+			...getPlatformPackages(metadata.mainType, nestVersion),
+			...packages,
+			...(metadata.extraPackages ?? [])
+		];
+		for (const pkg of allPackages) {
+			(pkg.dev ? devDependencies : dependencies)[pkg.name] = pkg.version;
+		}
+
+		const packageJson = {
 			name: metadata.packageJson.name,
 			version: "1.0.0",
 			description: metadata.packageJson.description ?? "",
 			private: true,
 			...(getModuleFormat(metadata) === "esm" && { type: "module" }),
 			packageManager: this.resolvePackageManager(metadata.packageManager),
-			scripts: {} as Record<string, string>,
-			dependencies: {} as Record<string, string>,
-			devDependencies: {} as Record<string, string>,
+			scripts: Object.fromEntries(scripts.map((script) => [script.name, script.command])),
+			dependencies: this.sortObject(dependencies),
+			devDependencies: this.sortObject(devDependencies),
 			engines: {
 				node: resolveNodeEngine(nestVersion, metadata.packageJson.nodeVersion)
 			}
 		};
 
-		const platformPackages = getPlatformPackages(metadata.mainType, nestVersion);
-		for (const pkg of [...getCommonPackages(nestVersion), ...platformPackages]) {
-			const target = pkg.dev ? "devDependencies" : "dependencies";
-			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-		}
-
-		for (const pkg of packages) {
-			const target = pkg.dev ? "devDependencies" : "dependencies";
-			(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-		}
-
-		if (metadata.extraPackages) {
-			for (const pkg of metadata.extraPackages) {
-				const target = pkg.dev ? "devDependencies" : "dependencies";
-				(packageJson[target] as Record<string, string>)[pkg.name] = pkg.version;
-			}
-		}
-
-		for (const script of scripts) {
-			(packageJson.scripts as Record<string, string>)[script.name] = script.command;
-		}
-		packageJson.dependencies = this.sortObject(packageJson.dependencies as Record<string, string>);
-		packageJson.devDependencies = this.sortObject(packageJson.devDependencies as Record<string, string>);
-
 		const lockfileName = this.getLockfileName(metadata.packageManager);
-		fs.writeFileSync(path.join(basePath, lockfileName), "", "utf-8");
+		if (lockfileName) {
+			fs.writeFileSync(path.join(basePath, lockfileName), "", "utf-8");
+		}
 
-		const filePath = path.join(basePath, "package.json");
-		fs.writeFileSync(filePath, JSON.stringify(packageJson, null, 2), "utf-8");
+		fs.writeFileSync(path.join(basePath, "package.json"), JSON.stringify(packageJson, null, 2), "utf-8");
 	}
 
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: <>

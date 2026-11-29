@@ -21,7 +21,7 @@ import { configMainTemplate, configTemplates, dotenvTemplate } from "./templates
 })
 export class ConfigPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ctx.metadata.modules?.includes("config");
+		return ctx.metadata.modules?.includes("config") ?? false;
 	}
 
 	protected onGenerate(): void {

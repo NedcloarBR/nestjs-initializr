@@ -9,7 +9,8 @@ type ConfigSchema = {
 
 @Injectable()
 export class ConfigService {
-	public constructor(private readonly nestConfigService: NestConfigService<ConfigSchema>) {}
+	/** `true`: the env is validated at boot (`validate` in ConfigModule), so `get` never returns undefined */
+	public constructor(private readonly nestConfigService: NestConfigService<ConfigSchema, true>) {}
 
 	public get<K extends keyof ConfigSchema>(value: K): ConfigSchema[K] {
 		return this.nestConfigService.get<ConfigSchema[K]>(value);

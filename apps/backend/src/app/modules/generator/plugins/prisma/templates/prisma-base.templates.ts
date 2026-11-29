@@ -12,6 +12,8 @@ POSTGRES_USERNAME=postgres
 POSTGRES_PASSWORD=password
 POSTGRES_DATABASE=mydb
 `;
+			default:
+				throw new Error(`Unsupported prisma database type: ${type}`);
 		}
 	}
 
@@ -29,6 +31,8 @@ POSTGRES_DATABASE=mydb
       - POSTGRESQL_PASSWORD=\${POSTGRES_PASSWORD}
       - POSTGRESQL_DATABASE=\${POSTGRES_DATABASE}
         `;
+			default:
+				throw new Error(`Unsupported prisma database type: ${type}`);
 		}
 	}
 	return {

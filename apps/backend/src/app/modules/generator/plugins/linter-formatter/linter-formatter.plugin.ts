@@ -18,7 +18,7 @@ import { biomeTemplate, eslintPrettierTemplate } from "./templates/index.js";
 })
 export class LinterFormatterPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ["biome", "eslint-prettier"].includes(ctx.metadata.linterFormatter);
+		return ctx.metadata.linterFormatter === "biome" || ctx.metadata.linterFormatter === "eslint-prettier";
 	}
 
 	protected onGenerate(): void {

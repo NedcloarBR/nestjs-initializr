@@ -23,7 +23,7 @@ import {
 })
 export class DockerPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ctx.metadata.docker;
+		return ctx.metadata.docker ?? false;
 	}
 
 	protected onGenerate(): void {

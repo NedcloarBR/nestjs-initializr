@@ -3,7 +3,7 @@ import type { NodeEnv } from "../../constants/environment.js";
 
 export class ConfigDTO {
 	@IsString()
-	public readonly CORS_ORIGIN: string;
+	public readonly CORS_ORIGIN!: string;
 
 	@IsNumber(
 		{
@@ -14,25 +14,25 @@ export class ConfigDTO {
 			message: "PORT must be a number"
 		}
 	)
-	public readonly PORT: number;
+	public readonly PORT!: number;
 
 	@IsString({
 		message: "GLOBAL_PREFIX must be a string"
 	})
-	public readonly GLOBAL_PREFIX: string;
+	public readonly GLOBAL_PREFIX!: string;
 
 	@IsBoolean()
-	public readonly SOCKET_ADMIN_ENABLED: boolean;
+	public readonly SOCKET_ADMIN_ENABLED!: boolean;
 
 	@IsString()
 	@IsOptional()
 	@ValidateIf((data: ConfigDTO) => data.SOCKET_ADMIN_ENABLED)
-	public readonly SOCKET_ADMIN_USERNAME: string;
+	public readonly SOCKET_ADMIN_USERNAME?: string;
 
 	@IsString()
 	@IsOptional()
 	@ValidateIf((data: ConfigDTO) => data.SOCKET_ADMIN_ENABLED)
-	public readonly SOCKET_ADMIN_PASSWORD: string;
+	public readonly SOCKET_ADMIN_PASSWORD?: string;
 
 	@IsString()
 	@IsOptional()
