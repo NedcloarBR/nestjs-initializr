@@ -41,7 +41,7 @@ Rules to follow:
 - `priority` controls execution order relative to other plugins (higher = runs earlier); `core` is 1000
 - Use `this.hasModule("other-plugin-name")` to conditionally adapt output based on user selections
 - Use `this.isFastify` / `this.isExpress` / `this.isNode` to generate adapter-specific code (`node` = `@nestjs/platform-node`, NestJS 12 only)
-- Use `this.nestVersion` / `this.isEsm` for version- or module-format-specific output; `addPkg`/`addDevPkg` already resolve the version for the selected NestJS major (`constants/packages/version-overrides.ts`)
+- When templates or packages differ between NestJS majors, use `this.forNestVersion({ "11": ..., "12": ... })` (see the nestwhats and test-runner plugins); `this.isEsm` covers module-format differences. `addPkg`/`addDevPkg` already resolve versions for the selected NestJS major and Node.js version (`constants/packages/version-overrides.ts`)
 - Inside template strings (code of the generated project), write imports CommonJS-style (no `.js`, `@/` aliases allowed): ESM output is produced by `core/esm-transformer.ts`
 - Use `this.setState` / `this.getState` to share data with other plugins
 - To inject into AppModule, set `constants.import`, `constants.importArray`, `constants.importIn` in the returned PluginResult

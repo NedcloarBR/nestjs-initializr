@@ -48,7 +48,7 @@ export class CorePlugin extends BasePlugin {
 		this.addScript("start", "nest start");
 		this.addScript("start:dev", "nest start --watch");
 		this.addScript("start:debug", "nest start --debug --watch");
-		this.addScript("start:prod", this.nestVersion === "11" ? "node dist/main" : "node dist/main.js");
+		this.addScript("start:prod", this.forNestVersion({ "11": "node dist/main", "12": "node dist/main.js" }));
 	}
 
 	protected onAfterGenerate(): void {

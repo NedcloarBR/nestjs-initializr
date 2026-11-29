@@ -2,6 +2,9 @@ export const NEST_VERSIONS = ["11", "12"] as const;
 export type NestVersion = (typeof NEST_VERSIONS)[number];
 export const DEFAULT_NEST_VERSION: NestVersion = "11";
 
+/** One value per supported NestJS major (see BasePlugin.forNestVersion) */
+export type NestVersionVariants<T> = Record<NestVersion, T>;
+
 export const MODULE_FORMATS = ["cjs", "esm"] as const;
 export type ModuleFormat = (typeof MODULE_FORMATS)[number];
 

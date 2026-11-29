@@ -75,12 +75,14 @@ export class MyPlugin extends BasePlugin {
 - `hasModule(name)` / `hasExtra(name)` — check user's selections
 - `isFastify` / `isExpress` / `isNode` — adapter detection (`node` = `@nestjs/platform-node`, NestJS 12 only)
 - `nestVersion` / `moduleFormat` / `isEsm` — selected NestJS major and output format
+- `forNestVersion({ "11": a, "12": b })` — pick what differs between NestJS majors (templates, packages, options); every major must be listed, so adding one fails to compile until each variant is handled
 
 **Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted).
 
 **NestJS versions (11 / 12):**
 - `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.
-- Package versions: `constants/packages/npm-packages.ts` is the NestJS 11 baseline; per-major overrides live in `constants/packages/version-overrides.ts`. Always add packages via `addPkg`/`addDevPkg` so they resolve per version.
+- Package versions resolve against the project's `{ nestVersion, nodeVersion }`: `npm-packages.ts` is the NestJS 11 baseline, then `NEST_VERSION_OVERRIDES` (NestJS 12 tracks the newest release that still runs on Node 20.19/22.12/24), then `NODE_VERSION_OVERRIDES` (`@types/node` follows the runtime; packages that dropped a runtime are capped there). Always add packages via `addPkg`/`addDevPkg`.
+- Linter/formatter options: `biome` (Biome 2.5 + `@nedcloarbr/biome-config` 2.2), `eslint-prettier`, `oxlint-prettier` (the `nest new` v12 default). Prettier-based projects are formatted with Biome's Prettier-compatible style before zipping.
 - Invalid combinations (ESM on 11, Node 21/23 on 12, Jest on 12 with ESM or Node < 24, `node` platform on 11, GraphQL on `node`) are rejected in `core/compatibility.ts` with 400; keep `apps/frontend/src/constants/nest-versions.ts` in sync.
 - ESM output: templates stay CommonJS-style; `core/esm-transformer.ts` rewrites relative/`@/` imports to relative `.js` paths and `__dirname` to `import.meta.dirname`.
 
