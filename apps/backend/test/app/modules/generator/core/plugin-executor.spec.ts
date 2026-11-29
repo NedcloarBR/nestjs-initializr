@@ -395,6 +395,34 @@ export class AppModule {}`
 				const appModule = ctx.files.get("src/app.module.ts")!;
 				expect(appModule.content).toContain("MyModule");
 			});
+
+			it("injects into the imports array without adding an import when constants.import is null", async () => {
+				@Plugin({ name: "array-only", displayName: "Array Only", priority: 50 })
+				class ArrayOnlyPlugin extends BasePlugin {
+					protected onGenerate(): void {
+						this.setConstants({
+							import: null as unknown as undefined,
+							importArray: "GraphQLModule.forRoot({})",
+							importIn: "src/app.module.ts"
+						});
+					}
+				}
+
+				const { executor } = makeExecutor([ArrayOnlyPlugin as PluginConstructor]);
+				const ctx = makeContext();
+				ctx.files.set("src/app.module.ts", {
+					path: "src",
+					name: "app.module.ts",
+					content: "import { Module } from '@nestjs/common';\n@Module({\n  imports: [],\n})\nexport class AppModule {}"
+				});
+
+				const result = await executor.execute(ctx, ["array-only"]);
+
+				expect(result.success).toBe(true);
+				const appModule = ctx.files.get("src/app.module.ts")!.content;
+				expect(appModule).toContain("imports: [GraphQLModule.forRoot({})]");
+				expect(appModule).not.toContain('from "@/modules"');
+			});
 		});
 	});
 });

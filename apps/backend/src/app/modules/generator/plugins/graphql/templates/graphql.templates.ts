@@ -33,14 +33,6 @@ import { AppResolver } from "./app.resolver";`
 	providers: {
 		replacer: "providers: [",
 		content: "providers: [AppResolver, "
-	},
-	importsArray: {
-		replacer: "imports: [",
-		content: `imports: [
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: path.resolve(process.cwd(), "src/schema.gql")
-    }),`
 	}
 };
 

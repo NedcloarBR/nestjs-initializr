@@ -292,7 +292,7 @@ export class PluginExecutor {
 
 		const sourceFile = project.createSourceFile("temp.module.ts", fileContent, { overwrite: true });
 
-		if (importString !== undefined) {
+		if (importString) {
 			const existingImport = sourceFile
 				.getImportDeclarations()
 				.find((d) => d.getModuleSpecifierValue() === "@/modules");

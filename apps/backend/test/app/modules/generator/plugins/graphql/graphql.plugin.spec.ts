@@ -52,6 +52,14 @@ describe("GraphQLPlugin", () => {
 			expect(result.packages.map((p) => p.name)).not.toContain("@as-integrations/fastify");
 		});
 
+		it("does not inject GraphQLModule through a file update (constants already do it)", async () => {
+			const ctx = makeContext({ modules: ["graphql"] });
+			const result = await plugin.generate(ctx);
+
+			const graphqlModuleUpdates = result.fileUpdates.filter((u) => u.content.includes("GraphQLModule.forRoot"));
+			expect(graphqlModuleUpdates).toHaveLength(0);
+		});
+
 		it("adds file updates targeting app.module.ts", async () => {
 			const ctx = makeContext({ modules: ["graphql"] });
 			const result = await plugin.generate(ctx);

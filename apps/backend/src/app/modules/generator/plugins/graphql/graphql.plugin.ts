@@ -40,13 +40,6 @@ export class GraphQLPlugin extends BasePlugin {
 			graphqlAppModuleUpdates.providers.content
 		);
 
-		this.replaceInFile(
-			"src",
-			"app.module.ts",
-			graphqlAppModuleUpdates.importsArray.replacer,
-			graphqlAppModuleUpdates.importsArray.content
-		);
-
 		this.addPkg("@nestjs/graphql");
 		this.addPkg("@nestjs/apollo");
 		this.addPkg("@apollo/server");
