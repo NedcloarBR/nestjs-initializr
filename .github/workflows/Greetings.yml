@@ -20,7 +20,7 @@ jobs:
       # actions/first-interaction@v3 greets every pull request of an author who never opened an issue
       # (it ORs the issue and PR checks, and its PR check ignores the author), so the check lives here
       - name: Greet first-time contributors
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           ISSUE_MESSAGE: |
             Hi @{author} 👋
