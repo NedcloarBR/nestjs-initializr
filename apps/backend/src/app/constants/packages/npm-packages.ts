@@ -103,9 +103,13 @@ export const NPM_DEPENDENCIES = {
 		name: "nestwhats",
 		version: "^1.0.3"
 	},
+	"@nestwhats/platform-whatsapp-web.js": {
+		name: "@nestwhats/platform-whatsapp-web.js",
+		version: "^1.0.0"
+	},
 	"whatsapp-web.js": {
 		name: "whatsapp-web.js",
-		version: "^1.26.0"
+		version: "^1.34.8"
 	},
 	"@nestjs/graphql": {
 		name: "@nestjs/graphql",
@@ -170,6 +174,10 @@ export const DEV_NPM_DEPENDENCIES = {
 		name: "@nestjs/schematics",
 		version: "^11.0.0"
 	},
+	"@types/compression": {
+		name: "@types/compression",
+		version: "^1.8.1"
+	},
 	"@types/express": {
 		name: "@types/express",
 		version: "^5.0.1"
@@ -210,13 +218,14 @@ export const DEV_NPM_DEPENDENCIES = {
 		name: "@swc/core",
 		version: "^1.10.8"
 	},
+	// @nedcloarbr/biome-config 2.2 targets Biome 2.5 (2.6 moved rules it configures out of nursery)
 	"@biomejs/biome": {
 		name: "@biomejs/biome",
-		version: "^1.9.4"
+		version: "~2.5.13"
 	},
 	"@nedcloarbr/biome-config": {
 		name: "@nedcloarbr/biome-config",
-		version: "^1.9.1"
+		version: "^2.2.0"
 	},
 	"@eslint/eslintrc": {
 		name: "@eslint/eslintrc",
@@ -237,6 +246,14 @@ export const DEV_NPM_DEPENDENCIES = {
 	"eslint-plugin-prettier": {
 		name: "eslint-plugin-prettier",
 		version: "^5.2.3"
+	},
+	oxlint: {
+		name: "oxlint",
+		version: "^1.95.0"
+	},
+	"oxlint-tsgolint": {
+		name: "oxlint-tsgolint",
+		version: "^7.0.2009"
 	},
 	prettier: {
 		name: "prettier",
@@ -273,6 +290,14 @@ export const DEV_NPM_DEPENDENCIES = {
 	vitest: {
 		name: "vitest",
 		version: "^3.2.2"
+	},
+	vite: {
+		name: "vite",
+		version: "^8.4.0"
+	},
+	"unplugin-swc": {
+		name: "unplugin-swc",
+		version: "^2.0.0"
 	},
 	"vite-tsconfig-paths": {
 		name: "vite-tsconfig-paths",

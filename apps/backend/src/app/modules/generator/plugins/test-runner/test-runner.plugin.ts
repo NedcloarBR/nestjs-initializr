@@ -1,7 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { JestConfigTemplate, jestScripts, VitestConfigTemplate, vitestScripts } from "./templates/index.js";
+import { JestConfigTemplate, jestScripts, vitestScripts, vitestTemplates } from "./templates/index.js";
 
 /**
  * Test Runner Plugin - Jest or Vitest configuration
@@ -60,12 +60,12 @@ export class TestRunnerPlugin extends BasePlugin {
 	}
 
 	private generateVitest(): void {
-		this.addDevPkg("vitest");
-		this.addDevPkg("vite-tsconfig-paths");
-		this.addDevPkg("@vitest/ui");
-		this.addDevPkg("@vitest/coverage-v8");
+		const { config, packages } = this.forNestVersion(vitestTemplates);
+		for (const pkg of packages) {
+			this.addDevPkg(pkg);
+		}
 
-		this.createFile("vitest.config.ts", "", VitestConfigTemplate);
+		this.createFile("vitest.config.ts", "", config);
 
 		for (const script of vitestScripts) {
 			this.addScript(script.name, script.command);
