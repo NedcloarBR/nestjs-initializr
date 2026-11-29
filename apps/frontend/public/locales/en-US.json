@@ -133,12 +133,17 @@
 			"biome": {
 				"title": "BiomeJS",
 				"description": "BiomeJS configuration using the @nedcloarbr/biome-config package",
-				"disableText": "It is not possible to enable BiomeJS and Eslint + Prettier at the same time."
+				"disableText": "Only one linter/formatter can be enabled at a time."
 			},
 			"eslint-prettier": {
 				"title": "Eslint + Prettier",
-				"description": "Eslint + Prettier configuration included in the default NestJS starter.",
-				"disableText": "It is not possible to enable Eslint + Prettier and BiomeJS at the same time."
+				"description": "Eslint + Prettier configuration from the NestJS 11 starter.",
+				"disableText": "Only one linter/formatter can be enabled at a time."
+			},
+			"oxlint-prettier": {
+				"title": "Oxlint + Prettier",
+				"description": "Oxlint with type-aware rules (oxlint-tsgolint) + Prettier, the NestJS 12 starter default.",
+				"disableText": "Only one linter/formatter can be enabled at a time."
 			}
 		},
 		"TestRunner": {

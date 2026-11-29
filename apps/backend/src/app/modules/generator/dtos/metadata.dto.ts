@@ -2,6 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
 import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
+import { LINTER_FORMATTERS, type LinterFormatter } from "../../../constants/linter-formatters.js";
 import {
 	MODULE_FORMATS,
 	type ModuleFormat,
@@ -68,9 +69,9 @@ export class MetadataDTO {
 
 	@IsOptional()
 	@IsString()
-	@IsIn(["biome", "eslint-prettier"])
+	@IsIn(LINTER_FORMATTERS)
 	@ApiProperty({ description: "The linter/formatter to use", example: "biome" })
-	public readonly linterFormatter?: "biome" | "eslint-prettier";
+	public readonly linterFormatter?: LinterFormatter;
 
 	@IsOptional()
 	@IsBoolean()

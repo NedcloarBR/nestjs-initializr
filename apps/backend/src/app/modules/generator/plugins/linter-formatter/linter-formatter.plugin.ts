@@ -1,7 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { biomeTemplate, eslintPrettierTemplate } from "./templates/index.js";
+import { biomeTemplate, eslintPrettierTemplate, oxlintPrettierTemplate } from "./templates/index.js";
 
 /**
  * Linter/Formatter Plugin - Generates linting and formatting configuration
@@ -18,7 +18,7 @@ import { biomeTemplate, eslintPrettierTemplate } from "./templates/index.js";
 })
 export class LinterFormatterPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
-		return ctx.metadata.linterFormatter === "biome" || ctx.metadata.linterFormatter === "eslint-prettier";
+		return ctx.metadata.linterFormatter !== undefined && ctx.metadata.linterFormatter !== null;
 	}
 
 	protected onGenerate(): void {
@@ -28,6 +28,10 @@ export class LinterFormatterPlugin extends BasePlugin {
 
 		if (this.linterFormatter === "eslint-prettier") {
 			this.setupEslintPrettier();
+		}
+
+		if (this.linterFormatter === "oxlint-prettier") {
+			this.setupOxlintPrettier();
 		}
 	}
 
@@ -66,6 +70,20 @@ export class LinterFormatterPlugin extends BasePlugin {
 		this.addDevPkg("typescript-eslint");
 
 		for (const script of eslintPrettierTemplate.scripts) {
+			this.addScript(script.name, script.command);
+		}
+	}
+
+	private setupOxlintPrettier(): void {
+		const { oxlintrc, prettierrc, scripts } = oxlintPrettierTemplate;
+		this.createFile(oxlintrc.name, oxlintrc.path, oxlintrc.content);
+		this.createFile(prettierrc.name, prettierrc.path, prettierrc.content);
+
+		this.addDevPkg("oxlint");
+		this.addDevPkg("oxlint-tsgolint");
+		this.addDevPkg("prettier");
+
+		for (const script of scripts) {
 			this.addScript(script.name, script.command);
 		}
 	}

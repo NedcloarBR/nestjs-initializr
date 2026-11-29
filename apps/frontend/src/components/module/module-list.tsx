@@ -43,6 +43,17 @@ export function ModulesList({ category, term }: Props) {
 				}
 			},
 			{
+				name: "oxlint-prettier",
+				category: ModuleCategory.LINTER_FORMATTER,
+				type: "linter" as const,
+				data: {
+					title: t("LinterFormatter.oxlint-prettier.title"),
+					description: t("LinterFormatter.oxlint-prettier.description"),
+					disableText: t("LinterFormatter.oxlint-prettier.disableText"),
+					iconType: "svg" as const
+				}
+			},
+			{
 				name: "jest",
 				category: ModuleCategory.TEST_RUNNER,
 				type: "test" as const,

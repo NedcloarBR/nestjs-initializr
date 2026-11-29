@@ -1,3 +1,4 @@
+import type { LinterFormatter } from "../../../../../constants/linter-formatters.js";
 /**
  * Husky templates - Generates Git hooks configuration with lint-staged and commitlint
  */
@@ -19,7 +20,43 @@ export function huskyHooksTemplates(packageManager: "npm" | "yarn" | "pnpm") {
 	};
 }
 
-export function huskyConfigTemplates(linterFormatter: "biome" | "eslint-prettier" | undefined) {
+const ESLINT_PRETTIER_LINT_STAGED = `
+{
+  "*.{js,ts,jsx,tsx}": [
+    "eslint --fix",
+    "prettier --write"
+  ],
+  "*.{json,md,yml,yaml}": [
+    "prettier --write"
+  ]
+}
+`;
+
+const OXLINT_PRETTIER_LINT_STAGED = `
+{
+  "*.{js,ts,jsx,tsx}": [
+    "oxlint --type-aware --fix",
+    "prettier --write"
+  ],
+  "*.{json,md,yml,yaml}": [
+    "prettier --write"
+  ]
+}
+`;
+
+const lintStagedConfigs: Record<LinterFormatter, string> = {
+	biome: `
+{
+  "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+    "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+  ]
+}
+`,
+	"eslint-prettier": ESLINT_PRETTIER_LINT_STAGED,
+	"oxlint-prettier": OXLINT_PRETTIER_LINT_STAGED
+};
+
+export function huskyConfigTemplates(linterFormatter: LinterFormatter | undefined) {
 	return {
 		commitlint: {
 			name: ".commitlintrc.json",
@@ -41,32 +78,7 @@ export function huskyConfigTemplates(linterFormatter: "biome" | "eslint-prettier
 		lintStaged: {
 			name: ".lintstagedrc",
 			path: "",
-			content:
-				linterFormatter === "biome"
-					? `
-{
-  "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
-    "biome check --files-ignore-unknown=true",
-    "biome check --write --no-errors-on-unmatched",
-    "biome check --write --organize-imports-enabled=false --no-errors-on-unmatched",
-    "biome check --write --unsafe --no-errors-on-unmatched",
-    "biome format --write --no-errors-on-unmatched",
-    "biome lint --write --no-errors-on-unmatched"
-  ],
-  "*": ["biome check --no-errors-on-unmatched --files-ignore-unknown=true"]
-}
-`.trim()
-					: `
-{
-  "*.{js,ts,jsx,tsx}": [
-    "eslint --fix",
-    "prettier --write"
-  ],
-  "*.{json,md,yml,yaml}": [
-    "prettier --write"
-  ]
-}
-`.trim()
+			content: lintStagedConfigs[linterFormatter ?? "eslint-prettier"].trim()
 		}
 	};
 }
