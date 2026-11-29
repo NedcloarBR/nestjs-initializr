@@ -108,5 +108,15 @@ describe("I18nPlugin", () => {
 			const envUpdates = result.fileUpdates.filter((u) => u.fileName === ".env");
 			expect(envUpdates.length).toBeGreaterThan(0);
 		});
+
+		it("builds the options with a factory injecting the config service (nestjs-i18n does not register useClass)", async () => {
+			const ctx = makeContext({ modules: ["config", "i18n"] });
+			const result = await plugin.generate(ctx);
+
+			const module = result.files.find((f) => f.name === "i18n.module.ts")!.content;
+			expect(module).not.toContain("useClass");
+			expect(module).toContain("useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions()");
+			expect(module).toContain("inject: [Services.Config]");
+		});
 	});
 });
