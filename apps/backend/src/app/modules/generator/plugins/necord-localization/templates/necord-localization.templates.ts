@@ -1,3 +1,4 @@
+import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates";
 /**
  * Necord Localization templates - i18n for Discord bots
  */
@@ -128,9 +129,11 @@ export const necordLocalizationConfigIntegration = {
 	importString: {
 		path: "src/modules/necord",
 		name: "necord.config.ts",
-		replacer: 'import { NecordModule } from "necord";',
-		content:
-			'import { NecordModule } from "necord";\nimport { JSONLocaleLoader } from "./JSONLocale.loader";\nimport { GuildResolver, type NecordLocalizationOptions, NestedLocalizationAdapter } from "@necord/localization";'
+		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
+		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
+import path from "node:path";
+import { GuildResolver, type NecordLocalizationOptions, NestedLocalizationAdapter } from "@necord/localization";
+import { JSONLocaleLoader } from "./JSONLocale.loader";`
 	},
 	configFunction: {
 		path: "src/modules/necord",
