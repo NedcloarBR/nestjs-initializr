@@ -32,7 +32,11 @@ describe("package version resolution", () => {
 	it("matches @types/node to the project's Node.js version", () => {
 		expect(resolveDevPackage("@types/node", { nestVersion: "12", nodeVersion: "20" }).version).toBe("^20.19.0");
 		expect(resolveDevPackage("@types/node", { nestVersion: "12", nodeVersion: "24" }).version).toBe("^24.0.0");
-		expect(resolveDevPackage("@types/node", { nestVersion: "11", nodeVersion: "21" }).version).toBe("^21.0.0");
+	});
+
+	it("uses the previous even major's @types/node for odd Node.js versions, which have no published types", () => {
+		expect(resolveDevPackage("@types/node", { nestVersion: "11", nodeVersion: "21" }).version).toBe("^20.19.0");
+		expect(resolveDevPackage("@types/node", { nestVersion: "11", nodeVersion: "23" }).version).toBe("^22.12.0");
 	});
 
 	it("applies Node.js overrides after the NestJS ones", () => {
