@@ -43,6 +43,17 @@ export function ModulesList({ category, term }: Props) {
 				}
 			},
 			{
+				name: "oxlint-prettier",
+				category: ModuleCategory.LINTER_FORMATTER,
+				type: "linter" as const,
+				data: {
+					title: t("LinterFormatter.oxlint-prettier.title"),
+					description: t("LinterFormatter.oxlint-prettier.description"),
+					disableText: t("LinterFormatter.oxlint-prettier.disableText"),
+					iconType: "svg" as const
+				}
+			},
+			{
 				name: "jest",
 				category: ModuleCategory.TEST_RUNNER,
 				type: "test" as const,
@@ -89,48 +100,50 @@ export function ModulesList({ category, term }: Props) {
 	}, [allModules, category, term]);
 
 	return (
-		<div className="flex flex-wrap justify-start gap-4">
-			{/** biome-ignore lint/suspicious/useIterableCallbackReturn: <> */}
-			{filteredModules.map((item) => {
-				switch (item.type) {
-					case "module":
-						return (
-							<Module.Card
-								key={item.name}
-								title={item.data.title}
-								name={item.name}
-								description={item.data.description}
-								iconType={item.data.iconType}
-								dependsOn={item.data.dependsOn}
-								conflicts={item.data.conflicts}
-							/>
-						);
-					case "linter":
-						return (
-							<Module.LinterFormatter
-								key={item.name}
-								title={item.data?.title}
-								name={item.name}
-								description={item.data.description}
-								disableText={item.data.disableText}
-								iconType={item.data.iconType}
-							/>
-						);
-					case "test":
-						return (
-							<Module.TestRunner
-								key={item.name}
-								title={item.data?.title}
-								name={item.name}
-								description={item.data?.description}
-								disableText={item.data?.disableText}
-								iconType={item.data.iconType}
-							/>
-						);
-					case "docker":
-						return <Module.Docker key="docker" />;
-				}
-			})}
+		<div className="@container">
+			<div className="grid @3xl:grid-cols-2 @6xl:grid-cols-3 grid-cols-1 gap-4">
+				{/** biome-ignore lint/suspicious/useIterableCallbackReturn: <> */}
+				{filteredModules.map((item) => {
+					switch (item.type) {
+						case "module":
+							return (
+								<Module.Card
+									key={item.name}
+									title={item.data.title}
+									name={item.name}
+									description={item.data.description}
+									iconType={item.data.iconType}
+									dependsOn={item.data.dependsOn}
+									conflicts={item.data.conflicts}
+								/>
+							);
+						case "linter":
+							return (
+								<Module.LinterFormatter
+									key={item.name}
+									title={item.data?.title}
+									name={item.name}
+									description={item.data.description}
+									disableText={item.data.disableText}
+									iconType={item.data.iconType}
+								/>
+							);
+						case "test":
+							return (
+								<Module.TestRunner
+									key={item.name}
+									title={item.data?.title}
+									name={item.name}
+									description={item.data?.description}
+									disableText={item.data?.disableText}
+									iconType={item.data.iconType}
+								/>
+							);
+						case "docker":
+							return <Module.Docker key="docker" />;
+					}
+				})}
+			</div>
 		</div>
 	);
 }

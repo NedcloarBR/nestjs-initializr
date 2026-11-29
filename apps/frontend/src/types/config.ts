@@ -13,7 +13,7 @@ export interface ConfigStructure {
 	packageManager: "npm" | "yarn" | "pnpm";
 	modules: string[];
 	extras: string[];
-	linterFormatter: "biome" | "eslint-prettier";
+	linterFormatter: "biome" | "eslint-prettier" | "oxlint-prettier";
 	docker: boolean;
 	testRunner: "jest" | "vitest";
 	extraPackages: { name: string; version: string; dev: boolean }[];

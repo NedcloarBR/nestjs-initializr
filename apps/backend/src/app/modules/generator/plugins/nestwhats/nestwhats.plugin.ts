@@ -1,7 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { nestwhatsModuleTemplate, nestwhatsServiceTemplate } from "./templates/index.js";
+import { nestwhatsTemplates } from "./templates/index.js";
 
 /**
  * NestWhats Plugin - WhatsApp bot framework for NestJS
@@ -14,8 +14,7 @@ import { nestwhatsModuleTemplate, nestwhatsServiceTemplate } from "./templates/i
 	name: "nestwhats",
 	displayName: "NestWhats",
 	description: "WhatsApp bot framework with whatsapp-web.js integration",
-	priority: 400,
-	nestVersions: ["11"]
+	priority: 400
 })
 export class NestWhatsPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
@@ -23,12 +22,13 @@ export class NestWhatsPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		this.createFile(nestwhatsModuleTemplate.name, nestwhatsModuleTemplate.path, nestwhatsModuleTemplate.content);
+		const { module, service, packages } = this.forNestVersion(nestwhatsTemplates);
+		this.createFile(module.name, module.path, module.content);
+		this.createFile(service.name, service.path, service.content);
 
-		this.createFile(nestwhatsServiceTemplate.name, nestwhatsServiceTemplate.path, nestwhatsServiceTemplate.content);
-
-		this.addPkg("nestwhats");
-		this.addPkg("whatsapp-web.js");
+		for (const pkg of packages) {
+			this.addPkg(pkg);
+		}
 
 		this.setConstants({
 			import: "NestWhatsWrapperModule",

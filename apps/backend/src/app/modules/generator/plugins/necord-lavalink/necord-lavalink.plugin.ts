@@ -30,8 +30,7 @@ import {
 	displayName: "Necord Lavalink",
 	description: "Music player with Lavalink for Discord bots",
 	priority: 350,
-	dependencies: ["necord"],
-	nestVersions: ["11"]
+	dependencies: ["necord"]
 })
 export class NecordLavalinkPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {

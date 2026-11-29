@@ -1,7 +1,7 @@
-import type { NestVersion } from "../nest-versions.js";
 import {
 	type DevNpmPackageKey,
 	type NpmPackageKey,
+	type PackageTarget,
 	type ResolvedPackage,
 	resolveDevPackage,
 	resolvePackage
@@ -23,9 +23,9 @@ const COMMON_DEV_PACKAGES: DevNpmPackageKey[] = [
 	"@swc/core"
 ];
 
-export function getCommonPackages(nestVersion: NestVersion): ResolvedPackage[] {
+export function getCommonPackages(target: PackageTarget): ResolvedPackage[] {
 	return [
-		...COMMON_PACKAGES.map((key) => resolvePackage(key, nestVersion)),
-		...COMMON_DEV_PACKAGES.map((key) => resolveDevPackage(key, nestVersion))
+		...COMMON_PACKAGES.map((key) => resolvePackage(key, target)),
+		...COMMON_DEV_PACKAGES.map((key) => resolveDevPackage(key, target))
 	];
 }

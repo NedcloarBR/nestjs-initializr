@@ -18,7 +18,7 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 		packageManager: z.enum(["npm", "yarn", "pnpm"]).default("npm"),
 		modules: z.array(z.string()).optional().default([]),
 		extras: z.array(z.string()).optional().default([]),
-		linterFormatter: z.enum(["biome", "eslint-prettier"]).optional().nullable().default(null),
+		linterFormatter: z.enum(["biome", "eslint-prettier", "oxlint-prettier"]).optional().nullable().default(null),
 		docker: z.boolean().optional().default(false),
 		testRunner: z.enum(["jest", "vitest"]).optional().nullable().default(null),
 		extraPackages: z

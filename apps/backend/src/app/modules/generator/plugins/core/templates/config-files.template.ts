@@ -1,5 +1,5 @@
 import type { StaticTemplate } from "../../../../../../types/index.js";
-import type { ModuleFormat, NestVersion } from "../../../../../constants/nest-versions.js";
+import type { ModuleFormat, NestVersion, NestVersionVariants } from "../../../../../constants/nest-versions.js";
 
 export interface ConfigFilesOptions {
 	nestVersion: NestVersion;
@@ -113,9 +113,9 @@ function nest12TsconfigTemplate({ moduleFormat, testRunner }: ConfigFilesOptions
 }
 
 export function configFilesTemplates(options: ConfigFilesOptions): StaticTemplate[] {
-	if (options.nestVersion === "11") {
-		return [nestCliTemplate, tsconfigTemplate, tsconfigBuildTemplate];
-	}
-
-	return [nestCliTemplate, nest12TsconfigTemplate(options), tsconfigBuildTemplate];
+	const tsconfigByVersion: NestVersionVariants<() => StaticTemplate> = {
+		"11": () => tsconfigTemplate,
+		"12": () => nest12TsconfigTemplate(options)
+	};
+	return [nestCliTemplate, tsconfigByVersion[options.nestVersion](), tsconfigBuildTemplate];
 }

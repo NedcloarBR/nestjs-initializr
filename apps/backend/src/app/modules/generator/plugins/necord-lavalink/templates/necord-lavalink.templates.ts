@@ -114,13 +114,16 @@ export const sourceAutocompleteTemplate = {
 	path: "src/modules/necord/commands/play",
 	content: `
 import { Injectable } from "@nestjs/common";
-import { AutocompleteInteraction } from "discord.js";
 import { DefaultSources } from "lavalink-client";
 import { AutocompleteInterceptor } from "necord";
 
 @Injectable()
 export class SourceAutocompleteInterceptor extends AutocompleteInterceptor {
-  public transformOptions(interaction: AutocompleteInteraction) {
+  // Typed from the base class: a CommonJS project would otherwise see discord.js' CJS typings while necord
+  // (ESM) sees the ESM ones, and TypeScript treats the two AutocompleteInteraction types as different
+  public async transformOptions(
+    interaction: Parameters<AutocompleteInterceptor["transformOptions"]>[0]
+  ): Promise<void> {
     const focused = interaction.options.getFocused(true);
     let choices: string[] = [];
 
@@ -128,7 +131,7 @@ export class SourceAutocompleteInterceptor extends AutocompleteInterceptor {
       choices = [DefaultSources.soundcloud];
     }
 
-    return interaction.respond(
+    await interaction.respond(
       choices
         .filter((choice) => choice.startsWith(focused.value.toString()))
         .map((choice) => ({ name: choice, value: choice }))
@@ -278,7 +281,7 @@ import { LavalinkListenersService } from "./lavalink-listeners.service";`
       nodes: [
 				{
 					authorization: process.env.LAVALINK_PASSWORD,
-					host: process.env.LAVALINK_HOST as string,
+					host: process.env.LAVALINK_HOST,
 					port: Number(process.env.LAVALINK_PORT),
 				},
 			],
@@ -306,7 +309,7 @@ import type { NecordLavalinkModuleOptions } from "@necord/lavalink";`
 			nodes: [
 				{
 					authorization: process.env.DISCORD_LAVALINK_PASSWORD,
-					host: process.env.DISCORD_LAVALINK_HOST as string,
+					host: process.env.DISCORD_LAVALINK_HOST,
 					port: Number(process.env.DISCORD_LAVALINK_PORT),
 				},
 			],

@@ -9,10 +9,12 @@ import type {
 	PluginResult,
 	Script
 } from "../../../common/interfaces/index.js";
-import type { ModuleFormat, NestVersion } from "../../../constants/nest-versions.js";
+import type { LinterFormatter } from "../../../constants/linter-formatters.js";
+import type { ModuleFormat, NestVersion, NestVersionVariants, NodeVersion } from "../../../constants/nest-versions.js";
 import {
 	type DevNpmPackageKey,
 	type NpmPackageKey,
+	type PackageTarget,
 	resolveDevPackage,
 	resolvePackage
 } from "../../../constants/packages/index.js";
@@ -171,14 +173,14 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	 * Add a dependency by name (version resolved from NPM_DEPENDENCIES for the selected NestJS version)
 	 */
 	protected addPkg(name: NpmPackageKey): void {
-		this._packages.push(resolvePackage(name, this.nestVersion));
+		this._packages.push(resolvePackage(name, this.packageTarget));
 	}
 
 	/**
 	 * Add a dev dependency by name (version resolved from DEV_NPM_DEPENDENCIES for the selected NestJS version)
 	 */
 	protected addDevPkg(name: DevNpmPackageKey): void {
-		this._packages.push(resolveDevPackage(name, this.nestVersion));
+		this._packages.push(resolveDevPackage(name, this.packageTarget));
 	}
 
 	/**
@@ -286,6 +288,24 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
+	 * Picks what differs between NestJS majors (templates, packages, options).
+	 * Every supported major must be listed, so adding one is a compile error until each variant is handled.
+	 *
+	 * @example
+	 * const templates = this.forNestVersion({ "11": legacyTemplates, "12": templates });
+	 */
+	protected forNestVersion<T>(variants: NestVersionVariants<T>): T {
+		return variants[this.nestVersion];
+	}
+
+	/**
+	 * NestJS major and Node.js version that package versions are resolved against
+	 */
+	protected get packageTarget(): PackageTarget {
+		return { nestVersion: this.nestVersion, nodeVersion: this.nodeVersion };
+	}
+
+	/**
 	 * Get the module format of the generated project
 	 */
 	protected get moduleFormat(): ModuleFormat {
@@ -323,14 +343,14 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	/**
 	 * Get node version from packageJson
 	 */
-	protected get nodeVersion(): string {
+	protected get nodeVersion(): NodeVersion {
 		return this.ctx.metadata.packageJson.nodeVersion;
 	}
 
 	/**
 	 * Get the linter/formatter
 	 */
-	protected get linterFormatter(): "biome" | "eslint-prettier" | undefined {
+	protected get linterFormatter(): LinterFormatter | undefined {
 		return this.ctx.metadata.linterFormatter;
 	}
 

@@ -32,9 +32,7 @@ export const mainTypeNestVersions: Record<MainType, readonly NestVersion[]> = {
 
 /** Modules whose generated code or packages only work on some NestJS majors */
 export const moduleNestVersions: Partial<Record<ModuleName, readonly NestVersion[]>> = {
-	"nestjs-prisma": ["11"],
-	nestwhats: ["11"],
-	"necord-lavalink": ["11"]
+	"nestjs-prisma": ["11"]
 };
 
 export const mainTypeIncompatibleModules: Partial<Record<MainType, readonly ModuleName[]>> = {

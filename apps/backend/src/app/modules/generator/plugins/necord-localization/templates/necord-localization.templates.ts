@@ -7,48 +7,41 @@ export const jsonLocaleLoaderTemplate = {
 	name: "JSONLocale.loader.ts",
 	path: "src/modules/necord",
 	content: `
-import fs from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
+/** Same shape NestedLocalizationAdapter accepts (its type is not exported) */
+interface TranslationData {
+  [key: string]: string | TranslationData;
+}
+
+/** Loads <root>/<locale>/<namespace>/<file>.json into { [locale]: { [namespace]: { [file]: json } } } */
 export class JSONLocaleLoader {
-  public constructor(private readonly path: string) {}
+  public constructor(private readonly root: string) {}
 
-  private ignoredFoldersAndFiles = [];
+  public async loadTranslations(): Promise<Record<string, TranslationData>> {
+    const locales: Record<string, TranslationData> = {};
 
-  public async loadTranslations() {
-    const locales: Record<string, Record<string, string>> = {};
-    const folders = fs
-      .readdirSync(this.path)
-      .filter((f) => !this.ignoredFoldersAndFiles.includes(f));
+    for (const locale of await readdir(this.root)) {
+      const localePath = path.join(this.root, locale);
+      const namespaces: TranslationData = {};
 
-    for (const langFolder of folders) {
-      const langPath = path.join(this.path, langFolder);
-      const namespaces = fs
-        .readdirSync(langPath)
-        .filter((f) => !this.ignoredFoldersAndFiles.includes(f));
-      const langData = {};
+      for (const namespace of await readdir(localePath)) {
+        const namespacePath = path.join(localePath, namespace);
+        const files: TranslationData = {};
 
-      for (const namespace of namespaces) {
-        const namespacePath = path.join(langPath, namespace);
-        const files = fs
-          .readdirSync(namespacePath)
-          .filter((f) => !this.ignoredFoldersAndFiles.includes(f));
-        const namespaceData = {};
-
-        for (const file of files) {
-          const filePath = path.join(namespacePath, file);
+        for (const file of await readdir(namespacePath)) {
           if (path.extname(file) !== ".json") continue;
-
-          const jsonContent = fs.readFileSync(filePath, "utf-8");
-          const jsonData = JSON.parse(jsonContent);
-          namespaceData[file.replace(".json", "")] = jsonData;
+          const content = await readFile(path.join(namespacePath, file), "utf-8");
+          files[path.basename(file, ".json")] = JSON.parse(content) as TranslationData;
         }
 
-        langData[namespace] = namespaceData;
+        namespaces[namespace] = files;
       }
 
-      locales[langFolder] = langData;
+      locales[locale] = namespaces;
     }
+
     return locales;
   }
 }

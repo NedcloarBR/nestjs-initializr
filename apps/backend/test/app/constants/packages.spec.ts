@@ -8,9 +8,12 @@ import {
 	resolvePackage
 } from "../../../src/app/constants/packages/index.js";
 
+const v11 = { nestVersion: "11", nodeVersion: "22" } as const;
+const v12 = { nestVersion: "12", nodeVersion: "22" } as const;
+
 describe("package version resolution", () => {
 	it("uses the baseline catalog for NestJS 11", () => {
-		expect(resolvePackage("@nestjs/core", "11")).toEqual({
+		expect(resolvePackage("@nestjs/core", v11)).toEqual({
 			name: "@nestjs/core",
 			version: NPM_DEPENDENCIES["@nestjs/core"].version,
 			dev: false
@@ -18,29 +21,42 @@ describe("package version resolution", () => {
 	});
 
 	it("applies NestJS 12 overrides", () => {
-		expect(resolvePackage("@nestjs/core", "12").version).toMatch(/^\^12\./);
-		expect(resolveDevPackage("typescript", "12").version).toMatch(/^\^6\./);
+		expect(resolvePackage("@nestjs/core", v12).version).toMatch(/^\^12\./);
+		expect(resolveDevPackage("typescript", v12).version).toMatch(/^\^6\./);
 	});
 
 	it("keeps the baseline version when there is no override", () => {
-		expect(resolveDevPackage("husky", "12").version).toBe(DEV_NPM_DEPENDENCIES.husky.version);
+		expect(resolvePackage("reflect-metadata", v12).version).toBe(NPM_DEPENDENCIES["reflect-metadata"].version);
+	});
+
+	it("matches @types/node to the project's Node.js version", () => {
+		expect(resolveDevPackage("@types/node", { nestVersion: "12", nodeVersion: "20" }).version).toBe("^20.19.0");
+		expect(resolveDevPackage("@types/node", { nestVersion: "12", nodeVersion: "24" }).version).toBe("^24.0.0");
+		expect(resolveDevPackage("@types/node", { nestVersion: "11", nodeVersion: "21" }).version).toBe("^21.0.0");
+	});
+
+	it("applies Node.js overrides after the NestJS ones", () => {
+		// nestjs-i18n 10.7+ requires Node.js 22
+		expect(resolvePackage("nestjs-i18n", { nestVersion: "12", nodeVersion: "20" }).version).toBe("~10.6.0");
+		expect(resolvePackage("nestjs-i18n", { nestVersion: "12", nodeVersion: "24" }).version).toBe("^10.8.5");
+		expect(DEV_NPM_DEPENDENCIES.husky.version).toBeDefined();
 	});
 
 	it("puts every @nestjs/* common package on the selected major", () => {
-		for (const version of ["11", "12"] as const) {
-			const nestPackages = getCommonPackages(version).filter(
+		for (const target of [v11, v12]) {
+			const nestPackages = getCommonPackages(target).filter(
 				(pkg) => pkg.name.startsWith("@nestjs/") && pkg.name !== "@nestjs/cli" && pkg.name !== "@nestjs/schematics"
 			);
 			for (const pkg of nestPackages) {
-				expect(pkg.version).toMatch(new RegExp(`^\\^${version}\\.`));
+				expect(pkg.version).toMatch(new RegExp(`^\\^${target.nestVersion}\\.`));
 			}
 		}
 	});
 
 	it("resolves the platform packages for each adapter", () => {
-		expect(getPlatformPackages("fastify", "12").map((p) => p.name)).toEqual(["@nestjs/platform-fastify", "fastify"]);
-		expect(getPlatformPackages("express", "12").map((p) => p.name)).toEqual(["@nestjs/platform-express", "express"]);
-		expect(getPlatformPackages("node", "12")).toEqual([
+		expect(getPlatformPackages("fastify", v12).map((p) => p.name)).toEqual(["@nestjs/platform-fastify", "fastify"]);
+		expect(getPlatformPackages("express", v12).map((p) => p.name)).toEqual(["@nestjs/platform-express", "express"]);
+		expect(getPlatformPackages("node", v12)).toEqual([
 			{ name: "@nestjs/platform-node", version: NPM_DEPENDENCIES["@nestjs/platform-node"].version, dev: false }
 		]);
 	});

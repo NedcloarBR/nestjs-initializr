@@ -1,6 +1,5 @@
-import type { NestVersion } from "../nest-versions.js";
-import { type ResolvedPackage, resolvePackage } from "./resolve-package.js";
+import { type PackageTarget, type ResolvedPackage, resolvePackage } from "./resolve-package.js";
 
-export function getFastifyPackages(nestVersion: NestVersion): ResolvedPackage[] {
-	return [resolvePackage("@nestjs/platform-fastify", nestVersion), resolvePackage("fastify", nestVersion)];
+export function getFastifyPackages(target: PackageTarget): ResolvedPackage[] {
+	return [resolvePackage("@nestjs/platform-fastify", target), resolvePackage("fastify", target)];
 }

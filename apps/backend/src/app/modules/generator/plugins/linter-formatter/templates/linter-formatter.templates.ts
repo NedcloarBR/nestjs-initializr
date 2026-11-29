@@ -8,7 +8,7 @@ export const biomeTemplate = {
 		path: "",
 		content: `
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
   "root": true,
   "extends": ["@nedcloarbr/biome-config/nestjs", "@nedcloarbr/biome-config/ignore"]
 }
@@ -44,7 +44,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['eslint.config.mjs'],
+    ignores: ['eslint.config.mjs', 'dist/**', 'coverage/**', 'src/generated/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -75,5 +75,39 @@ export default tseslint.config(
 	scripts: [
 		{ name: "format", command: "prettier --write ." },
 		{ name: "lint", command: "eslint ." }
+	]
+};
+
+/** Same setup as `nest new` on NestJS 12: type-aware oxlint (via oxlint-tsgolint) and Prettier */
+export const oxlintPrettierTemplate = {
+	oxlintrc: {
+		name: ".oxlintrc.json",
+		path: "",
+		content: `
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "typescript/no-explicit-any": "off",
+    "typescript/no-floating-promises": "error"
+  },
+  "env": {
+    "node": true
+  }
+}
+`.trim()
+	},
+	prettierrc: {
+		name: ".prettierrc",
+		path: "",
+		content: `
+{
+  "singleQuote": true,
+  "trailingComma": "all"
+}
+`.trim()
+	},
+	scripts: [
+		{ name: "format", command: 'prettier --write "src/**/*.ts"' },
+		{ name: "lint", command: "oxlint --type-aware src/" }
 	]
 };

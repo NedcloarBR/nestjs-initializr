@@ -1,6 +1,6 @@
-import type { NestVersion } from "../nest-versions.js";
+import type { NestVersion, NodeVersion } from "../nest-versions.js";
 import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "./npm-packages.js";
-import { NEST_VERSION_OVERRIDES } from "./version-overrides.js";
+import { NEST_VERSION_OVERRIDES, NODE_VERSION_OVERRIDES } from "./version-overrides.js";
 
 export type NpmPackageKey = keyof typeof NPM_DEPENDENCIES;
 export type DevNpmPackageKey = keyof typeof DEV_NPM_DEPENDENCIES;
@@ -11,12 +11,23 @@ export interface ResolvedPackage {
 	dev: boolean;
 }
 
-export function resolvePackage(key: NpmPackageKey, nestVersion: NestVersion): ResolvedPackage {
-	const pkg = NPM_DEPENDENCIES[key];
-	return { name: pkg.name, version: NEST_VERSION_OVERRIDES[nestVersion][key] ?? pkg.version, dev: false };
+/** What a generated project targets; package versions are resolved against it */
+export interface PackageTarget {
+	nestVersion: NestVersion;
+	nodeVersion: NodeVersion;
 }
 
-export function resolveDevPackage(key: DevNpmPackageKey, nestVersion: NestVersion): ResolvedPackage {
+/** Baseline (NestJS 11) version, then the NestJS major override, then the Node.js version override */
+function resolveVersion(key: NpmPackageKey | DevNpmPackageKey, baseline: string, target: PackageTarget): string {
+	return NODE_VERSION_OVERRIDES[target.nodeVersion][key] ?? NEST_VERSION_OVERRIDES[target.nestVersion][key] ?? baseline;
+}
+
+export function resolvePackage(key: NpmPackageKey, target: PackageTarget): ResolvedPackage {
+	const pkg = NPM_DEPENDENCIES[key];
+	return { name: pkg.name, version: resolveVersion(key, pkg.version, target), dev: false };
+}
+
+export function resolveDevPackage(key: DevNpmPackageKey, target: PackageTarget): ResolvedPackage {
 	const pkg = DEV_NPM_DEPENDENCIES[key];
-	return { name: pkg.name, version: NEST_VERSION_OVERRIDES[nestVersion][key] ?? pkg.version, dev: true };
+	return { name: pkg.name, version: resolveVersion(key, pkg.version, target), dev: true };
 }
