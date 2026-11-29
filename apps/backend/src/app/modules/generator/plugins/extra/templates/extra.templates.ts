@@ -1,23 +1,20 @@
+import { CONFIG_MAIN_PORT_LINE } from "../../config/templates/main.template";
+import { MAIN_PORT_LINE } from "../../core/templates/main.template";
+
 /**
  * Extra templates - Generates configuration snippets for extras (cors, helmet, compression, validation)
  *
  * These are updates to main.ts based on the selected extras
  */
 
+function afterPortLine(withConfigModule: boolean, statement: string) {
+	const portLine = withConfigModule ? CONFIG_MAIN_PORT_LINE : MAIN_PORT_LINE;
+	return { replacer: portLine, content: `${portLine}\n  ${statement}` };
+}
+
 export function corsTemplates(withConfigModule: boolean) {
 	return {
-		mainUpdate: {
-			replacer: withConfigModule ? 'configService.get("PORT")' : "3000",
-			content: withConfigModule
-				? `configService.get("PORT");
-  app.enableCors({
-    origin: "*"
-  })`
-				: `3000;
-  app.enableCors({
-    origin: "*"
-  })`
-		}
+		mainUpdate: afterPortLine(withConfigModule, 'app.enableCors({ origin: "*" });')
 	};
 }
 
@@ -33,14 +30,7 @@ export function helmetTemplates(mainType: "fastify" | "express", withConfigModul
 			content: `import { NestFactory } from "@nestjs/core";
 ${importStatement}`
 		},
-		mainUpdate: {
-			replacer: withConfigModule ? 'configService.get("PORT")' : "3000",
-			content: withConfigModule
-				? `configService.get("PORT");
-  ${useStatement}`
-				: `3000;
-  ${useStatement}`
-		}
+		mainUpdate: afterPortLine(withConfigModule, useStatement)
 	};
 }
 
@@ -56,14 +46,7 @@ export function compressionTemplates(mainType: "fastify" | "express", withConfig
 			content: `import { NestFactory } from "@nestjs/core";
 ${importStatement}`
 		},
-		mainUpdate: {
-			replacer: withConfigModule ? 'configService.get("PORT")' : "3000",
-			content: withConfigModule
-				? `configService.get("PORT");
-  ${useStatement}`
-				: `3000;
-  ${useStatement}`
-		}
+		mainUpdate: afterPortLine(withConfigModule, useStatement)
 	};
 }
 
@@ -73,27 +56,16 @@ export function validationTemplates(withConfigModule: boolean) {
 			replacer: "import { Logger ",
 			content: "import { Logger, ValidationPipe "
 		},
-		mainUpdate: {
-			replacer: withConfigModule ? 'configService.get("PORT")' : "3000",
-			content: withConfigModule
-				? `configService.get("PORT");
-  app.useGlobalPipes(
+		mainUpdate: afterPortLine(
+			withConfigModule,
+			`app.useGlobalPipes(
     new ValidationPipe({
       always: true,
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true
     })
-  )`
-				: `3000;
-  app.useGlobalPipes(
-    new ValidationPipe({
-      always: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true
-    })
-  )`
-		}
+  );`
+		)
 	};
 }

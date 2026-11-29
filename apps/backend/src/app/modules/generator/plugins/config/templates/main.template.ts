@@ -1,5 +1,8 @@
 import type { DynamicTemplate, StaticTemplate } from "@/types";
 
+/** Line of the config-aware main.ts after which extras register their middleware/pipes */
+export const CONFIG_MAIN_PORT_LINE = 'const port = configService.get("PORT");';
+
 /**
  * Template for updating main.ts to use ConfigService
  */
@@ -23,7 +26,7 @@ async function bootstrap() {
   const configService = app.get<ConfigService>(Services.Config);
   const globalPrefix = configService.get("GLOBAL_PREFIX");
   app.setGlobalPrefix(globalPrefix);
-  const port = configService.get("PORT");
+  ${CONFIG_MAIN_PORT_LINE}
 
   await app.listen(port, "0.0.0.0");
   Logger.log(\`Application is running on: http://localhost:\${port}/\${globalPrefix}\`, "Bootstrap");

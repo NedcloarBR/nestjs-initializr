@@ -1,5 +1,8 @@
 import type { DynamicTemplate, StaticTemplate } from "@/types";
 
+/** Line of the generated main.ts after which extras register their middleware/pipes */
+export const MAIN_PORT_LINE = "const port = 4404;";
+
 export const mainTemplate: DynamicTemplate = (mainType): StaticTemplate => {
 	const MainPlatformImport =
 		mainType === "fastify"
@@ -23,7 +26,7 @@ async function bootstrap() {
   const app = await NestFactory.create<${MainPlatform}>(AppModule${adapterArg});
   const globalPrefix = "api";
   app.setGlobalPrefix(globalPrefix);
-  const port = 4404;
+  ${MAIN_PORT_LINE}
 
   await app.listen(port, "0.0.0.0");
   Logger.log(\`Application is running on: http://localhost:\${port}/\${globalPrefix}\`, "Bootstrap");
