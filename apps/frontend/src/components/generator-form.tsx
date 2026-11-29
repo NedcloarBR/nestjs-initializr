@@ -70,7 +70,11 @@ function configToFormData(data: ConfigStructure) {
 		linterFormatter: data.linterFormatter,
 		docker: data.docker,
 		testRunner: data.testRunner,
-		extraPackages: data.extraPackages,
+		// Saved configs only keep name, version and dev; the form also needs the links
+		extraPackages: (data.extraPackages ?? []).map((pkg) => ({
+			...pkg,
+			links: { npm: `https://www.npmjs.com/package/${pkg.name}` }
+		})),
 		database: {
 			prismaType: "postgres" as const
 		}
