@@ -28,6 +28,7 @@ export const tsconfigTemplate: StaticTemplate = {
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "target": "ES2023",
     "sourceMap": true,
     "outDir": "./dist",
@@ -44,12 +45,20 @@ export const tsconfigTemplate: StaticTemplate = {
 `.trim()
 };
 
+/**
+ * Root-level .ts files (jest/vitest/prisma configs) must stay out of the build,
+ * otherwise tsc's computed rootDir becomes "." and the output lands in dist/src.
+ */
 export const tsconfigBuildTemplate: StaticTemplate = {
 	name: "tsconfig.build.json",
 	path: "",
 	content: `
 {
   "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src"
+  },
+  "include": ["src"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }
 `.trim()
