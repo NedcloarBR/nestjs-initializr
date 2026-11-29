@@ -12,6 +12,7 @@ import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/c
 import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
+import { getPackageManagerFiles } from "./core/package-manager-files.js";
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
 /**
@@ -82,7 +83,10 @@ export class PluginGeneratorService {
 			result.files.push({ name: ".envexample", path: "", content: envFile.content });
 		}
 
-		const files = getModuleFormat(metadata) === "esm" ? transformToEsm(result.files) : result.files;
+		const files = [
+			...(getModuleFormat(metadata) === "esm" ? transformToEsm(result.files) : result.files),
+			...getPackageManagerFiles(metadata.packageManager)
+		];
 
 		this.writeFilesToDisk(basePath, files);
 
@@ -326,7 +330,7 @@ export class PluginGeneratorService {
 
 	private resolvePackageManager(packageManager: string): string | undefined {
 		const versions: Record<string, string> = {
-			pnpm: "pnpm@10.34.9",
+			pnpm: "pnpm@12.25.0",
 			yarn: "yarn@4.19.0",
 			// npm 10.9's arborist crashes ("edgesOut") on the peer overrides some module combinations need
 			npm: "npm@11.21.3"

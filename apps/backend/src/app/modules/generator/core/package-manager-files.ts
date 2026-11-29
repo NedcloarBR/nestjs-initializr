@@ -1,0 +1,27 @@
+import type { GeneratedFile } from "../../../common/interfaces/index.js";
+
+/**
+ * pnpm 11+ fails the install (ERR_PNPM_IGNORED_BUILDS) when a dependency has an unapproved build script,
+ * so every dependency with one that a generated project can pull in is listed explicitly.
+ * Entries for packages that are not installed are ignored.
+ */
+const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
+	"@prisma/engines": true, // prisma migrate engines
+	prisma: true,
+	"@swc/core": true, // native binary check (nest swc builder, vitest via unplugin-swc)
+	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
+	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime
+	necord: false
+};
+
+function pnpmWorkspace(): GeneratedFile {
+	const entries = Object.entries(PNPM_ALLOW_BUILDS)
+		.map(([name, allowed]) => `  ${name.startsWith("@") ? `"${name}"` : name}: ${allowed}`)
+		.join("\n");
+	return { name: "pnpm-workspace.yaml", path: "", content: `allowBuilds:\n${entries}\n` };
+}
+
+/** Root files a package manager needs besides package.json and the lockfile */
+export function getPackageManagerFiles(packageManager: string): GeneratedFile[] {
+	return packageManager === "pnpm" ? [pnpmWorkspace()] : [];
+}
