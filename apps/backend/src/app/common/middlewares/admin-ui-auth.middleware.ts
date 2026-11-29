@@ -1,5 +1,5 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { Inject, Injectable, type NestMiddleware } from "@nestjs/common";
-import type { NextFunction, Request, Response } from "express";
 import { Services } from "../../constants/services.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { ConfigService } from "../../modules/config/index.js";
@@ -8,9 +8,11 @@ import { ConfigService } from "../../modules/config/index.js";
 export class AdminUiEnabledMiddleware implements NestMiddleware {
 	public constructor(@Inject(Services.Config) private readonly configService: ConfigService) {}
 
-	public use(_req: Request, res: Response, next: NextFunction): void {
+	/** With the Fastify adapter, Nest middlewares receive the raw Node request/response */
+	public use(_req: IncomingMessage, res: ServerResponse, next: () => void): void {
 		if (!this.configService.get("SOCKET_ADMIN_ENABLED")) {
-			res.status(404).end();
+			res.statusCode = 404;
+			res.end();
 			return;
 		}
 
