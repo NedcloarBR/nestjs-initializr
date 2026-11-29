@@ -42,7 +42,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
 		this.logError(exception, request, status);
 
-		void response.status(status).send(errorResponse);
+		void response.status(status).type("application/json; charset=utf-8").send(errorResponse);
 	}
 
 	private getErrorMessage(exception: unknown): string | string[] {

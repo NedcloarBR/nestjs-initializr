@@ -27,8 +27,13 @@ function makeReply() {
 	const reply = {
 		_status: 0,
 		_body: null as unknown,
+		_type: "",
 		status(code: number) {
 			this._status = code;
+			return this;
+		},
+		type(contentType: string) {
+			this._type = contentType;
 			return this;
 		},
 		send(body: unknown) {
@@ -73,6 +78,17 @@ describe("HttpExceptionFilter", () => {
 			devFilter.catch(exception, makeHost(makeRequest(), reply) as never);
 
 			expect(reply._status).toBe(HttpStatus.NOT_FOUND);
+		});
+
+		it("sends the body as JSON even when the route declared another Content-Type", () => {
+			const reply = makeReply();
+
+			devFilter.catch(
+				new HttpException("Bad request", HttpStatus.BAD_REQUEST),
+				makeHost(makeRequest(), reply) as never
+			);
+
+			expect(reply._type).toBe("application/json; charset=utf-8");
 		});
 
 		it("responds with 500 for non-HttpException errors", () => {
