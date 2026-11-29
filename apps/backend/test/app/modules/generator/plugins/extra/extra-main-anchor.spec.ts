@@ -1,11 +1,11 @@
-import { configMainTemplate } from "@/app/modules/generator/plugins/config/templates/main.template";
-import { mainTemplate } from "@/app/modules/generator/plugins/core/templates/main.template";
+import { configMainTemplate } from "../../../../../../src/app/modules/generator/plugins/config/templates/main.template.js";
+import { mainTemplate } from "../../../../../../src/app/modules/generator/plugins/core/templates/main.template.js";
 import {
 	compressionTemplates,
 	corsTemplates,
 	helmetTemplates,
 	validationTemplates
-} from "@/app/modules/generator/plugins/extra/templates/extra.templates";
+} from "../../../../../../src/app/modules/generator/plugins/extra/templates/extra.templates.js";
 
 describe("extras main.ts anchors", () => {
 	const updates = (withConfig: boolean) => ({

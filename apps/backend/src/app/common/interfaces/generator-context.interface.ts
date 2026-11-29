@@ -1,5 +1,5 @@
-import type { MetadataDTO } from "@/app/modules/generator/dtos/metadata.dto";
-import type { GeneratedFile, PackageDependency, Script } from "./generator-plugin.interface";
+import type { MetadataDTO } from "../../modules/generator/dtos/metadata.dto.js";
+import type { GeneratedFile, PackageDependency, Script } from "./generator-plugin.interface.js";
 
 /**
  * Shared context passed to all plugins during generation

@@ -1,3 +1,3 @@
-export * from "./config.dto";
-export * from "./config.service";
-export * from "./config.validator";
+export * from "./config.dto.js";
+export * from "./config.service.js";
+export * from "./config.validator.js";

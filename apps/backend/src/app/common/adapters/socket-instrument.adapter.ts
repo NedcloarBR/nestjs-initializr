@@ -1,11 +1,10 @@
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { IoAdapter } from "@nestjs/platform-socket.io";
-import type { GatewayMetadata } from "@nestjs/websockets";
 import { instrument } from "@socket.io/admin-ui";
-import type { Server } from "socket.io";
-import { Services } from "@/app/constants/services";
+import type { Server, ServerOptions } from "socket.io";
+import { Services } from "../../constants/services.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { ConfigService } from "@/app/modules/config";
+import { ConfigService } from "../../modules/config/index.js";
 
 export class SocketInstrumentAdapter extends IoAdapter {
 	private readonly configService: ConfigService;
@@ -15,7 +14,7 @@ export class SocketInstrumentAdapter extends IoAdapter {
 		this.configService = app.get<ConfigService>(Services.Config);
 	}
 
-	public createIOServer(port: number, options?: GatewayMetadata): Server {
+	public createIOServer(port: number | undefined, options?: ServerOptions): Server {
 		const server = super.createIOServer(port, {
 			...options,
 			cors: {
@@ -23,7 +22,7 @@ export class SocketInstrumentAdapter extends IoAdapter {
 				methods: ["GET", "POST"],
 				credentials: false
 			}
-		} as GatewayMetadata);
+		});
 
 		const enabled = this.configService.get("SOCKET_ADMIN_ENABLED");
 		if (!enabled) {

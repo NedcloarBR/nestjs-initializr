@@ -1,6 +1,6 @@
-import { type GeneratorContext, Plugin } from "@/app/common";
-import { PrismaBasePlugin } from "../prisma-base";
-import { NestJSPrismaTemplates } from "./templates/nestjs-prisma.templates";
+import { type GeneratorContext, Plugin } from "../../../../../common/index.js";
+import { PrismaBasePlugin } from "../prisma-base.js";
+import { NestJSPrismaTemplates } from "./templates/nestjs-prisma.templates.js";
 
 @Plugin({
 	name: "nestjs-prisma",

@@ -1,2 +1,2 @@
-export { NodeHandler } from "./node-handler";
-export { setupSwagger } from "./swagger";
+export { NodeHandler } from "./node-handler.js";
+export { setupSwagger } from "./swagger.js";

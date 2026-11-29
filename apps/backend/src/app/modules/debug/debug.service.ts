@@ -1,11 +1,11 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { Injectable } from "@nestjs/common";
-import { PACKAGE_MANAGER_COMMANDS, type PackageManager } from "@/app/constants/package-manager.commands";
-import type { MetadataDTO } from "../generator/dtos/metadata.dto";
+import { PACKAGE_MANAGER_COMMANDS, type PackageManager } from "../../constants/package-manager.commands.js";
+import type { MetadataDTO } from "../generator/dtos/metadata.dto.js";
 // biome-ignore lint/style/useImportType: Cannot use "import type" in Dependency Injection
-import { PluginGeneratorService } from "../generator/plugin-generator.service";
+import { PluginGeneratorService } from "../generator/plugin-generator.service.js";
 // biome-ignore lint/style/useImportType: Cannot use "import type" in Dependency Injection
-import { DebugGateway } from "./debug.gateway";
+import { DebugGateway } from "./debug.gateway.js";
 
 @Injectable()
 export class DebugService {

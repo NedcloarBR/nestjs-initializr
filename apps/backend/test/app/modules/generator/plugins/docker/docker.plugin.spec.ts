@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { DockerPlugin } from "@/app/modules/generator/plugins/docker/docker.plugin";
+import { DockerPlugin } from "../../../../../../src/app/modules/generator/plugins/docker/docker.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("DockerPlugin", () => {
 	let plugin: DockerPlugin;

@@ -1,1 +1,1 @@
-export * from "./docker.templates";
+export * from "./docker.templates.js";

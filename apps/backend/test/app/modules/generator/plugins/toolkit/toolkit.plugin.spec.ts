@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { ToolkitPlugin } from "@/app/modules/generator/plugins/toolkit/toolkit.plugin";
+import { ToolkitPlugin } from "../../../../../../src/app/modules/generator/plugins/toolkit/toolkit.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("ToolkitPlugin", () => {
 	let plugin: ToolkitPlugin;

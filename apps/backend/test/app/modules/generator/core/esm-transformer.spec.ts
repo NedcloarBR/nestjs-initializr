@@ -1,5 +1,5 @@
-import type { GeneratedFile } from "@/app/common/interfaces";
-import { transformToEsm } from "@/app/modules/generator/core/esm-transformer";
+import type { GeneratedFile } from "../../../../../src/app/common/interfaces/index.js";
+import { transformToEsm } from "../../../../../src/app/modules/generator/core/esm-transformer.js";
 
 function file(path: string, name: string, content = ""): GeneratedFile {
 	return { path, name, content };

@@ -1,1 +1,1 @@
-export * from "./husky.templates";
+export * from "./husky.templates.js";

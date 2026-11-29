@@ -1,2 +1,2 @@
-export * from "./config.plugin";
-export * from "./templates";
+export * from "./config.plugin.js";
+export * from "./templates/index.js";

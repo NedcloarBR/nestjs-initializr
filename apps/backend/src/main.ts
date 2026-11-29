@@ -2,13 +2,13 @@ import helmet from "@fastify/helmet";
 import { Logger, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
-import { AppModule } from "./app/app.module";
-import { SocketInstrumentAdapter } from "./app/common/adapters/socket-instrument.adapter";
-import { HttpExceptionFilter } from "./app/common/filters";
-import { AxiosInterceptor, RequestIdInterceptor } from "./app/common/interceptors";
-import { Services } from "./app/constants/services";
-import type { ConfigService } from "./app/modules/config";
-import { NodeHandler, setupSwagger } from "./lib";
+import { AppModule } from "./app/app.module.js";
+import { SocketInstrumentAdapter } from "./app/common/adapters/socket-instrument.adapter.js";
+import { HttpExceptionFilter } from "./app/common/filters/index.js";
+import { AxiosInterceptor, RequestIdInterceptor } from "./app/common/interceptors/index.js";
+import { Services } from "./app/constants/services.js";
+import type { ConfigService } from "./app/modules/config/index.js";
+import { NodeHandler, setupSwagger } from "./lib/index.js";
 
 async function bootstrap() {
 	const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());

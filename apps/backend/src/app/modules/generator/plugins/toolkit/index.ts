@@ -1,1 +1,1 @@
-export * from "./toolkit.plugin";
+export * from "./toolkit.plugin.js";

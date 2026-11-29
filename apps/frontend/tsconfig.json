@@ -20,9 +20,8 @@
 				"name": "next"
 			}
 		],
-		"types": ["jest", "node"],
+		"types": ["node"],
 		"rootDir": ".",
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"],
 			"@/components": ["./src/components"],
@@ -43,5 +42,5 @@
 		".next/types/**/*.ts",
 		"postcss.config.mjs"
 	],
-	"exclude": ["node_modules", "jest.config.ts", "**/*.spec.ts", "**/*.test.ts"]
+	"exclude": ["node_modules", "**/*.spec.ts", "**/*.test.ts", "vitest.config.ts", "**/*.spec.tsx", "**/*.test.tsx"]
 }

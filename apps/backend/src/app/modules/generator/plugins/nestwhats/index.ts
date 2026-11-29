@@ -1,1 +1,1 @@
-export * from "./nestwhats.plugin";
+export * from "./nestwhats.plugin.js";

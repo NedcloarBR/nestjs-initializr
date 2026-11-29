@@ -1,1 +1,1 @@
-export * from "./necord-pagination.templates";
+export * from "./necord-pagination.templates.js";

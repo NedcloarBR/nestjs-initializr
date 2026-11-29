@@ -1,5 +1,5 @@
-import type { NestVersion } from "../nest-versions";
-import type { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "./npm-packages";
+import type { NestVersion } from "../nest-versions.js";
+import type { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "./npm-packages.js";
 
 type PackageKey = keyof typeof NPM_DEPENDENCIES | keyof typeof DEV_NPM_DEPENDENCIES;
 

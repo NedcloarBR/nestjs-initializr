@@ -1,1 +1,1 @@
-export { AxiosResolveError } from "./axios.error";
+export { AxiosResolveError } from "./axios.error.js";

@@ -1,4 +1,4 @@
-import { resolveNodeEngine } from "@/app/constants/nest-versions";
+import { resolveNodeEngine } from "../../../src/app/constants/nest-versions.js";
 import {
 	DEV_NPM_DEPENDENCIES,
 	getCommonPackages,
@@ -6,7 +6,7 @@ import {
 	NPM_DEPENDENCIES,
 	resolveDevPackage,
 	resolvePackage
-} from "@/app/constants/packages";
+} from "../../../src/app/constants/packages/index.js";
 
 describe("package version resolution", () => {
 	it("uses the baseline catalog for NestJS 11", () => {

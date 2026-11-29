@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { getInjectMetadata, getPluginMetadata, type PluginOptions } from "@/app/common/decorators";
-import type { IGeneratorPlugin, PluginConstructor } from "@/app/common/interfaces";
+import { getInjectMetadata, getPluginMetadata, type PluginOptions } from "../../../common/decorators/index.js";
+import type { IGeneratorPlugin, PluginConstructor } from "../../../common/interfaces/index.js";
 
 interface PluginRegistration {
 	instance: IGeneratorPlugin;

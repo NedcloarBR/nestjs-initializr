@@ -8,7 +8,7 @@ import {
 	HttpHealthIndicator,
 	MemoryHealthIndicator
 } from "@nestjs/terminus";
-import { ApiHealthCheck, ApiLivenessCheck } from "./health.swagger";
+import { ApiHealthCheck, ApiLivenessCheck } from "./health.swagger.js";
 
 @ApiTags("Health")
 @Controller("health")

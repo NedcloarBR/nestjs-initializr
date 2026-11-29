@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { TestRunnerPlugin } from "@/app/modules/generator/plugins/test-runner/test-runner.plugin";
+import { TestRunnerPlugin } from "../../../../../../src/app/modules/generator/plugins/test-runner/test-runner.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("TestRunnerPlugin", () => {
 	let plugin: TestRunnerPlugin;

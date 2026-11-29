@@ -1,11 +1,11 @@
-import type { NestVersion } from "../nest-versions";
+import type { NestVersion } from "../nest-versions.js";
 import {
 	type DevNpmPackageKey,
 	type NpmPackageKey,
 	type ResolvedPackage,
 	resolveDevPackage,
 	resolvePackage
-} from "./resolve-package";
+} from "./resolve-package.js";
 
 const COMMON_PACKAGES: NpmPackageKey[] = ["@nestjs/common", "@nestjs/core", "reflect-metadata", "rxjs"];
 

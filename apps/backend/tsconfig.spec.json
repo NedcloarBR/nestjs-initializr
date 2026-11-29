@@ -1,15 +1,10 @@
 {
-	"extends": "./tsconfig.json",
+	"extends": "./tsconfig.app.json",
 	"compilerOptions": {
-		"outDir": "../../dist/out-tsc",
-		"module": "commonjs",
-		"moduleResolution": "node10",
-		"types": ["jest", "node"],
-		"baseUrl": ".",
-		"paths": {
-			"@/*": ["src/*"],
-			"@test/*": ["test/*"]
-		}
+		"noEmit": true,
+		"rootDir": ".",
+		"types": ["node", "vitest/globals"]
 	},
-	"include": ["jest.config.ts", "src/**/*.d.ts", "test/**/*.spec.ts", "test/**/*.test.ts"]
+	"include": ["vitest.config.ts", "src/**/*.ts", "test/**/*.ts"],
+	"exclude": []
 }

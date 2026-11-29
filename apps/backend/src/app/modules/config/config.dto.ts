@@ -1,5 +1,5 @@
 import { IsBoolean, IsNumber, IsOptional, IsString, ValidateIf } from "class-validator";
-import type { NodeEnv } from "@/app/constants/environment";
+import type { NodeEnv } from "../../constants/environment.js";
 
 export class ConfigDTO {
 	@IsString()

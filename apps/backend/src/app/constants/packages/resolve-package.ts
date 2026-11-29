@@ -1,6 +1,6 @@
-import type { NestVersion } from "../nest-versions";
-import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "./npm-packages";
-import { NEST_VERSION_OVERRIDES } from "./version-overrides";
+import type { NestVersion } from "../nest-versions.js";
+import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "./npm-packages.js";
+import { NEST_VERSION_OVERRIDES } from "./version-overrides.js";
 
 export type NpmPackageKey = keyof typeof NPM_DEPENDENCIES;
 export type DevNpmPackageKey = keyof typeof DEV_NPM_DEPENDENCIES;

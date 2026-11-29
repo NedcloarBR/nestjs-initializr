@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { Test, type TestingModule } from "@nestjs/testing";
-import { of } from "rxjs";
-import { RequestIdInterceptor } from "@/app/common/interceptors/request-id.interceptor";
+import { firstValueFrom, of } from "rxjs";
+import { RequestIdInterceptor } from "../../../../src/app/common/interceptors/request-id.interceptor.js";
 
 function makeContext(headerRequestId?: string) {
 	const request: Record<string, unknown> = {
@@ -72,16 +72,11 @@ describe("RequestIdInterceptor", () => {
 		expect(reply._headers["x-request-id"]).toBeUndefined();
 	});
 
-	it("returns the observable from next.handle()", (done) => {
+	it("returns the observable from next.handle()", async () => {
 		const { context } = makeContext();
 
 		const result$ = interceptor.intercept(context as never, next as never);
 
-		result$.subscribe({
-			next: (val) => {
-				expect(val).toBeNull();
-				done();
-			}
-		});
+		await expect(firstValueFrom(result$)).resolves.toBeNull();
 	});
 });

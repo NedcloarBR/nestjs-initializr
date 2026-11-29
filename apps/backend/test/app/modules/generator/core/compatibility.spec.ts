@@ -1,6 +1,6 @@
-import { makeContext } from "@test/helpers/make-context";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { validateCompatibility } from "@/app/modules/generator/core/compatibility";
+import type { GeneratorContext } from "../../../../../src/app/common/interfaces/index.js";
+import { validateCompatibility } from "../../../../../src/app/modules/generator/core/compatibility.js";
+import { makeContext } from "../../../../helpers/make-context.js";
 
 type Metadata = GeneratorContext["metadata"];
 

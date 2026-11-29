@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { CorePlugin } from "@/app/modules/generator/plugins/core/core.plugin";
+import { CorePlugin } from "../../../../../../src/app/modules/generator/plugins/core/core.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("CorePlugin", () => {
 	let plugin: CorePlugin;

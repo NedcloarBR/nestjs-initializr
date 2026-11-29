@@ -1,9 +1,9 @@
 import { Body, Controller, Post, Req } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { MetadataDTO } from "../generator/dtos/metadata.dto";
+import { MetadataDTO } from "../generator/dtos/metadata.dto.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { DebugService } from "./debug.service";
+import { DebugService } from "./debug.service.js";
 
 @Controller("debugger")
 export class DebugController {

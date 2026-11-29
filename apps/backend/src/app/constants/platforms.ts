@@ -1,4 +1,4 @@
-import type { NestVersion } from "./nest-versions";
+import type { NestVersion } from "./nest-versions.js";
 
 export const MAIN_TYPES = ["fastify", "express", "node"] as const;
 export type MainType = (typeof MAIN_TYPES)[number];

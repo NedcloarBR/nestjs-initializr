@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { GeneratedFile } from "@/app/common/interfaces";
+import type { GeneratedFile } from "../../../common/interfaces/index.js";
 
 const ALIAS_PREFIX = "@/";
 const ALIAS_ROOT = "src";

@@ -1,7 +1,7 @@
-import { Plugin } from "@/app/common";
-import type { GeneratorContext } from "@/app/common/interfaces";
-import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin";
-import { appTemplates, configFilesTemplates, mainTemplate, readmeTemplate } from "./templates";
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin.js";
+import { appTemplates, configFilesTemplates, mainTemplate, readmeTemplate } from "./templates/index.js";
 
 /**
  * Core Plugin - Generates the base NestJS project structure

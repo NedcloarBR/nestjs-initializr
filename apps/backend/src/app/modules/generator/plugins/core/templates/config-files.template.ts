@@ -1,5 +1,5 @@
-import type { ModuleFormat, NestVersion } from "@/app/constants/nest-versions";
-import type { StaticTemplate } from "@/types";
+import type { StaticTemplate } from "../../../../../../types/index.js";
+import type { ModuleFormat, NestVersion } from "../../../../../constants/nest-versions.js";
 
 export interface ConfigFilesOptions {
 	nestVersion: NestVersion;

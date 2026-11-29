@@ -1,6 +1,7 @@
 //@ts-check
-const { composePlugins, withNx } = require("@nx/next");
-const createNextIntlPlugin = require("next-intl/plugin");
+import { composePlugins, withNx } from "@nx/next";
+import createNextIntlPlugin from "next-intl/plugin";
+
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 // Builds without the variable (e.g. CI) would otherwise emit an invalid "undefined/api" rewrite
@@ -31,4 +32,5 @@ const plugins = [
 	withNextIntl
 ];
 
-module.exports = composePlugins(...plugins)(nextConfig);
+// biome-ignore lint/style/noDefaultExport: Next.js loads the config from the default export
+export default composePlugins(...plugins)(nextConfig);

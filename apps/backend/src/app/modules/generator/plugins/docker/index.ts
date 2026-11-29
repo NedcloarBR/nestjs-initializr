@@ -1,2 +1,2 @@
-export * from "./docker.plugin";
-export * from "./templates";
+export * from "./docker.plugin.js";
+export * from "./templates/index.js";

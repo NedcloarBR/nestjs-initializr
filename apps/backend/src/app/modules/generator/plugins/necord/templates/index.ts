@@ -1,1 +1,1 @@
-export * from "./necord.templates";
+export * from "./necord.templates.js";

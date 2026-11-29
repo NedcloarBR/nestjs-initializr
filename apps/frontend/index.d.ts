@@ -6,3 +6,6 @@ declare module "*.svg" {
 	// biome-ignore lint/style/noDefaultExport: <>
 	export default content;
 }
+
+// Side-effect CSS imports (TS 6 checks them via noUncheckedSideEffectImports)
+declare module "*.css";

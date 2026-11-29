@@ -1,1 +1,1 @@
-export * from "./linter-formatter.templates";
+export * from "./linter-formatter.templates.js";

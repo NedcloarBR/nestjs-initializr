@@ -1,12 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
-import { MODULE_FORMATS, type ModuleFormat, NEST_VERSIONS, type NestVersion } from "@/app/constants/nest-versions";
-import { MAIN_TYPES, type MainType } from "@/app/constants/platforms";
-import type { ExtraNames, ModuleNames } from "@/types";
-import { DatabaseDTO } from "./database.dto";
-import { ExtraPackagesDTO } from "./extra-packages.dto";
-import { PackageJsonMetadataDTO } from "./package-json-metadata.dto";
+import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
+import {
+	MODULE_FORMATS,
+	type ModuleFormat,
+	NEST_VERSIONS,
+	type NestVersion
+} from "../../../constants/nest-versions.js";
+import { MAIN_TYPES, type MainType } from "../../../constants/platforms.js";
+import { DatabaseDTO } from "./database.dto.js";
+import { ExtraPackagesDTO } from "./extra-packages.dto.js";
+import { PackageJsonMetadataDTO } from "./package-json-metadata.dto.js";
 
 export class MetadataDTO {
 	@IsString()

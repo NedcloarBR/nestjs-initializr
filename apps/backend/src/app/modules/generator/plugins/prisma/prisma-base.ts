@@ -1,8 +1,8 @@
 import { Logger } from "@nestjs/common";
-import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "@/types";
-import { BasePlugin } from "../../core/base-plugin";
-import { PrismaBaseTemplates } from "./templates";
-import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates";
+import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "../../../../../types/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
+import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates.js";
+import { PrismaBaseTemplates } from "./templates/index.js";
 
 export abstract class PrismaBasePlugin extends BasePlugin {
 	public logger = new Logger(PrismaBasePlugin.name);

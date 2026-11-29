@@ -1,8 +1,8 @@
 import { Inject, Injectable, type NestMiddleware } from "@nestjs/common";
 import type { NextFunction, Request, Response } from "express";
-import { Services } from "@/app/constants/services";
+import { Services } from "../../constants/services.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { ConfigService } from "@/app/modules/config";
+import { ConfigService } from "../../modules/config/index.js";
 
 @Injectable()
 export class AdminUiEnabledMiddleware implements NestMiddleware {

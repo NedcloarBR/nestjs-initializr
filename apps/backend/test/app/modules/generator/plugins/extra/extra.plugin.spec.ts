@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { ExtraPlugin } from "@/app/modules/generator/plugins/extra/extra.plugin";
+import { ExtraPlugin } from "../../../../../../src/app/modules/generator/plugins/extra/extra.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("ExtraPlugin", () => {
 	let plugin: ExtraPlugin;

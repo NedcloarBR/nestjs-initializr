@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { HuskyPlugin } from "@/app/modules/generator/plugins/husky/husky.plugin";
+import { HuskyPlugin } from "../../../../../../src/app/modules/generator/plugins/husky/husky.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("HuskyPlugin", () => {
 	let plugin: HuskyPlugin;

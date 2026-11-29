@@ -1,7 +1,7 @@
 import { applyDecorators, HttpStatus } from "@nestjs/common";
 import { ApiOperation, ApiResponse } from "@nestjs/swagger";
-import { MODULE_FORMATS, NEST_VERSIONS } from "@/app/constants/nest-versions";
-import { MAIN_TYPES } from "@/app/constants/platforms";
+import { MODULE_FORMATS, NEST_VERSIONS } from "../../constants/nest-versions.js";
+import { MAIN_TYPES } from "../../constants/platforms.js";
 
 export function ApiGenerateProject() {
 	return applyDecorators(

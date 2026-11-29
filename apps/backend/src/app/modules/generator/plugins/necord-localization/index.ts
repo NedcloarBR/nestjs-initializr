@@ -1,1 +1,1 @@
-export * from "./necord-localization.plugin";
+export * from "./necord-localization.plugin.js";

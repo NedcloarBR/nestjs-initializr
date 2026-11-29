@@ -98,7 +98,7 @@ export function GeneratorForm() {
 		extraPackages: [],
 		database: { prismaType: "postgres" }
 	};
-	const form = useForm<z.infer<typeof formSchema>>({
+	const form = useForm<z.input<typeof formSchema>, unknown, z.output<typeof formSchema>>({
 		resolver: standardSchemaResolver(formSchema),
 		defaultValues
 	});
@@ -115,7 +115,7 @@ export function GeneratorForm() {
 	const [debugIsOpen, setDebugIsOpen] = useState(false);
 	const [dataToDebug, setDataToDebug] = useState<GeneratorFormDataType>(defaultValues);
 	const modules = form.watch("modules");
-	const nestVersion = form.watch("nestVersion");
+	const nestVersion = form.watch("nestVersion") ?? defaultNestVersion;
 	useCompatibilityGuard(form);
 
 	useEffect(() => {

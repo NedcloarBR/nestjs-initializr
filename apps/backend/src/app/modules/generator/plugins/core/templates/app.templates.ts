@@ -1,4 +1,4 @@
-import type { StaticTemplate } from "@/types";
+import type { StaticTemplate } from "../../../../../../types/index.js";
 
 export const appModuleTemplate: StaticTemplate = {
 	name: "app.module.ts",

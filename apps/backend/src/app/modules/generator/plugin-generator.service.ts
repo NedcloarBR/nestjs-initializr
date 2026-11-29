@@ -3,14 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
-import { createContext, type GeneratedFile, type PackageDependency, type Script } from "@/app/common";
-import { resolveNodeEngine } from "@/app/constants/nest-versions";
-import { getCommonPackages, getPlatformPackages } from "@/app/constants/packages";
+import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
+import { resolveNodeEngine } from "../../constants/nest-versions.js";
+import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
+import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
+import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility.js";
+import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
-import { PluginExecutor } from "./core";
-import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility";
-import { transformToEsm } from "./core/esm-transformer";
-import type { MetadataDTO } from "./dtos/metadata.dto";
+import { PluginExecutor } from "./core/index.js";
+import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
 /**
  * Main generator service using the plugin system
@@ -223,7 +224,7 @@ export class PluginGeneratorService {
 	}
 
 	private getPath(id: string, filePath?: string): string {
-		return path.join(__dirname, "__generated__", id, filePath ?? "");
+		return path.join(GENERATED_ROOT, id, filePath ?? "");
 	}
 
 	/**
@@ -275,7 +276,7 @@ export class PluginGeneratorService {
 
 	private async lintAndFormat(id: string): Promise<void> {
 		const dirPath = this.getPath(id);
-		const configPath = path.join(__dirname, "assets", "biome.config.json");
+		const configPath = path.join(APP_ROOT, "assets", "biome.config.json");
 
 		const biomeModuleFile = this.getPath(id, "biome.json");
 		const biomeTempModuleFile = this.getPath(id, "biome.json.disabled");

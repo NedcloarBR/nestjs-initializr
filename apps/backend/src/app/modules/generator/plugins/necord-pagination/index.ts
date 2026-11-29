@@ -1,1 +1,1 @@
-export * from "./necord-pagination.plugin";
+export * from "./necord-pagination.plugin.js";

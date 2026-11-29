@@ -1,1 +1,1 @@
-export * from "./graphql.plugin";
+export * from "./graphql.plugin.js";

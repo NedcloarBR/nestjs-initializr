@@ -4,9 +4,9 @@ import {
 	type ModuleFormat,
 	type NestVersion,
 	SUPPORTED_NODE_VERSIONS
-} from "@/app/constants/nest-versions";
-import { PLATFORM_ADAPTERS } from "@/app/constants/platforms";
-import type { MetadataDTO } from "../dtos/metadata.dto";
+} from "../../../constants/nest-versions.js";
+import { PLATFORM_ADAPTERS } from "../../../constants/platforms.js";
+import type { MetadataDTO } from "../dtos/metadata.dto.js";
 
 export function getNestVersion(metadata: MetadataDTO): NestVersion {
 	return metadata.nestVersion ?? DEFAULT_NEST_VERSION;

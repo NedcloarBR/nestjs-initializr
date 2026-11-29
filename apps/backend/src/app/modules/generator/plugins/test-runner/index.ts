@@ -1,1 +1,1 @@
-export * from "./test-runner.plugin";
+export * from "./test-runner.plugin.js";

@@ -2,10 +2,10 @@ import { Body, Controller, Header, HttpStatus, Post, Req, Res } from "@nestjs/co
 import { ApiTags } from "@nestjs/swagger";
 import type { FastifyReply, FastifyRequest } from "fastify";
 // biome-ignore lint/style/useImportType: Cannot useImportType in body dtos
-import { MetadataDTO } from "./dtos/metadata.dto";
-import { ApiGenerateConfig, ApiGenerateProject } from "./generator.swagger";
+import { MetadataDTO } from "./dtos/metadata.dto.js";
+import { ApiGenerateConfig, ApiGenerateProject } from "./generator.swagger.js";
 // biome-ignore lint/style/useImportType: Cannot useImportType in dependency injection
-import { PluginGeneratorService } from "./plugin-generator.service";
+import { PluginGeneratorService } from "./plugin-generator.service.js";
 
 @ApiTags("Generator")
 @Controller("generator")

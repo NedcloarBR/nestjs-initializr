@@ -1,7 +1,7 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { NEST_CLI_ASSETS_STATE } from "@/app/modules/generator/core/base-plugin";
-import { CorePlugin } from "@/app/modules/generator/plugins/core/core.plugin";
+import { NEST_CLI_ASSETS_STATE } from "../../../../../../src/app/modules/generator/core/base-plugin.js";
+import { CorePlugin } from "../../../../../../src/app/modules/generator/plugins/core/core.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("CorePlugin nest-cli assets", () => {
 	async function generate(assets?: string[]) {

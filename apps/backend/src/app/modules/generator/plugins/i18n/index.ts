@@ -1,1 +1,1 @@
-export * from "./i18n.plugin";
+export * from "./i18n.plugin.js";

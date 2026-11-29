@@ -1,11 +1,11 @@
 /** biome-ignore-all lint/suspicious/noEmptyBlockStatements: <> */
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { Plugin } from "@/app/common/decorators";
-import type { GeneratorContext, PluginConstructor } from "@/app/common/interfaces";
-import { BasePlugin } from "@/app/modules/generator/core/base-plugin";
-import { PluginContainer } from "@/app/modules/generator/core/plugin-container";
-import { PluginExecutor } from "@/app/modules/generator/core/plugin-executor";
+import { Plugin } from "../../../../../src/app/common/decorators/index.js";
+import type { GeneratorContext, PluginConstructor } from "../../../../../src/app/common/interfaces/index.js";
+import { BasePlugin } from "../../../../../src/app/modules/generator/core/base-plugin.js";
+import { PluginContainer } from "../../../../../src/app/modules/generator/core/plugin-container.js";
+import { PluginExecutor } from "../../../../../src/app/modules/generator/core/plugin-executor.js";
+import { makeContext } from "../../../../helpers/make-context.js";
 
 // ---------------------------------------------------------------------------
 // Helpers

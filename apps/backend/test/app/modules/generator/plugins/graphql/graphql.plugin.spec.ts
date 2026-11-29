@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { makeContext } from "@test/helpers/make-context";
-import { GraphQLPlugin } from "@/app/modules/generator/plugins/graphql/graphql.plugin";
+import { GraphQLPlugin } from "../../../../../../src/app/modules/generator/plugins/graphql/graphql.plugin.js";
+import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("GraphQLPlugin", () => {
 	let plugin: GraphQLPlugin;

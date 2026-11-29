@@ -1,1 +1,1 @@
-export * from "./extra.plugin";
+export * from "./extra.plugin.js";
