@@ -23,6 +23,7 @@ import { databaseModules } from "@/constants/modules";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
+import { checkVulnerabilities, type PackageVulnerabilityReport, vulnerableOnly } from "@/lib/vulnerabilities";
 import type { ConfigStructure } from "@/types/config";
 import type { GeneratorFormDataType } from "@/types/form";
 import type { ModuleCategory } from "@/types/module";
@@ -55,6 +56,7 @@ import {
 	TooltipContent,
 	TooltipTrigger
 } from "./ui";
+import { VulnerabilityDialog } from "./vulnerability-dialog";
 
 function configToFormData(data: ConfigStructure) {
 	return {
@@ -70,7 +72,11 @@ function configToFormData(data: ConfigStructure) {
 		linterFormatter: data.linterFormatter,
 		docker: data.docker,
 		testRunner: data.testRunner,
-		extraPackages: data.extraPackages,
+		// Saved configs only keep name, version and dev; the form also needs the links
+		extraPackages: (data.extraPackages ?? []).map((pkg) => ({
+			...pkg,
+			links: { npm: `https://www.npmjs.com/package/${pkg.name}` }
+		})),
 		database: {
 			prismaType: "postgres" as const
 		}
@@ -114,6 +120,34 @@ export function GeneratorForm() {
 	const [debugId, setDebugId] = useState<string | null>(null);
 	const [debugIsOpen, setDebugIsOpen] = useState(false);
 	const [dataToDebug, setDataToDebug] = useState<GeneratorFormDataType>(defaultValues);
+	const [pendingGeneration, setPendingGeneration] = useState<{
+		values: GeneratorFormDataType;
+		reports: PackageVulnerabilityReport[];
+	} | null>(null);
+
+	const generateProject = async (values: GeneratorFormDataType) => {
+		const reports =
+			values.extraPackages.length > 0 ? vulnerableOnly(await checkVulnerabilities(values.extraPackages)) : [];
+		if (reports.length > 0) {
+			setPendingGeneration({ values, reports });
+			return;
+		}
+		await generate(values, "project");
+	};
+
+	const generatePending = async (upgrade: boolean) => {
+		if (!pendingGeneration) return;
+		const { values, reports } = pendingGeneration;
+		setPendingGeneration(null);
+		if (!upgrade) {
+			await generate(values, "project");
+			return;
+		}
+		const fixes = new Map(reports.map((report) => [report.name, report.recommendedVersion]));
+		const extraPackages = values.extraPackages.map((pkg) => ({ ...pkg, version: fixes.get(pkg.name) ?? pkg.version }));
+		form.setValue("extraPackages", extraPackages);
+		await generate({ ...values, extraPackages }, "project");
+	};
 	const modules = form.watch("modules");
 	const nestVersion = form.watch("nestVersion") ?? defaultNestVersion;
 	useCompatibilityGuard(form);
@@ -525,6 +559,13 @@ export function GeneratorForm() {
 
 					<Module.DatabaseConfig isOpen={isOpenDatabaseConfigModal} onOpenChange={setIsOpenDatabaseConfigModal} />
 
+					<VulnerabilityDialog
+						reports={pendingGeneration?.reports ?? []}
+						onOpenChange={(open) => !open && setPendingGeneration(null)}
+						onUpgradeAndGenerate={() => generatePending(true)}
+						onGenerateAnyway={() => generatePending(false)}
+					/>
+
 					{/* Submit */}
 					<div className="rounded-xl border border-border bg-card p-6 shadow-sm">
 						<div className="flex flex-col items-center justify-center space-y-2">
@@ -534,7 +575,7 @@ export function GeneratorForm() {
 							</div>
 							<div className="flex flex-col gap-3 sm:flex-row">
 								<Button
-									onClick={form.handleSubmit((values) => generate(values, "project"))}
+									onClick={form.handleSubmit(generateProject)}
 									variant="outline"
 									className="cursor-pointer"
 									size="lg">

@@ -3,16 +3,19 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
 import { cn } from "@/lib/utils";
+import type { PackageVulnerabilityReport } from "@/lib/vulnerabilities";
 import type { NPMPackage, SimpleNPMPackage } from "@/types/npm";
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Switch } from "../ui";
+import { VulnerabilityBadge } from "./vulnerability-badge";
 
 interface Props {
 	className?: string;
 	packageData: SimpleNPMPackage | NPMPackage;
 	inModal?: boolean;
+	vulnerabilityReport?: PackageVulnerabilityReport;
 }
 
-export function ExtraPackageCard({ className, packageData, inModal }: Props) {
+export function ExtraPackageCard({ className, packageData, inModal, vulnerabilityReport }: Props) {
 	const t = useTranslations("Generator.ExtraPackages");
 	const { control } = useFormContext();
 	const { field } = useController({
@@ -62,6 +65,12 @@ export function ExtraPackageCard({ className, packageData, inModal }: Props) {
 		field.onChange(field.value.filter((pkg: SimpleNPMPackage) => pkg.name !== name));
 	};
 
+	const handleUpgrade = (newVersion: string) => {
+		field.onChange(
+			(field.value as SimpleNPMPackage[]).map((pkg) => (pkg.name === name ? { ...pkg, version: newVersion } : pkg))
+		);
+	};
+
 	const handleCheck = (checked: boolean) => {
 		setDev(checked);
 
@@ -107,6 +116,10 @@ export function ExtraPackageCard({ className, packageData, inModal }: Props) {
 						</span>
 					</div>
 				</div>
+
+				{vulnerabilityReport && vulnerabilityReport.version === version && (
+					<VulnerabilityBadge report={vulnerabilityReport} onUpgrade={handleUpgrade} />
+				)}
 			</CardContent>
 
 			<CardFooter className="relative flex-col gap-2 pt-0 sm:flex-row sm:justify-end">

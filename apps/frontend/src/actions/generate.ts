@@ -51,7 +51,7 @@ export async function generate(values: z.infer<ReturnType<typeof generatorFormSc
 		}
 
 		const contentDisposition = response.headers.get("Content-Disposition");
-		const fileName = contentDisposition?.split("filename=")[1] || filename;
+		const fileName = contentDisposition?.split("filename=")[1]?.replaceAll('"', "") || filename;
 
 		const blob = await response.blob();
 
