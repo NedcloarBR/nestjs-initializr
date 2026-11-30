@@ -84,3 +84,21 @@ export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
 	"23": { "@types/node": "^22.12.0" },
 	"24": { "@types/node": "^24.0.0" }
 };
+
+const DROPS_NODE_20 = "the next major drops Node.js 20, which NestJS 12 still supports";
+
+/**
+ * Packages the newest NestJS major keeps below their latest release on purpose, with the reason.
+ * The generator packages report lists them apart from the updates to act on; remove an entry once its reason is gone.
+ */
+export const VERSION_CAPS: Partial<Record<PackageKey, string>> = {
+	"@biomejs/biome": "@nedcloarbr/biome-config 2.2 targets Biome 2.5",
+	typescript: "TypeScript 7 (native port) does not ship the JavaScript compiler API @nestjs/cli builds with",
+	vitest: DROPS_NODE_20,
+	"@vitest/ui": DROPS_NODE_20,
+	"@vitest/coverage-v8": DROPS_NODE_20,
+	"@commitlint/cli": DROPS_NODE_20,
+	"@commitlint/config-angular": DROPS_NODE_20,
+	"lint-staged": DROPS_NODE_20,
+	graphql: DROPS_NODE_20
+};
