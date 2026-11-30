@@ -82,6 +82,7 @@ export class MyPlugin extends BasePlugin {
 **NestJS versions (11 / 12):**
 - `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.
 - Package versions resolve against the project's `{ nestVersion, nodeVersion }`: `npm-packages.ts` is the NestJS 11 baseline, then `NEST_VERSION_OVERRIDES` (NestJS 12 tracks the newest release that still runs on Node 20.19/22.12/24), then `NODE_VERSION_OVERRIDES` (`@types/node` follows the runtime; packages that dropped a runtime are capped there). Always add packages via `addPkg`/`addDevPkg`.
+- Catalog security: `node apps/backend/dist/scripts/audit-generator-packages.js` (after `yarn nx build backend`) resolves every catalog range per `{ nestVersion, nodeVersion }` and checks it against OSV; CI fails on fixable high/critical findings (`.github/workflows/generator-packages.yml`).
 - Linter/formatter options: `biome` (Biome 2.5 + `@nedcloarbr/biome-config` 2.2), `eslint-prettier`, `oxlint-prettier` (the `nest new` v12 default). Prettier-based projects are formatted with Biome's Prettier-compatible style before zipping.
 - Invalid combinations (ESM on 11, Node 21/23 on 12, Jest on 12 with ESM or Node < 24, `node` platform on 11, GraphQL on `node`) are rejected in `core/compatibility.ts` with 400; keep `apps/frontend/src/constants/nest-versions.ts` in sync.
 - ESM output: templates stay CommonJS-style; `core/esm-transformer.ts` rewrites relative/`@/` imports to relative `.js` paths and `__dirname` to `import.meta.dirname`.

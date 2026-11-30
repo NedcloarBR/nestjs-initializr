@@ -1,0 +1,90 @@
+name: Generator packages
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    paths:
+      - apps/backend/src/app/constants/packages/**
+      - apps/backend/src/app/modules/vulnerability/**
+      - apps/backend/src/scripts/**
+      - .github/workflows/generator-packages.yml
+  schedule:
+    # Catalog ranges resolve to newer versions and new CVEs show up without code changes
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Versions generated projects declare: fails on fixable high/critical vulnerabilities
+  direct:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - run: npx nx build backend
+      - run: node apps/backend/dist/scripts/audit-generator-packages.js
+
+  # Full dependency tree of generated projects: reported to code scanning, since fixes depend on upstream releases
+  transitive:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nest: "12", format: esm, node: "24", main: fastify, linter: oxlint-prettier, runner: vitest }
+          - { nest: "12", format: cjs, node: "20", main: express, linter: biome, runner: vitest }
+          - { nest: "12", format: esm, node: "22", main: node, linter: eslint-prettier, runner: vitest }
+          - { nest: "11", format: cjs, node: "22", main: express, linter: biome, runner: jest }
+    env:
+      PROJECT_DIR: generated/nest${{ matrix.nest }}-${{ matrix.format }}-node${{ matrix.node }}-${{ matrix.main }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - run: npx nx build backend
+
+      - name: Start the generator
+        env:
+          PORT: "9901"
+          GLOBAL_PREFIX: api
+          CORS_ORIGIN: "*"
+          SOCKET_ADMIN_ENABLED: "false"
+          NODE_ENV: production
+        run: |
+          PATH="$PWD/node_modules/.bin:$PATH" node apps/backend/dist/main.js > backend.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:9901/api/health; do sleep 1; done' || { cat backend.log; exit 1; }
+
+      - name: Generate the project lockfile
+        run: .github/scripts/generate-lockfile.sh "$PROJECT_DIR" ${{ matrix.nest }} ${{ matrix.format }} ${{ matrix.node }} ${{ matrix.main }} ${{ matrix.linter }} ${{ matrix.runner }}
+
+      # Pinned by commit: trivy-action tags were hijacked in the March 2026 supply chain attack
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: fs
+          scan-ref: ${{ env.PROJECT_DIR }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-generated.sarif
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: trivy-generated.sarif
+          category: generated-nest${{ matrix.nest }}-${{ matrix.format }}-node${{ matrix.node }}-${{ matrix.main }}

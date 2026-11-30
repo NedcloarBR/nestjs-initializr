@@ -65,7 +65,7 @@ export const NPM_DEPENDENCIES = {
 	},
 	"@fastify/static": {
 		name: "@fastify/static",
-		version: "^8.1.1"
+		version: "^10.1.12"
 	},
 	compression: {
 		name: "compression",
