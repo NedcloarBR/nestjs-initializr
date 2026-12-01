@@ -22,6 +22,9 @@ jobs:
   # Versions generated projects declare: fails on fixable high/critical vulnerabilities
   direct:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,7 +33,20 @@ jobs:
           cache: yarn
       - run: yarn install --immutable
       - run: npx nx build backend
-      - run: node apps/backend/dist/scripts/audit-generator-packages.js
+      - name: Audit catalog versions
+        id: audit
+        env:
+          REPORT_FILE: generator-packages-report.md
+        run: node apps/backend/dist/scripts/audit-generator-packages.js
+
+      # One issue tracks pending catalog work: updated in place, a comment when new rows show up, closed when clean
+      - name: Update the tracking issue
+        if: ${{ always() && steps.audit.outputs.actionable != '' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTIONABLE: ${{ steps.audit.outputs.actionable }}
+          ASSIGNEE: ${{ github.repository_owner }}
+        run: .github/scripts/sync-packages-issue.sh generator-packages-report.md
 
   # Full dependency tree of generated projects: reported to code scanning, since fixes depend on upstream releases
   transitive:
