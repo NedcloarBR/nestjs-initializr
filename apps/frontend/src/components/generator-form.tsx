@@ -19,7 +19,7 @@ import {
 	packageManagers,
 	supportedNodeVersions
 } from "@/constants";
-import { databaseModules } from "@/constants/modules";
+import { databaseModules, normalizeModuleNames } from "@/constants/modules";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
@@ -67,7 +67,7 @@ function configToFormData(data: ConfigStructure) {
 		projectDescription: data.packageJson.description,
 		nodeVersion: data.packageJson.nodeVersion,
 		packageManager: data.packageManager,
-		modules: data.modules,
+		modules: normalizeModuleNames(data.modules),
 		extras: data.extras,
 		linterFormatter: data.linterFormatter,
 		docker: data.docker,

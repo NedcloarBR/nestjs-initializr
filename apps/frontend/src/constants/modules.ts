@@ -69,8 +69,8 @@ const rawModules = [
 	},
 	{
 		title: "NestJS i18n",
-		name: "nestjs-i18n",
-		descriptionKey: "Modules.nestjs-i18n.description",
+		name: "i18n",
+		descriptionKey: "Modules.i18n.description",
 		iconType: "svg",
 		category: ModuleCategory.UTILITY
 	},
@@ -84,8 +84,8 @@ const rawModules = [
 	},
 	{
 		title: "@nedcloarbr/nestjs-toolkit",
-		name: "nestjs-toolkit",
-		descriptionKey: "Modules.nestjs-toolkit.description",
+		name: "toolkit",
+		descriptionKey: "Modules.toolkit.description",
 		iconType: "svg",
 		category: ModuleCategory.UTILITY
 	},
@@ -108,6 +108,16 @@ const rawModules = [
 ] as const;
 
 export type ModuleName = (typeof rawModules)[number]["name"];
+
+/** Names used by configs saved before they matched the generator's plugin names */
+const legacyModuleNames: Record<string, ModuleName> = {
+	"nestjs-i18n": "i18n",
+	"nestjs-toolkit": "toolkit"
+};
+
+export function normalizeModuleNames(names: string[] = []): string[] {
+	return [...new Set(names.map((name) => legacyModuleNames[name] ?? name))];
+}
 
 export const modules = (t: (key: string) => string) => {
 	const newModules = (rawModules as unknown as ModuleType[]).map((mod) => ({
