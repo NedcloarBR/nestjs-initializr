@@ -78,7 +78,7 @@ describe("ConfigPlugin", () => {
 			const ctx = makeContext({ modules: ["config"] });
 			const result = await plugin.generate(ctx);
 
-			const envUpdates = result.fileUpdates.filter((u) => u.filePath === ".env" || u.fileName === ".env");
+			const envUpdates = result.fileUpdates.filter((u) => u.filePath === "" && u.fileName === ".env");
 			expect(envUpdates.length).toBeGreaterThan(0);
 		});
 
