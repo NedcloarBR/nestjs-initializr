@@ -1,7 +1,9 @@
 export const NPM_DEPENDENCIES = {
+	// Must match the exact version @nestjs/platform-fastify pins: with a second copy installed,
+	// registering any Fastify plugin fails to compile
 	fastify: {
 		name: "fastify",
-		version: "^5.3.0"
+		version: "5.12.8"
 	},
 	"@nestjs/platform-fastify": {
 		name: "@nestjs/platform-fastify",
