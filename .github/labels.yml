@@ -42,3 +42,6 @@
   color: "80C042"
 - name: "automated"
   color: "6D7B9C"
+- name: "generator-packages"
+  color: "D93F0B"
+  description: "Catalog versions used by generated projects"
