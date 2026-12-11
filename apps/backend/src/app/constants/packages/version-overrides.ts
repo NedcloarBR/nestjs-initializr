@@ -76,10 +76,10 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
  * `@types/node` follows the runtime, and packages whose newest releases dropped a runtime are capped.
  */
 export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
-	// nestjs-i18n 10.7+ requires Node.js 22
-	"20": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0" },
+	// nestjs-i18n 10.7+ and @scalar/nestjs-api-reference 1.1+ require Node.js 22
+	"20": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
 	// @types/node is only published for even Node.js majors, so odd ones get the previous LTS types
-	"21": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0" },
+	"21": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
 	"22": { "@types/node": "^22.12.0" },
 	"23": { "@types/node": "^22.12.0" },
 	"24": { "@types/node": "^24.0.0" }

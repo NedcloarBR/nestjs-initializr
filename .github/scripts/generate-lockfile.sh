@@ -6,8 +6,8 @@ set -euo pipefail
 out=$1 nest=$2 format=$3 node=$4 main=$5 linter=$6 runner=$7
 api=${API_URL:-http://localhost:9901/api}
 
-modules='["config","graphql","i18n","necord","necord-localization","necord-pagination","necord-lavalink","nestwhats","toolkit","prisma-standalone","husky"]'
-[ "$main" = "node" ] && modules='["config","i18n","necord","necord-localization","necord-pagination","necord-lavalink","nestwhats","toolkit","prisma-standalone","husky"]'
+modules='["config","graphql","i18n","necord","necord-localization","necord-pagination","necord-lavalink","nestwhats","toolkit","swagger","scalar-api-reference","prisma-standalone","husky"]'
+[ "$main" = "node" ] && modules='["config","i18n","necord","necord-localization","necord-pagination","necord-lavalink","nestwhats","toolkit","swagger","scalar-api-reference","prisma-standalone","husky"]'
 
 body=$(cat <<JSON
 {"mainType":"$main","nestVersion":"$nest","moduleFormat":"$format","packageJson":{"name":"audit-$nest-$format-$node","nodeVersion":"$node"},

@@ -1,0 +1,42 @@
+import { Plugin } from "../../../../common/index.js";
+import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { BasePlugin } from "../../core/base-plugin.js";
+import { swaggerTemplates } from "./templates/index.js";
+
+/**
+ * Swagger Plugin - OpenAPI documentation with @nestjs/swagger
+ *
+ * This plugin creates src/lib/swagger.ts and calls it from main.ts, serving the UI, JSON and YAML documents.
+ * With scalar-api-reference selected, the same file also serves the Scalar API Reference.
+ */
+@Plugin({
+	name: "swagger",
+	displayName: "Swagger",
+	description: "OpenAPI documentation with ui, json and yaml endpoints",
+	// Runs before the extras: each one is inserted right after the port line, so they end up registered before the docs
+	priority: 300
+})
+export class SwaggerPlugin extends BasePlugin {
+	shouldActivate(ctx: GeneratorContext): boolean {
+		return ctx.metadata.modules?.includes("swagger") ?? false;
+	}
+
+	protected onGenerate(): void {
+		const { setup, mainImport, mainSetup } = swaggerTemplates({
+			mainType: this.mainType,
+			projectName: this.projectName,
+			withConfig: this.withConfig,
+			withI18n: this.hasModule("i18n"),
+			withScalar: this.hasModule("scalar-api-reference")
+		});
+
+		this.createFile(setup.name, setup.path, setup.content);
+		this.replaceInFile("src", "main.ts", mainImport.replacer, mainImport.content);
+		this.replaceInFile("src", "main.ts", mainSetup.replacer, mainSetup.content);
+
+		this.addPkg("@nestjs/swagger");
+		if (this.isFastify) {
+			this.addPkg("@fastify/static");
+		}
+	}
+}
