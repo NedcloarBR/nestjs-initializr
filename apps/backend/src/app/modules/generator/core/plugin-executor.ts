@@ -17,7 +17,6 @@ export interface ExecutionResult {
 	files: GeneratedFile[];
 	packages: PackageDependency[];
 	scripts: Script[];
-	rootFolders: string[];
 	success: boolean;
 	errors: string[];
 	/** True when generation was rejected because of the user's selection (not an internal failure) */
@@ -116,12 +115,6 @@ export class PluginExecutor {
 					}
 				}
 
-				for (const folder of result.rootFolders ?? []) {
-					if (!ctx.rootFolders.includes(folder)) {
-						ctx.rootFolders.push(folder);
-					}
-				}
-
 				const constants = result.constants;
 				if (constants) {
 					if (constants.export) {
@@ -190,7 +183,6 @@ export class PluginExecutor {
 			files: Array.from(ctx.files.values()),
 			packages: ctx.packages,
 			scripts: ctx.scripts,
-			rootFolders: ctx.rootFolders,
 			success: errors.length === 0,
 			errors
 		};
@@ -295,7 +287,6 @@ export class PluginExecutor {
 			files: [],
 			packages: [],
 			scripts: [],
-			rootFolders: [],
 			success: false,
 			errors
 		};

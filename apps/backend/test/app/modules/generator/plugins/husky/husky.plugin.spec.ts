@@ -31,6 +31,12 @@ describe("HuskyPlugin", () => {
 			expect(names).toContain("commit-msg");
 		});
 
+		it("passes the commit message file Husky 9 gives the hook to commitlint", async () => {
+			const result = await plugin.generate(makeContext({ modules: ["husky"] }));
+
+			expect(result.files.find((f) => f.name === "commit-msg")?.content).toContain('--edit "$1"');
+		});
+
 		it("creates commitlint and lint-staged config files", async () => {
 			const ctx = makeContext({ modules: ["husky"] });
 			const result = await plugin.generate(ctx);

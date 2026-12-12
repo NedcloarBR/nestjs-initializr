@@ -39,6 +39,15 @@ describe("package version resolution", () => {
 		expect(resolveDevPackage("@types/node", { nestVersion: "11", nodeVersion: "23" }).version).toBe("^22.12.0");
 	});
 
+	it("keeps Vitest 3 on the odd Node.js majors Vitest 4 does not support", () => {
+		const versionOn = (nodeVersion: "21" | "22" | "23") =>
+			resolveDevPackage("vitest", { nestVersion: "11", nodeVersion }).version;
+
+		expect(versionOn("21")).toBe("^3.2.2");
+		expect(versionOn("22")).toBe("^4.1.12");
+		expect(versionOn("23")).toBe("^3.2.2");
+	});
+
 	it("applies Node.js overrides after the NestJS ones", () => {
 		// nestjs-i18n 10.7+ requires Node.js 22
 		expect(resolvePackage("nestjs-i18n", { nestVersion: "12", nodeVersion: "20" }).version).toBe("~10.6.0");

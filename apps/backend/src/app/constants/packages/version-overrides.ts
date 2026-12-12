@@ -36,7 +36,7 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		"lavalink-client": "^2.11.2",
 		"nestjs-i18n": "^10.8.5",
 		"@nedcloarbr/nestjs-toolkit": "^2.3.0",
-		dotenv: "^17.4.2",
+		dotenv: "^18.0.10",
 		"@prisma/client": "^7.10.1",
 		"@prisma/adapter-pg": "^7.10.1",
 		pg: "^8.23.1",
@@ -57,9 +57,6 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		"ts-jest": "^29.4.15",
 		supertest: "^7.3.2",
 		"@types/supertest": "^7.2.1",
-		vitest: "^4.1.12",
-		"@vitest/ui": "^4.1.12",
-		"@vitest/coverage-v8": "^4.1.12",
 		"vite-tsconfig-paths": "^6.1.1",
 		husky: "^9.1.7",
 		"@commitlint/cli": "^20.5.3",
@@ -70,6 +67,9 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 	}
 };
 
+// Vitest 4 does not support odd Node.js majors
+const VITEST_3: VersionOverrides = { vitest: "^3.2.2", "@vitest/ui": "^3.2.2", "@vitest/coverage-v8": "^3.2.2" };
+
 /**
  * Overrides by the project's Node.js version, applied after NEST_VERSION_OVERRIDES:
  * `@types/node` follows the runtime, and packages whose newest releases dropped a runtime are capped.
@@ -78,12 +78,14 @@ export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
 	// nestjs-i18n 10.7+ and @scalar/nestjs-api-reference 1.1+ require Node.js 22
 	"20": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
 	// @types/node is only published for even Node.js majors, so odd ones get the previous LTS types
-	"21": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
+	"21": { ...VITEST_3, "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
 	"22": { "@types/node": "^22.12.0" },
-	"23": { "@types/node": "^22.12.0" },
+	"23": { ...VITEST_3, "@types/node": "^22.12.0" },
 	"24": { "@types/node": "^24.0.0" }
 };
 
+const ESLINT_10 = "ESLint 10 needs Node.js 22.13, and NestJS 12 accepts 22.12";
+const APOLLO_5 = "@nestjs/apollo 14 accepts only Apollo Server 5";
 const DROPS_NODE_20 = "the next major drops Node.js 20, which NestJS 12 still supports";
 
 /**
@@ -99,5 +101,12 @@ export const VERSION_CAPS: Partial<Record<PackageKey, string>> = {
 	"@commitlint/cli": DROPS_NODE_20,
 	"@commitlint/config-angular": DROPS_NODE_20,
 	"lint-staged": DROPS_NODE_20,
-	graphql: DROPS_NODE_20
+	graphql: DROPS_NODE_20,
+	eslint: ESLINT_10,
+	"@eslint/js": ESLINT_10,
+	"@fastify/static": "@nestjs/swagger accepts up to version 10",
+	"@apollo/server": APOLLO_5,
+	"@as-integrations/express5": APOLLO_5,
+	helmet: DROPS_NODE_20,
+	fastify: "@nestjs/platform-fastify depends on this exact version"
 };

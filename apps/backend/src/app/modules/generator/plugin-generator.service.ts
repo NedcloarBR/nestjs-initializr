@@ -103,7 +103,7 @@ export class PluginGeneratorService {
 
 		if (debugCleanup) return basePath;
 
-		const zipStream = await this.createZipFile(basePath, files, result.rootFolders, metadata.packageManager);
+		const zipStream = await this.createZipFile(basePath, files, metadata.packageManager);
 
 		return zipStream;
 	}
@@ -182,11 +182,9 @@ export class PluginGeneratorService {
 		fs.writeFileSync(path.join(basePath, "package.json"), JSON.stringify(packageJson, null, 2), "utf-8");
 	}
 
-	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: <>
 	private async createZipFile(
 		basePath: string,
 		files: GeneratedFile[],
-		rootFolders: string[],
 		packageManager: string
 	): Promise<fs.ReadStream> {
 		const zipPath = path.join(basePath, "project.zip");
@@ -195,16 +193,9 @@ export class PluginGeneratorService {
 
 		archive.pipe(output);
 
-		const srcPath = path.join(basePath, "src");
-		if (fs.existsSync(srcPath)) {
-			archive.directory(srcPath, "src");
-		}
-
-		for (const folder of rootFolders) {
-			const folderPath = path.join(basePath, folder);
-			if (fs.existsSync(folderPath)) {
-				archive.directory(folderPath, folder);
-			}
+		const folders = new Set(files.map((file) => file.path.split("/")[0]).filter(Boolean));
+		for (const folder of folders) {
+			archive.directory(path.join(basePath, folder), folder);
 		}
 
 		for (const file of files) {

@@ -21,7 +21,6 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 		const { packages, devPackages } = prismaDatabases[this.prismaType];
 		for (const name of packages) this.addPkg(name);
 		for (const name of devPackages) this.addDevPkg(name);
-		this.addRootFolder("prisma");
 		this.generateBaseTemplates();
 		this.generateTemplates();
 
@@ -52,7 +51,6 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 			? this.appendToFile("", ".env", `\n${templates.dotenv.content}`)
 			: this.createFile(".env", "", templates.dotenv.content);
 
-		this.addRootFolder("docker");
 		for (const file of database.docker.files) this.createFile(file.name, file.path, file.content);
 
 		const { environment, dependsOn, service } = templates.dockerCompose;

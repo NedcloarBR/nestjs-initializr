@@ -311,7 +311,7 @@ export const DEV_NPM_DEPENDENCIES = {
 	},
 	vitest: {
 		name: "vitest",
-		version: "^3.2.2"
+		version: "^4.1.12"
 	},
 	vite: {
 		name: "vite",
@@ -327,11 +327,11 @@ export const DEV_NPM_DEPENDENCIES = {
 	},
 	"@vitest/ui": {
 		name: "@vitest/ui",
-		version: "^3.2.2"
+		version: "^4.1.12"
 	},
 	"@vitest/coverage-v8": {
 		name: "@vitest/coverage-v8",
-		version: "^3.2.2"
+		version: "^4.1.12"
 	},
 	husky: {
 		name: "husky",

@@ -118,7 +118,6 @@ describe("BasePlugin", () => {
 			expect(result.scripts).toEqual([]);
 			expect(result.fileUpdates).toEqual([]);
 			expect(result.constants).toBeUndefined();
-			expect(result.rootFolders).toEqual([]);
 		});
 
 		it("resets state between successive generate calls", async () => {
