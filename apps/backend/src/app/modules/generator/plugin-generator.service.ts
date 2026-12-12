@@ -6,7 +6,12 @@ import { ZipArchive } from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
 import type { LinterFormatter } from "../../constants/linter-formatters.js";
 import { ESM_ONLY_PACKAGES, resolveNodeEngine } from "../../constants/nest-versions.js";
-import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
+import {
+	getCommonPackages,
+	getPackageOverrides,
+	getPlatformPackages,
+	type PackageOverride
+} from "../../constants/packages/index.js";
 import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
 import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility.js";
 import { resolveSecrets } from "./core/env-secrets.js";
@@ -14,7 +19,7 @@ import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
 import { enableOptionPlugins, validateModuleOptions } from "./core/module-options.js";
-import { getPackageManagerFiles } from "./core/package-manager-files.js";
+import { getPackageJsonOverrides, getPackageManagerFiles } from "./core/package-manager-files.js";
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
 /**
@@ -88,14 +93,18 @@ export class PluginGeneratorService {
 			result.files.push({ name: ".envexample", path: "", content: example });
 		}
 
+		const overrides = getPackageOverrides(
+			result.packages.map((pkg) => pkg.name),
+			getNestVersion(metadata)
+		);
 		const files = [
 			...(getModuleFormat(metadata) === "esm" ? transformToEsm(result.files) : result.files),
-			...getPackageManagerFiles(metadata.packageManager)
+			...getPackageManagerFiles(metadata.packageManager, overrides)
 		];
 
 		this.writeFilesToDisk(basePath, files);
 
-		await this.generatePackageJson(basePath, metadata, result.packages, result.scripts);
+		await this.generatePackageJson(basePath, metadata, result.packages, result.scripts, overrides);
 
 		if (!debugCleanup) await this.lintAndFormat(id, metadata.linterFormatter);
 
@@ -137,7 +146,8 @@ export class PluginGeneratorService {
 		basePath: string,
 		metadata: MetadataDTO,
 		packages: PackageDependency[],
-		scripts: Script[]
+		scripts: Script[],
+		overrides: PackageOverride[]
 	): Promise<void> {
 		const nestVersion = getNestVersion(metadata);
 		const target = { nestVersion, nodeVersion: metadata.packageJson.nodeVersion };
@@ -165,6 +175,7 @@ export class PluginGeneratorService {
 			scripts: Object.fromEntries(scripts.map((script) => [script.name, script.command])),
 			dependencies: this.sortObject(dependencies),
 			devDependencies: this.sortObject(devDependencies),
+			...getPackageJsonOverrides(metadata.packageManager, overrides),
 			engines: {
 				node: resolveNodeEngine(
 					nestVersion,
