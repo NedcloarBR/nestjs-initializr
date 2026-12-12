@@ -76,6 +76,11 @@ describe("resolveNodeEngine()", () => {
 		expect(resolveNodeEngine("11", "20")).toBe(">=20");
 	});
 
+	it("raises the minimum on NestJS 11 when the project has ESM-only packages", () => {
+		expect(resolveNodeEngine("11", "20", true)).toBe(">=20.19.0");
+		expect(resolveNodeEngine("11", "24", true)).toBe(">=24");
+	});
+
 	it("requires the require(esm) capable minors on NestJS 12", () => {
 		expect(resolveNodeEngine("12", "20")).toBe(">=20.19.0");
 		expect(resolveNodeEngine("12", "22")).toBe(">=22.12.0");

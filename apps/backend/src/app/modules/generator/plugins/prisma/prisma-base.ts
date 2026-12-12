@@ -1,8 +1,17 @@
 import { Logger } from "@nestjs/common";
 import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "../../../../../types/index.js";
+import type { ModuleOption } from "../../../../common/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates.js";
 import { PrismaBaseTemplates } from "./templates/index.js";
+
+export const PRISMA_DATABASES = ["postgres"] as const;
+export type PrismaDatabase = (typeof PRISMA_DATABASES)[number];
+
+/** Options shared by the Prisma plugins */
+export const PRISMA_OPTIONS = {
+	database: { values: PRISMA_DATABASES, default: "postgres" }
+} satisfies Record<string, ModuleOption>;
 
 export abstract class PrismaBasePlugin extends BasePlugin {
 	public logger = new Logger(PrismaBasePlugin.name);
@@ -12,12 +21,8 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 		this.addDevPkg("prisma");
 		this.addPkg("dotenv");
 
-		const primaryDatabase = this.ctx.metadata.database?.find((db) => db.module === "prisma");
-		if (primaryDatabase) {
-			const dbPackages = this.getDatabasePackage(this.prismaType);
-			for (const pkg of dbPackages) {
-				pkg.dev ? this.addDevPkg(pkg.name as DEV_NPM_PACKAGE_KEYS) : this.addPkg(pkg.name as NPM_PACKAGE_KEYS);
-			}
+		for (const pkg of this.getDatabasePackage(this.prismaType)) {
+			pkg.dev ? this.addDevPkg(pkg.name as DEV_NPM_PACKAGE_KEYS) : this.addPkg(pkg.name as NPM_PACKAGE_KEYS);
 		}
 		this.addRootFolder("prisma");
 		this.generateBaseTemplates();
@@ -33,9 +38,8 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 
 	protected abstract generateTemplates(): void;
 
-	/** Database engine of the prisma entry ("postgres" is the only one supported for now) */
-	protected get prismaType(): "postgres" {
-		return this.ctx.metadata.database?.find((db) => db.module === "prisma")?.prismaType ?? "postgres";
+	protected get prismaType(): PrismaDatabase {
+		return this.getOption<PrismaDatabase>("database");
 	}
 
 	private generateBaseTemplates(): void {

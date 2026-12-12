@@ -23,30 +23,6 @@ const rawModules = [
 		category: ModuleCategory.UTILITY
 	},
 	{
-		title: "@necord/localization",
-		name: "necord-localization",
-		descriptionKey: "Modules.necord-localization.description",
-		dependsOn: "necord",
-		iconType: "svg",
-		category: ModuleCategory.UTILITY
-	},
-	{
-		title: "@necord/pagination",
-		name: "necord-pagination",
-		descriptionKey: "Modules.necord-pagination.description",
-		dependsOn: "necord",
-		iconType: "svg",
-		category: ModuleCategory.UTILITY
-	},
-	{
-		title: "@necord/lavalink",
-		name: "necord-lavalink",
-		descriptionKey: "Modules.necord-lavalink.description",
-		dependsOn: "necord",
-		iconType: "svg",
-		category: ModuleCategory.UTILITY
-	},
-	{
 		title: "NestWhats",
 		name: "nestwhats",
 		descriptionKey: "Modules.nestwhats.description",
@@ -128,13 +104,10 @@ export const modules = (t: (key: string) => string) => {
 };
 
 export const moduleDependencies: Partial<Record<ModuleName, Dependency>> = {
-	"necord-localization": { type: "AND", modules: ["necord"] },
-	"necord-pagination": { type: "AND", modules: ["necord"] },
-	"necord-lavalink": { type: "AND", modules: ["necord"] },
 	"scalar-api-reference": { type: "AND", modules: ["swagger"] }
 };
 
-export const dockerRequiredModules: ModuleName[] = ["necord-lavalink", "prisma-standalone", "nestjs-prisma"];
+export const dockerRequiredModules: ModuleName[] = ["prisma-standalone", "nestjs-prisma"];
 
 export const moduleConflicts: Record<string, ModuleName[]> = {
 	"nestjs-prisma": ["prisma-standalone"],
@@ -142,5 +115,3 @@ export const moduleConflicts: Record<string, ModuleName[]> = {
 };
 
 export const linterFormatterRequiredModules: ModuleName[] = ["husky"];
-
-export const databaseModules: ModuleName[] = ["prisma-standalone", "nestjs-prisma"];

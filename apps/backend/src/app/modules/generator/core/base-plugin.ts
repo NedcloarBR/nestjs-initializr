@@ -1,4 +1,5 @@
 import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "../../../../types/index.js";
+import { getPluginMetadata } from "../../../common/decorators/index.js";
 import type {
 	FileUpdate,
 	GeneratedFile,
@@ -236,6 +237,17 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	 */
 	protected hasModule(name: ModuleNames): boolean {
 		return this.ctx.metadata.modules?.includes(name) ?? false;
+	}
+
+	/**
+	 * Get the user's choice for an option declared in this plugin's `@Plugin({ options })`, or its default.
+	 * Values are validated before generation, so `T` is the option's value type (a list when it is `multiple`).
+	 */
+	protected getOption<T extends string | readonly string[]>(name: string): T {
+		const metadata = getPluginMetadata(this.constructor);
+		const option = metadata?.options?.[name];
+		if (!(metadata && option)) throw new Error(`${this.constructor.name} declares no option "${name}"`);
+		return (this.ctx.metadata.moduleOptions?.[metadata.name]?.[name] ?? option.default) as T;
 	}
 
 	/**

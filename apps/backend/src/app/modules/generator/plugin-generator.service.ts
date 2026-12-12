@@ -5,13 +5,15 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
 import type { LinterFormatter } from "../../constants/linter-formatters.js";
-import { resolveNodeEngine } from "../../constants/nest-versions.js";
+import { ESM_ONLY_PACKAGES, resolveNodeEngine } from "../../constants/nest-versions.js";
 import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
 import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
 import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility.js";
+import { resolveSecrets } from "./core/env-secrets.js";
 import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
+import { enableOptionPlugins, validateModuleOptions } from "./core/module-options.js";
 import { getPackageManagerFiles } from "./core/package-manager-files.js";
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
@@ -42,15 +44,16 @@ export class PluginGeneratorService {
 	/**
 	 * Generate a project based on user's metadata
 	 *
-	 * @param metadata - Contains user selections from frontend (modules, extras, etc.)
+	 * @param selection - Contains user selections from frontend (modules, extras, etc.)
 	 * @param id - Unique generation ID
 	 */
-	public async generate(metadata: MetadataDTO, id: string, debugCleanup = false): Promise<fs.ReadStream | string> {
-		const compatibilityErrors = validateCompatibility(metadata);
-		if (compatibilityErrors.length > 0) {
-			throw new BadRequestException(compatibilityErrors);
+	public async generate(selection: MetadataDTO, id: string, debugCleanup = false): Promise<fs.ReadStream | string> {
+		const selectionErrors = [...validateCompatibility(selection), ...validateModuleOptions(selection.moduleOptions)];
+		if (selectionErrors.length > 0) {
+			throw new BadRequestException(selectionErrors);
 		}
 
+		const metadata = enableOptionPlugins(selection);
 		const ctx = createContext(id, metadata);
 		const basePath = this.getPath(id);
 
@@ -80,7 +83,9 @@ export class PluginGeneratorService {
 
 		const envFile = result.files.find((file) => file.name === ".env");
 		if (envFile) {
-			result.files.push({ name: ".envexample", path: "", content: envFile.content });
+			const { env, example } = resolveSecrets(envFile.content);
+			envFile.content = env;
+			result.files.push({ name: ".envexample", path: "", content: example });
 		}
 
 		const files = [
@@ -161,7 +166,11 @@ export class PluginGeneratorService {
 			dependencies: this.sortObject(dependencies),
 			devDependencies: this.sortObject(devDependencies),
 			engines: {
-				node: resolveNodeEngine(nestVersion, metadata.packageJson.nodeVersion)
+				node: resolveNodeEngine(
+					nestVersion,
+					metadata.packageJson.nodeVersion,
+					packages.some((pkg) => ESM_ONLY_PACKAGES.has(pkg.name))
+				)
 			}
 		};
 

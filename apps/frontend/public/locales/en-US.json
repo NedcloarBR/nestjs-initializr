@@ -57,7 +57,7 @@
 			"description": "Select optional modules for your project",
 			"dependsOn": "This module depends on the following module(s): {ModuleNames}",
 			"dockerMissing": "This module requires Docker",
-			"unsupported": "This module is not compatible with NestJS {nestVersion} on the {mainType} platform",
+			"unsupported": "This module is not compatible with NestJS {nestVersion} on Node.js {nodeVersion} and the {mainType} platform",
 			"anotherLinterFormatterEnabled": "This module requires a BiomeJS or Eslint-Prettier to be enabled",
 			"config": {
 				"description": "@nestjs/config module but with a custom registration with validation and custom service with auto complete and type casting."
@@ -71,17 +71,8 @@
 			"necord": {
 				"description": "This package uses the best of the NodeJS world under the hood. Discord.js is the most powerful library for creating bots and Nest.js is a progressive framework for creating well-architectured applications. This module provides fast and easy way for creating Discord bots and deep integration with your NestJS application."
 			},
-			"necord-pagination": {
-				"description": "Certainly! Pagination is a useful technique employed in user interfaces to present large amounts of information in a structured and manageable way. When dealing with substantial volumes of data, such as search results, articles, or product listings, presenting it all at once can overwhelm users and lead to a poor user experience. Pagination allows you to divide the information into smaller, organized chunks, enhancing user engagement and ease of navigation. This module allows you to create a pagination with a few lines of code."
-			},
-			"necord-localization": {
-				"description": "@necord/localization is a lightweight localization module for Necord. It allows you to easily localize your bot's commands and messages. The module provides a simple API for managing locales and translations, as well as a powerful localization adapter system."
-			},
-			"necord-lavalink": {
-				"description": "Transform your bot into a professional DJ with the power of the Lavalink ecosystem. This package uses lavalink-client behind the scenes, providing a high-performance and efficient solution for managing audio streams on Discord. By leveraging Lavalink, your bot gains the ability to manage audio playback, queues, and real-time controls with minimal latency, transforming it into a fully capable and professional music system.\nLavalink configured with Docker"
-			},
 			"nestwhats": {
-				"description": "NestWhats is a module for NestJS that abstracts methods from whatsapp-web.js to facilitate the creation of bots for WhatsApp.\nwhatsapp-web.js is a WhatsApp API client that connects through WhatsApp Web browser app using Puppeteer"
+				"description": "NestWhats is a framework for building WhatsApp bots with NestJS, with decorators for events and commands. It runs on whatsapp-web.js, Baileys or both at once."
 			},
 			"graphql": {
 				"description": "GraphQL is a query language for APIs and a runtime for executing those queries with your existing data. It provides a more efficient, powerful, and flexible alternative to the traditional REST API. This module allows you to create a GraphQL API with NestJS using the @nestjs/graphql package."
@@ -102,10 +93,37 @@
 				"description": "Prisma is a next-generation ORM that provides a type-safe database client auto-generated from your schema, powerful migrations, and an intuitive data modeling language. This module follows the official NestJS documentation pattern (https://docs.nestjs.com/recipes/prisma), including PrismaService and PrismaModule ready to use. When enabled, a configuration popup will appear before generation to select your database type."
 			}
 		},
-		"DatabaseConfig": {
-			"title": "Database Configuration",
-			"description": "Configure your database settings before generating the project.",
-			"selectDatabase": "Select {orm} Database Type"
+		"ModuleOptions": {
+			"title": "{module} options",
+			"description": "You can change these later from the button on the module card.",
+			"configure": "Configure {module}",
+			"multipleHint": "Choose one or more.",
+			"optionalHint": "Optional.",
+			"dockerMissing": "Requires Docker, which is turned off.",
+			"done": "Done",
+			"options": {
+				"platforms": {
+					"label": "WhatsApp platform",
+					"choices": {
+						"whatsapp-web-js": "Drives WhatsApp Web in a browser through Puppeteer.",
+						"baileys": "Connects directly over WebSocket, with no browser."
+					}
+				},
+				"extensions": {
+					"label": "Extensions",
+					"choices": {
+						"localization": "Translates the bot commands, with a /ping example.",
+						"pagination": "Paginated messages with navigation buttons.",
+						"lavalink": "Plays music through a Lavalink server in Docker.",
+						"dashboard": "Password-protected web panel with the QR code and status of each client.",
+						"webhook": "Forwards WhatsApp events to an external URL.",
+						"locale": "Replies in the contact's language, detected from the country code."
+					}
+				},
+				"database": {
+					"label": "Database"
+				}
+			}
 		},
 		"Extra": {
 			"trigger": "Extra options",

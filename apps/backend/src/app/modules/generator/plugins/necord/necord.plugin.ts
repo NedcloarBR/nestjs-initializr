@@ -28,7 +28,16 @@ import {
 	name: "necord",
 	displayName: "Necord",
 	description: "Discord bot framework with slash commands and event handling",
-	priority: 400
+	priority: 400,
+	options: {
+		extensions: {
+			multiple: true,
+			optional: true,
+			enablesPlugins: true,
+			values: ["localization", "pagination", "lavalink"],
+			default: []
+		}
+	}
 })
 export class NecordPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {

@@ -34,7 +34,6 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		"@necord/pagination": "^3.0.0",
 		"@necord/lavalink": "^2.0.0",
 		"lavalink-client": "^2.11.2",
-		nestwhats: "^4.0.2",
 		"nestjs-i18n": "^10.8.5",
 		"@nedcloarbr/nestjs-toolkit": "^2.3.0",
 		dotenv: "^17.4.2",

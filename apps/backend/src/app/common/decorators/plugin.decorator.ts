@@ -1,8 +1,20 @@
 import "reflect-metadata";
-import type { NestVersion } from "../../constants/nest-versions.js";
+import type { NestVersion, NodeVersion } from "../../constants/nest-versions.js";
 import type { PluginConstructor } from "../interfaces/index.js";
 
 export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
+
+/** A choice the user makes when selecting the module, sent in `moduleOptions` */
+export type ModuleOption =
+	| {
+			multiple: true;
+			optional?: boolean;
+			/** Each choice turns on the plugin named `<module>-<choice>` */
+			enablesPlugins?: boolean;
+			values: readonly string[];
+			default: readonly string[];
+	  }
+	| { multiple?: false; values: readonly string[]; default: string };
 
 export interface PluginOptions {
 	name: string;
@@ -14,6 +26,10 @@ export interface PluginOptions {
 	priority?: number;
 	/** NestJS majors this plugin can generate code for (all versions when omitted) */
 	nestVersions?: NestVersion[];
+	/** Node.js versions the generated code runs on (all versions when omitted) */
+	nodeVersions?: NodeVersion[];
+	/** Choices the user can make for this module, read with `getOption()` */
+	options?: Record<string, ModuleOption>;
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { ModuleOptionValues } from "@/constants/module-options";
 import type { MainType, ModuleFormat, NestVersion } from "@/constants/nest-versions";
 
 export interface ConfigStructure {
@@ -12,10 +13,11 @@ export interface ConfigStructure {
 	moduleFormat?: ModuleFormat;
 	packageManager: "npm" | "yarn" | "pnpm";
 	modules: string[];
+	/** Absent in configs saved before modules had options */
+	moduleOptions?: ModuleOptionValues;
 	extras: string[];
 	linterFormatter: "biome" | "eslint-prettier" | "oxlint-prettier";
 	docker: boolean;
 	testRunner: "jest" | "vitest";
 	extraPackages: { name: string; version: string; dev: boolean }[];
-	database?: { module: "prisma"; prismaType: "postgres" | "mysql" | "sqlite" | "mongodb" | "sqlserver" }[];
 }

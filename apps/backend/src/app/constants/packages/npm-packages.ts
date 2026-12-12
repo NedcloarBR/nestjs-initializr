@@ -103,11 +103,31 @@ export const NPM_DEPENDENCIES = {
 	},
 	nestwhats: {
 		name: "nestwhats",
-		version: "^1.0.3"
+		version: "^4.2.0"
 	},
 	"@nestwhats/platform-whatsapp-web.js": {
 		name: "@nestwhats/platform-whatsapp-web.js",
-		version: "^1.0.0"
+		version: "^1.1.0"
+	},
+	"@nestwhats/platform-baileys": {
+		name: "@nestwhats/platform-baileys",
+		version: "^2.1.0"
+	},
+	"@nestwhats/dashboard": {
+		name: "@nestwhats/dashboard",
+		version: "^3.2.0"
+	},
+	"@nestwhats/webhook": {
+		name: "@nestwhats/webhook",
+		version: "^1.0.1"
+	},
+	"@nestwhats/locale": {
+		name: "@nestwhats/locale",
+		version: "^2.0.1"
+	},
+	baileys: {
+		name: "baileys",
+		version: "^7.2.1"
 	},
 	"whatsapp-web.js": {
 		name: "whatsapp-web.js",
