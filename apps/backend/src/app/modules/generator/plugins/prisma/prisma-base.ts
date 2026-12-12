@@ -1,12 +1,9 @@
 import { Logger } from "@nestjs/common";
-import type { DEV_NPM_PACKAGE_KEYS, NPM_PACKAGE_KEYS } from "../../../../../types/index.js";
 import type { ModuleOption } from "../../../../common/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { PRISMA_DATABASES, type PrismaDatabase, prismaDatabases } from "./databases.js";
 import { prismaConfigIntegrationTemplates } from "./templates/config-integration.templates.js";
 import { PrismaBaseTemplates } from "./templates/index.js";
-
-export const PRISMA_DATABASES = ["postgres"] as const;
-export type PrismaDatabase = (typeof PRISMA_DATABASES)[number];
 
 /** Options shared by the Prisma plugins */
 export const PRISMA_OPTIONS = {
@@ -21,9 +18,9 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 		this.addDevPkg("prisma");
 		this.addPkg("dotenv");
 
-		for (const pkg of this.getDatabasePackage(this.prismaType)) {
-			pkg.dev ? this.addDevPkg(pkg.name as DEV_NPM_PACKAGE_KEYS) : this.addPkg(pkg.name as NPM_PACKAGE_KEYS);
-		}
+		const { packages, devPackages } = prismaDatabases[this.prismaType];
+		for (const name of packages) this.addPkg(name);
+		for (const name of devPackages) this.addDevPkg(name);
 		this.addRootFolder("prisma");
 		this.generateBaseTemplates();
 		this.generateTemplates();
@@ -43,7 +40,8 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 	}
 
 	private generateBaseTemplates(): void {
-		const templates = PrismaBaseTemplates(this.prismaType, this.moduleFormat);
+		const database = prismaDatabases[this.prismaType];
+		const templates = PrismaBaseTemplates(database, this.moduleFormat);
 		this.createFile(templates.prismaConfig.name, templates.prismaConfig.path, templates.prismaConfig.content);
 
 		this.createFile(templates.prismaSchema.name, templates.prismaSchema.path, templates.prismaSchema.content);
@@ -54,14 +52,14 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 			? this.appendToFile("", ".env", `\n${templates.dotenv.content}`)
 			: this.createFile(".env", "", templates.dotenv.content);
 
-		this.replaceInFile(
-			"",
-			"docker-compose.yml",
-			templates.dockerCompose.dependsOn.replacer,
-			templates.dockerCompose.dependsOn.content
-		);
+		this.addRootFolder("docker");
+		for (const file of database.docker.files) this.createFile(file.name, file.path, file.content);
 
-		this.appendToFile("", "docker-compose.yml", templates.dockerCompose.service.content);
+		const { environment, dependsOn, service } = templates.dockerCompose;
+		this.replaceInFile("", "docker-compose.yml", environment.replacer, environment.content);
+		this.replaceInFile("", "docker-compose.yml", dependsOn.replacer, dependsOn.content);
+		this.appendToFile("", "docker-compose.yml", service.content);
+		this.replaceInFile("", "Dockerfile", templates.dockerfile.install.replacer, templates.dockerfile.install.content);
 
 		if (this.withConfig) {
 			this.setupConfigIntegration();
@@ -99,17 +97,5 @@ export abstract class PrismaBasePlugin extends BasePlugin {
 			templates.configServiceType.replacer,
 			templates.configServiceType.content
 		);
-	}
-
-	private getDatabasePackage(type: string) {
-		const databasePackages: Record<string, { name: NPM_PACKAGE_KEYS | DEV_NPM_PACKAGE_KEYS; dev: boolean }[]> = {
-			postgres: [
-				{ name: "pg", dev: false },
-				{ name: "@types/pg", dev: true },
-				{ name: "@prisma/adapter-pg", dev: false }
-			]
-		};
-
-		return databasePackages[type] || [];
 	}
 }

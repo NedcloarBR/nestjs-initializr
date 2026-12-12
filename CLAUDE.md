@@ -72,7 +72,7 @@ export class MyPlugin extends BasePlugin {
 - `addDependency(name, version)` / `addDevDependency(name, version)`
 - `addPkg(name)` — auto-resolve version from `NPM_DEPENDENCIES` constants
 - `addScript(name, command)` — add a `package.json` script
-- `RANDOM_SECRET` (`core/env-secrets.ts`) — write it as a `.env` value for a random secret per project; `.env.example` gets it blank
+- `randomSecret(name)` (`core/env-secrets.ts`) — write it as a `.env` value for a random secret per project (the same name repeats the value); `.env.example` gets it blank
 - `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
 - `getOption<T>(name)` — the user's choice for an option declared in `@Plugin({ options })`, or its default

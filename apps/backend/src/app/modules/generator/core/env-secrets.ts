@@ -1,12 +1,20 @@
 import { randomBytes } from "node:crypto";
 
-/** Value plugins write in `.env` for secrets that need a different random value in every project */
-export const RANDOM_SECRET = "{{random-secret}}";
+const PLACEHOLDER = /\{\{secret:([\w-]+)\}\}/g;
+
+/** `.env` value for a secret that is random in every project; the same name gives the same value */
+export function randomSecret(name: string): string {
+	return `{{secret:${name}}}`;
+}
 
 /** Fills the secrets in `.env` and leaves them blank in `.env.example`, which is committed */
 export function resolveSecrets(content: string): { env: string; example: string } {
-	return {
-		env: content.replaceAll(RANDOM_SECRET, () => randomBytes(18).toString("base64url")),
-		example: content.replaceAll(RANDOM_SECRET, "")
-	};
+	const secrets = new Map<string, string>();
+
+	const env = content.replace(PLACEHOLDER, (_match, name: string) => {
+		const secret = secrets.get(name) ?? randomBytes(18).toString("base64url");
+		secrets.set(name, secret);
+		return secret;
+	});
+	return { env, example: content.replace(PLACEHOLDER, "") };
 }

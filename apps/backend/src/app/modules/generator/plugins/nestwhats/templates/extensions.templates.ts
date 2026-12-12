@@ -1,5 +1,5 @@
 import type { NpmPackageKey } from "../../../../../constants/packages/index.js";
-import { RANDOM_SECRET } from "../../../core/env-secrets.js";
+import { randomSecret } from "../../../core/env-secrets.js";
 
 export const NESTWHATS_EXTENSIONS = ["dashboard", "webhook", "locale"] as const;
 export type NestWhatsExtension = (typeof NESTWHATS_EXTENSIONS)[number];
@@ -152,7 +152,7 @@ export function extensionTemplates(
 			module: hasWebhook
 				? "NestWhatsDashboardModule.forRoot({ ...nestWhatsConfig.dashboard, webhook: true })"
 				: "NestWhatsDashboardModule.forRoot(nestWhatsConfig.dashboard)",
-			env: ["NESTWHATS_DASHBOARD_PORT=4000", `NESTWHATS_DASHBOARD_PASSWORD=${RANDOM_SECRET}`],
+			env: ["NESTWHATS_DASHBOARD_PORT=4000", `NESTWHATS_DASHBOARD_PASSWORD=${randomSecret("nestwhats-dashboard")}`],
 			files: [configTemplate(extensions)]
 		},
 		webhook: {

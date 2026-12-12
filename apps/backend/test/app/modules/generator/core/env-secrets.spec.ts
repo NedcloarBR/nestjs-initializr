@@ -1,12 +1,19 @@
-import { RANDOM_SECRET, resolveSecrets } from "../../../../../src/app/modules/generator/core/env-secrets.js";
+import { randomSecret, resolveSecrets } from "../../../../../src/app/modules/generator/core/env-secrets.js";
 
 describe("resolveSecrets()", () => {
-	it("gives each secret its own value in .env and none in .env.example", () => {
-		const { env, example } = resolveSecrets(`PORT=1\nA=${RANDOM_SECRET}\nB=${RANDOM_SECRET}`);
-		const [, a, b] = env.split("\n").map((line) => line.split("=")[1]);
+	it("repeats the value of the same secret and leaves .env.example blank", () => {
+		const { env, example } = resolveSecrets(
+			`A=${randomSecret("a")}\nB=${randomSecret("b")}\nURL=x:${randomSecret("a")}@y`
+		);
+		const [a, b, url] = env.split("\n").map((line) => line.split("=")[1]);
 
 		expect(a).toMatch(/^[\w-]{24}$/);
-		expect(a).not.toBe(b);
-		expect(example).toBe("PORT=1\nA=\nB=");
+		expect(b).not.toBe(a);
+		expect(url).toBe(`x:${a}@y`);
+		expect(example).toBe("A=\nB=\nURL=x:@y");
+	});
+
+	it("gives each project its own value", () => {
+		expect(resolveSecrets(randomSecret("a")).env).not.toBe(resolveSecrets(randomSecret("a")).env);
 	});
 });

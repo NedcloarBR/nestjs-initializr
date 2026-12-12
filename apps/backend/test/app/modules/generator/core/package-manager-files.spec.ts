@@ -11,7 +11,12 @@ describe("getPackageManagerFiles()", () => {
 		expect(workspace.content).toContain("  necord: false");
 	});
 
-	it.each(["npm", "yarn"])("adds nothing for %s", (packageManager) => {
-		expect(getPackageManagerFiles(packageManager)).toEqual([]);
+	it("makes yarn install into node_modules, which start:prod needs", () => {
+		const [config] = getPackageManagerFiles("yarn");
+		expect(config).toMatchObject({ name: ".yarnrc.yml", content: "nodeLinker: node-modules\n" });
+	});
+
+	it("adds nothing for npm", () => {
+		expect(getPackageManagerFiles("npm")).toEqual([]);
 	});
 });

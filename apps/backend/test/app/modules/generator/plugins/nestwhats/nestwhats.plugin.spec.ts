@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { RANDOM_SECRET } from "../../../../../../src/app/modules/generator/core/env-secrets.js";
+import { randomSecret } from "../../../../../../src/app/modules/generator/core/env-secrets.js";
 import { NestWhatsPlugin } from "../../../../../../src/app/modules/generator/plugins/nestwhats/nestwhats.plugin.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
@@ -60,7 +60,7 @@ describe("NestWhatsPlugin", () => {
 		expect(packages).toContain("@nestwhats/dashboard");
 		expect(file("nestwhats.module.ts")).toContain("NestWhatsDashboardModule.forRoot(nestWhatsConfig.dashboard)");
 		expect(file("nestwhats.config.ts")).toContain('requireEnv("NESTWHATS_DASHBOARD_PASSWORD")');
-		expect(updates(".env")).toContain(`NESTWHATS_DASHBOARD_PASSWORD=${RANDOM_SECRET}`);
+		expect(updates(".env")).toContain(`NESTWHATS_DASHBOARD_PASSWORD=${randomSecret("nestwhats-dashboard")}`);
 	});
 
 	it("binds the webhook in code, or from the dashboard when it is selected", async () => {

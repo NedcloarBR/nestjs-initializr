@@ -31,6 +31,7 @@ dist
 coverage
 *.log
 *.tsbuildinfo
+.yarn
 .DS_Store
 
 .env

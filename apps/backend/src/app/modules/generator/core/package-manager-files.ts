@@ -24,7 +24,12 @@ function pnpmWorkspace(): GeneratedFile {
 	return { name: "pnpm-workspace.yaml", path: "", content: `allowBuilds:\n${entries}\n` };
 }
 
+/** Yarn defaults to Plug'n'Play, which plain `node dist/main.js` (start:prod, Docker) cannot resolve packages from */
+const yarnConfig: GeneratedFile = { name: ".yarnrc.yml", path: "", content: "nodeLinker: node-modules\n" };
+
 /** Root files a package manager needs besides package.json and the lockfile */
 export function getPackageManagerFiles(packageManager: string): GeneratedFile[] {
-	return packageManager === "pnpm" ? [pnpmWorkspace()] : [];
+	if (packageManager === "pnpm") return [pnpmWorkspace()];
+	if (packageManager === "yarn") return [yarnConfig];
+	return [];
 }
