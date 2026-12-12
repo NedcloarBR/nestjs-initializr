@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
 import type { LinterFormatter } from "../../constants/linter-formatters.js";
 import { ESM_ONLY_PACKAGES, resolveNodeEngine } from "../../constants/nest-versions.js";
@@ -191,7 +191,7 @@ export class PluginGeneratorService {
 	): Promise<fs.ReadStream> {
 		const zipPath = path.join(basePath, "project.zip");
 		const output = fs.createWriteStream(zipPath);
-		const archive = archiver("zip", { zlib: { level: 9 } });
+		const archive = new ZipArchive({ zlib: { level: 9 } });
 
 		archive.pipe(output);
 
