@@ -1,7 +1,13 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin.js";
-import { appTemplates, configFilesTemplates, mainTemplate, readmeTemplate } from "./templates/index.js";
+import {
+	appTemplates,
+	configFilesTemplates,
+	gitignoreTemplate,
+	mainTemplate,
+	readmeTemplate
+} from "./templates/index.js";
 
 /**
  * Core Plugin - Generates the base NestJS project structure
@@ -41,6 +47,7 @@ export class CorePlugin extends BasePlugin {
 		}
 
 		this.createFile(".env", "", "");
+		this.createFile(gitignoreTemplate.name, gitignoreTemplate.path, gitignoreTemplate.content);
 
 		this.createFile(readmeTemplate.name, readmeTemplate.path, readmeTemplate.content);
 

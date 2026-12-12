@@ -72,6 +72,7 @@ export class MyPlugin extends BasePlugin {
 - `addDependency(name, version)` / `addDevDependency(name, version)`
 - `addPkg(name)` — auto-resolve version from `NPM_DEPENDENCIES` constants
 - `addScript(name, command)` — add a `package.json` script
+- `RANDOM_SECRET` (`core/env-secrets.ts`) — write it as a `.env` value for a random secret per project; `.env.example` gets it blank
 - `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
 - `getOption<T>(name)` — the user's choice for an option declared in `@Plugin({ options })`, or its default
@@ -82,7 +83,7 @@ export class MyPlugin extends BasePlugin {
 
 **Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted), `nodeVersions` (same for Node.js), `options`.
 
-**Module options:** declare the choices in `@Plugin({ options: { platforms: { multiple: true, values, default } } })`. They arrive in `metadata.moduleOptions[plugin][option]`, are validated in `core/module-options.ts` (400 when invalid) and fall back to the default when absent. Mirror them in `apps/frontend/src/constants/module-options.ts` (the card opens a generic dialog) and add the labels to `Generator.ModuleOptions.options` in the locales.
+**Module options:** declare the choices in `@Plugin({ options: { platforms: { multiple: true, values, default } } })` (`optional: true` lets a list be empty; `enablesPlugins: true` makes each choice turn on the plugin `<module>-<choice>`, as in the Necord extensions). They arrive in `metadata.moduleOptions[plugin][option]`, are validated in `core/module-options.ts` (400 when invalid) and fall back to the default when absent. Mirror them in `apps/frontend/src/constants/module-options.ts` (the card opens a generic dialog) and add the labels to `Generator.ModuleOptions.options` in the locales.
 
 **NestJS versions (11 / 12):**
 - `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.

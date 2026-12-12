@@ -1,18 +1,19 @@
 import { getPluginMetadata, type ModuleOption, pluginRegistry } from "../../../common/decorators/index.js";
-import type { ModuleOptionsMetadata, ModuleOptionValue } from "../dtos/metadata.dto.js";
+import type { ModuleName } from "../../../constants/modules.js";
+import type { MetadataDTO, ModuleOptionsMetadata, ModuleOptionValue } from "../dtos/metadata.dto.js";
 
 function validateValue(label: string, option: ModuleOption, value: ModuleOptionValue): string[] {
-	const allowed = `must be ${option.multiple ? "a non-empty list of" : "one of"}: ${option.values.join(", ")}`;
+	const values = option.values.join(", ");
 
 	if (option.multiple) {
 		const valid =
 			Array.isArray(value) &&
-			value.length > 0 &&
+			(option.optional || value.length > 0) &&
 			new Set(value).size === value.length &&
 			value.every((item) => option.values.includes(item));
-		return valid ? [] : [`${label} ${allowed}`];
+		return valid ? [] : [`${label} must be a ${option.optional ? "" : "non-empty "}list of: ${values}`];
 	}
-	return typeof value === "string" && option.values.includes(value) ? [] : [`${label} ${allowed}`];
+	return typeof value === "string" && option.values.includes(value) ? [] : [`${label} must be one of: ${values}`];
 }
 
 /** Checks the `moduleOptions` sent by the user against the options each plugin declares */
@@ -30,4 +31,23 @@ export function validateModuleOptions(moduleOptions: ModuleOptionsMetadata = {})
 				: [`Module "${moduleName}" has no option "${name}"`];
 		});
 	});
+}
+
+/** Adds the plugins turned on by options (`enablesPlugins`) to the selected modules; expects validated options */
+export function enableOptionPlugins(metadata: MetadataDTO): MetadataDTO {
+	const modules = new Set(metadata.modules);
+
+	for (const moduleName of metadata.modules ?? []) {
+		const PluginClass = pluginRegistry.get(moduleName);
+		const options = (PluginClass && getPluginMetadata(PluginClass)?.options) ?? {};
+
+		for (const [name, option] of Object.entries(options)) {
+			if (!(option.multiple && option.enablesPlugins)) continue;
+			for (const value of metadata.moduleOptions?.[moduleName]?.[name] ?? option.default) {
+				modules.add(`${moduleName}-${value}` as ModuleName);
+			}
+		}
+	}
+
+	return { ...metadata, modules: [...modules] };
 }

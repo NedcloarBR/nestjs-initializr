@@ -22,6 +22,23 @@ export const nestCliTemplate: StaticTemplate = {
 `.trim()
 };
 
+export const gitignoreTemplate: StaticTemplate = {
+	name: ".gitignore",
+	path: "",
+	content: `
+node_modules
+dist
+coverage
+*.log
+*.tsbuildinfo
+.DS_Store
+
+.env
+.env.*
+!.env.example
+`.trim()
+};
+
 export const tsconfigTemplate: StaticTemplate = {
 	name: "tsconfig.json",
 	path: "",

@@ -113,6 +113,18 @@ export const NPM_DEPENDENCIES = {
 		name: "@nestwhats/platform-baileys",
 		version: "^2.1.0"
 	},
+	"@nestwhats/dashboard": {
+		name: "@nestwhats/dashboard",
+		version: "^3.2.0"
+	},
+	"@nestwhats/webhook": {
+		name: "@nestwhats/webhook",
+		version: "^1.0.1"
+	},
+	"@nestwhats/locale": {
+		name: "@nestwhats/locale",
+		version: "^2.0.1"
+	},
 	baileys: {
 		name: "baileys",
 		version: "^7.2.1"

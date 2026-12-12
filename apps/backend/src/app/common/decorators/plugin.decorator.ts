@@ -6,7 +6,14 @@ export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
 
 /** A choice the user makes when selecting the module, sent in `moduleOptions` */
 export type ModuleOption =
-	| { multiple: true; values: readonly string[]; default: readonly string[] }
+	| {
+			multiple: true;
+			optional?: boolean;
+			/** Each choice turns on the plugin named `<module>-<choice>` */
+			enablesPlugins?: boolean;
+			values: readonly string[];
+			default: readonly string[];
+	  }
 	| { multiple?: false; values: readonly string[]; default: string };
 
 export interface PluginOptions {
