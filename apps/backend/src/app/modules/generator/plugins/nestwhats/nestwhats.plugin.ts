@@ -63,16 +63,9 @@ export class NestWhatsPlugin extends BasePlugin {
 		});
 	}
 
-	/** The image has no .env file, so the password comes from the host through docker compose */
+	/** Published on the host only: the dashboard can log accounts out */
 	private setupDashboardContainer(): void {
 		const port = '      - "4404:4404"';
 		this.replaceInFile("", "docker-compose.yml", port, `${port}\n      - "127.0.0.1:4000:4000"`);
-		const nodeEnv = "      - NODE_ENV=production";
-		this.replaceInFile(
-			"",
-			"docker-compose.yml",
-			nodeEnv,
-			`${nodeEnv}\n      - NESTWHATS_DASHBOARD_PASSWORD=\${NESTWHATS_DASHBOARD_PASSWORD}`
-		);
 	}
 }

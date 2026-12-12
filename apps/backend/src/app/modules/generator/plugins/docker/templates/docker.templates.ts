@@ -1,43 +1,35 @@
+type PackageManager = "npm" | "yarn" | "pnpm";
+
 interface PackageManagerData {
-	lockfile: string;
+	/** Files the install needs besides package.json */
+	files: string[];
 	install: string;
 	build: string;
+	/** Whether the Node.js image needs Corepack to run the version pinned in package.json */
+	corepack?: boolean;
 }
 
-function getPackageManagerData(packageManager: "npm" | "yarn" | "pnpm"): PackageManagerData {
-	switch (packageManager) {
-		case "npm":
-			return {
-				lockfile: "package-lock.json",
-				install: "npm ci",
-				build: "npm run build"
-			};
-		case "yarn":
-			return {
-				lockfile: "yarn.lock",
-				install: "yarn install --frozen-lockfile",
-				build: "yarn build"
-			};
-		case "pnpm":
-			return {
-				lockfile: "pnpm-lock.yaml",
-				install: "pnpm install --frozen-lockfile",
-				build: "pnpm build"
-			};
-		default:
-			return {
-				lockfile: "package-lock.json",
-				install: "npm ci",
-				build: "npm run build"
-			};
+const packageManagers: Record<PackageManager, PackageManagerData> = {
+	npm: { files: ["package-lock.json"], install: "npm ci", build: "npm run build" },
+	yarn: {
+		files: ["yarn.lock", ".yarnrc.yml"],
+		install: "yarn install --immutable",
+		build: "yarn build",
+		corepack: true
+	},
+	pnpm: {
+		files: ["pnpm-lock.yaml", "pnpm-workspace.yaml"],
+		install: "pnpm install --frozen-lockfile",
+		build: "pnpm build",
+		corepack: true
 	}
-}
+};
 
 export function createDockerfileTemplate(
 	nodeVersion: string,
-	packageManager: "npm" | "yarn" | "pnpm"
+	packageManager: PackageManager
 ): { name: string; path: string; content: string } {
-	const pmData = getPackageManagerData(packageManager);
+	const pmData = packageManagers[packageManager];
 
 	return {
 		name: "Dockerfile",
@@ -46,9 +38,8 @@ export function createDockerfileTemplate(
 FROM node:${nodeVersion}
 
 WORKDIR /usr/src/app
-
-COPY package.json ./
-COPY ${pmData.lockfile} ./
+${pmData.corepack ? `\nRUN corepack enable ${packageManager}\n` : ""}
+COPY package.json ${pmData.files.join(" ")} ./
 
 RUN ${pmData.install}
 
@@ -76,6 +67,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - "4404:4404"
+    env_file: .env
     environment:
       - NODE_ENV=production
     restart: unless-stopped

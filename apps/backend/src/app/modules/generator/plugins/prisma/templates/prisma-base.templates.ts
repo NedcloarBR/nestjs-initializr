@@ -1,40 +1,6 @@
-export function PrismaBaseTemplates(type: string, moduleFormat: "cjs" | "esm" = "cjs") {
-	const databaseProviders: Record<string, string> = {
-		postgres: "postgresql://postgres:password@localhost:5432/mydb"
-	};
+import type { PrismaDatabaseConfig } from "../databases.js";
 
-	function addDatabaseEnvVars(type: string): string {
-		switch (type) {
-			case "postgres":
-				return `
-POSTGRES_PORT=5432
-POSTGRES_USERNAME=postgres
-POSTGRES_PASSWORD=password
-POSTGRES_DATABASE=mydb
-`;
-			default:
-				throw new Error(`Unsupported prisma database type: ${type}`);
-		}
-	}
-
-	function addDockerCompose(type: string): string {
-		switch (type) {
-			case "postgres":
-				return `
-  postgres:
-    image: bitnami/postgresql:latest
-    container_name: postgres
-    ports:
-      - "\${POSTGRES_PORT}:5432"
-    environment:
-      - POSTGRESQL_USERNAME=\${POSTGRES_USERNAME}
-      - POSTGRESQL_PASSWORD=\${POSTGRES_PASSWORD}
-      - POSTGRESQL_DATABASE=\${POSTGRES_DATABASE}
-        `;
-			default:
-				throw new Error(`Unsupported prisma database type: ${type}`);
-		}
-	}
+export function PrismaBaseTemplates(database: PrismaDatabaseConfig, moduleFormat: "cjs" | "esm" = "cjs") {
 	return {
 		prismaConfig: {
 			name: "prisma.config.ts",
@@ -67,23 +33,34 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "${database.provider}"
 }
   `.trim()
 		},
 		dotenv: {
-			content: `
-DATABASE_URL=${databaseProviders[type]}
-${addDatabaseEnvVars(type)}
-`
+			content: database.env.join("\n")
 		},
 		dockerCompose: {
+			environment: {
+				replacer: "      - NODE_ENV=production",
+				content: `      - NODE_ENV=production\n      - DATABASE_URL=${database.docker.url}`
+			},
 			dependsOn: {
-				replacer: "restart: unless-stopped",
-				content: "restart: unless-stopped\n\tdepends_on:\n\t  - postgres"
+				replacer: "    restart: unless-stopped",
+				content: `    depends_on:
+      ${database.docker.service}:
+        condition: service_healthy
+    restart: unless-stopped`
 			},
 			service: {
-				content: addDockerCompose(type)
+				content: database.docker.compose
+			}
+		},
+		dockerfile: {
+			install: {
+				replacer: /^RUN (.+ (?:ci|install)\b.*)$/m,
+				// prisma.config.ts refuses to load without a URL, which generating the client does not use
+				content: "COPY prisma.config.ts ./\nCOPY prisma ./prisma\n\nRUN DATABASE_URL=unused $1"
 			}
 		}
 	};
