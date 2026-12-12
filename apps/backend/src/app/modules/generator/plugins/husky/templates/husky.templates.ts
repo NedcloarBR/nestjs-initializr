@@ -15,7 +15,7 @@ export function huskyHooksTemplates(packageManager: "npm" | "yarn" | "pnpm") {
 		commitMsg: {
 			name: "commit-msg",
 			path: ".husky",
-			content: `${runner} commitlint --config .commitlintrc.json --edit $HUSKY_GIT_PARAMS`
+			content: `${runner} commitlint --config .commitlintrc.json --edit "$1"`
 		}
 	};
 }
