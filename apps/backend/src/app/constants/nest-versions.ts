@@ -16,8 +16,8 @@ export const SUPPORTED_NODE_VERSIONS: Record<NestVersion, readonly NodeVersion[]
 	"12": ["20", "22", "24"]
 };
 
-/** NestJS 12 requires 20.19+ / 22.12+ (require(esm) support) */
-const NEST_12_NODE_ENGINES: Partial<Record<NodeVersion, string>> = {
+/** First minor of each Node.js major with require(esm), which CommonJS projects need to load ESM-only packages */
+const REQUIRE_ESM_NODE_ENGINES: Partial<Record<NodeVersion, string>> = {
 	"20": ">=20.19.0",
 	"22": ">=22.12.0"
 };
@@ -25,7 +25,11 @@ const NEST_12_NODE_ENGINES: Partial<Record<NodeVersion, string>> = {
 /** Jest can only load the ESM-only NestJS 12 packages on Node 24.9+ */
 export const JEST_MIN_NODE_FOR_NEST_12: NodeVersion = "24";
 
-export function resolveNodeEngine(nestVersion: NestVersion, nodeVersion: NodeVersion): string {
-	if (nestVersion === "12") return NEST_12_NODE_ENGINES[nodeVersion] ?? `>=${nodeVersion}`;
-	return `>=${nodeVersion}`;
+/** Module packages published as ESM only, which raise the Node.js minimum of NestJS 11 projects too */
+export const ESM_ONLY_PACKAGES: ReadonlySet<string> = new Set(["nestwhats"]);
+
+/** Every NestJS 12 package is ESM only, so it always needs require(esm) */
+export function resolveNodeEngine(nestVersion: NestVersion, nodeVersion: NodeVersion, needsRequireEsm = false): string {
+	const minimum = needsRequireEsm || nestVersion === "12" ? REQUIRE_ESM_NODE_ENGINES[nodeVersion] : undefined;
+	return minimum ?? `>=${nodeVersion}`;
 }

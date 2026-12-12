@@ -5,13 +5,14 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import archiver from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
 import type { LinterFormatter } from "../../constants/linter-formatters.js";
-import { resolveNodeEngine } from "../../constants/nest-versions.js";
+import { ESM_ONLY_PACKAGES, resolveNodeEngine } from "../../constants/nest-versions.js";
 import { getCommonPackages, getPlatformPackages } from "../../constants/packages/index.js";
 import { APP_ROOT, GENERATED_ROOT } from "../../constants/paths.js";
 import { getModuleFormat, getNestVersion, validateCompatibility } from "./core/compatibility.js";
 import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
+import { validateModuleOptions } from "./core/module-options.js";
 import { getPackageManagerFiles } from "./core/package-manager-files.js";
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
@@ -46,9 +47,9 @@ export class PluginGeneratorService {
 	 * @param id - Unique generation ID
 	 */
 	public async generate(metadata: MetadataDTO, id: string, debugCleanup = false): Promise<fs.ReadStream | string> {
-		const compatibilityErrors = validateCompatibility(metadata);
-		if (compatibilityErrors.length > 0) {
-			throw new BadRequestException(compatibilityErrors);
+		const selectionErrors = [...validateCompatibility(metadata), ...validateModuleOptions(metadata.moduleOptions)];
+		if (selectionErrors.length > 0) {
+			throw new BadRequestException(selectionErrors);
 		}
 
 		const ctx = createContext(id, metadata);
@@ -161,7 +162,11 @@ export class PluginGeneratorService {
 			dependencies: this.sortObject(dependencies),
 			devDependencies: this.sortObject(devDependencies),
 			engines: {
-				node: resolveNodeEngine(nestVersion, metadata.packageJson.nodeVersion)
+				node: resolveNodeEngine(
+					nestVersion,
+					metadata.packageJson.nodeVersion,
+					packages.some((pkg) => ESM_ONLY_PACKAGES.has(pkg.name))
+				)
 			}
 		};
 

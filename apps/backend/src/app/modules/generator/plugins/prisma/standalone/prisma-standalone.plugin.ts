@@ -1,5 +1,5 @@
 import { type GeneratorContext, Plugin } from "../../../../../common/index.js";
-import { PrismaBasePlugin } from "../prisma-base.js";
+import { PRISMA_OPTIONS, PrismaBasePlugin } from "../prisma-base.js";
 import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templates.js";
 
 @Plugin({
@@ -8,7 +8,8 @@ import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templat
 	description: "Prisma ORM integration for database management",
 	priority: 800,
 	conflicts: ["nestjs-prisma"],
-	dependencies: ["docker"]
+	dependencies: ["docker"],
+	options: PRISMA_OPTIONS
 })
 export class PrismaPlugin extends PrismaBasePlugin {
 	public shouldActivate(ctx: GeneratorContext): boolean {

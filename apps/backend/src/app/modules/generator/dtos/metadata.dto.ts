@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
-import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
+import { IsBoolean, IsIn, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateNested } from "class-validator";
 import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
 import { LINTER_FORMATTERS, type LinterFormatter } from "../../../constants/linter-formatters.js";
 import { MODULE_NAMES } from "../../../constants/modules.js";
@@ -14,6 +14,9 @@ import { MAIN_TYPES, type MainType } from "../../../constants/platforms.js";
 import { DatabaseDTO } from "./database.dto.js";
 import { ExtraPackagesDTO } from "./extra-packages.dto.js";
 import { PackageJsonMetadataDTO } from "./package-json-metadata.dto.js";
+
+export type ModuleOptionValue = string | string[];
+export type ModuleOptionsMetadata = Record<string, Record<string, ModuleOptionValue>>;
 
 export class MetadataDTO {
 	@IsString()
@@ -63,6 +66,16 @@ export class MetadataDTO {
 	})
 	public readonly modules?: ModuleNames[];
 
+	@IsOptional()
+	@IsObject()
+	@ApiProperty({
+		description: "Options of the selected modules, by module and option name (defaults apply when omitted)",
+		example: { nestwhats: { platforms: ["whatsapp-web.js", "baileys"] } },
+		type: "object",
+		additionalProperties: { type: "object", additionalProperties: true }
+	})
+	public readonly moduleOptions?: ModuleOptionsMetadata;
+
 	@IsString()
 	@IsIn(["npm", "yarn", "pnpm"])
 	@ApiProperty({ description: "The package manager to use", example: "yarn" })
@@ -99,6 +112,11 @@ export class MetadataDTO {
 	@IsOptional()
 	@ValidateNested()
 	@Type(() => DatabaseDTO)
-	@ApiProperty({ description: "The database configurations to include", type: [DatabaseDTO] })
+	@ApiProperty({
+		description: "Superseded by moduleOptions; still accepted from configurations saved before it",
+		type: [DatabaseDTO],
+		deprecated: true,
+		required: false
+	})
 	public readonly database?: DatabaseDTO[];
 }

@@ -74,12 +74,15 @@ export class MyPlugin extends BasePlugin {
 - `addScript(name, command)` — add a `package.json` script
 - `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
+- `getOption<T>(name)` — the user's choice for an option declared in `@Plugin({ options })`, or its default
 - `hasModule(name)` / `hasExtra(name)` — check user's selections
 - `isFastify` / `isExpress` / `isNode` — adapter detection (`node` = `@nestjs/platform-node`, NestJS 12 only)
 - `nestVersion` / `moduleFormat` / `isEsm` — selected NestJS major and output format
 - `forNestVersion({ "11": a, "12": b })` — pick what differs between NestJS majors (templates, packages, options); every major must be listed, so adding one fails to compile until each variant is handled
 
-**Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted).
+**Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted), `nodeVersions` (same for Node.js), `options`.
+
+**Module options:** declare the choices in `@Plugin({ options: { platforms: { multiple: true, values, default } } })`. They arrive in `metadata.moduleOptions[plugin][option]`, are validated in `core/module-options.ts` (400 when invalid) and fall back to the default when absent. Mirror them in `apps/frontend/src/constants/module-options.ts` (the card opens a generic dialog) and add the labels to `Generator.ModuleOptions.options` in the locales.
 
 **NestJS versions (11 / 12):**
 - `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.

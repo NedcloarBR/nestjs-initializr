@@ -12,7 +12,7 @@ modules='["config","graphql","i18n","necord","necord-localization","necord-pagin
 body=$(cat <<JSON
 {"mainType":"$main","nestVersion":"$nest","moduleFormat":"$format","packageJson":{"name":"audit-$nest-$format-$node","nodeVersion":"$node"},
  "packageManager":"npm","modules":$modules,"extras":["cors","helmet","validation","compression"],"linterFormatter":"$linter",
- "docker":true,"testRunner":"$runner","database":[{"module":"prisma","prismaType":"postgres"}]}
+ "docker":true,"testRunner":"$runner","moduleOptions":{"nestwhats":{"platforms":["whatsapp-web.js","baileys"]}}}
 JSON
 )
 

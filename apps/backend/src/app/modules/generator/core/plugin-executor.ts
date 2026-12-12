@@ -214,6 +214,11 @@ export class PluginExecutor {
 				errors.push(`Plugin "${metadata.name}" does not support NestJS ${nestVersion}`);
 			}
 
+			const { nodeVersion } = ctx.metadata.packageJson;
+			if (metadata.nodeVersions && !metadata.nodeVersions.includes(nodeVersion)) {
+				errors.push(`Plugin "${metadata.name}" does not support Node.js ${nodeVersion}`);
+			}
+
 			for (const dep of metadata.dependencies || []) {
 				if (!(activeNames.has(dep) || moduleNames.includes(dep))) {
 					errors.push(`Plugin "${metadata.name}" requires "${dep}" to be enabled`);

@@ -3,29 +3,47 @@ import { NestWhatsPlugin } from "../../../../../../src/app/modules/generator/plu
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("NestWhatsPlugin", () => {
-	const generate = (nestVersion: "11" | "12") =>
-		new NestWhatsPlugin().generate(makeContext({ modules: ["nestwhats"], nestVersion }));
+	const generate = async (platforms?: string[], nestVersion: "11" | "12" = "12") => {
+		const moduleOptions = platforms && { nestwhats: { platforms } };
+		const result = await new NestWhatsPlugin().generate(
+			makeContext({ modules: ["nestwhats"], nestVersion, moduleOptions })
+		);
+		return {
+			packages: result.packages,
+			module: result.files.find((f) => f.name === "nestwhats.module.ts")!.content
+		};
+	};
 
-	it("keeps NestWhats 1 with the built-in whatsapp-web.js client on NestJS 11", async () => {
-		const result = await generate("11");
+	it.each([
+		"11",
+		"12"
+	] as const)("uses NestWhats 4 with whatsapp-web.js by default on NestJS %s", async (nestVersion) => {
+		const { packages, module } = await generate(undefined, nestVersion);
 
-		expect(result.packages.map((p) => p.name)).toEqual(["nestwhats", "whatsapp-web.js"]);
-		const module = result.files.find((f) => f.name === "nestwhats.module.ts")!.content;
-		expect(module).toContain('prefix: "!"');
-	});
-
-	it("uses NestWhats 4 with the whatsapp-web.js platform adapter on NestJS 12", async () => {
-		const result = await generate("12");
-
-		expect(result.packages.map((p) => p.name)).toEqual([
+		expect(packages.map((p) => p.name)).toEqual([
 			"nestwhats",
 			"@nestwhats/platform-whatsapp-web.js",
 			"whatsapp-web.js"
 		]);
-		expect(result.packages.find((p) => p.name === "nestwhats")!.version).toMatch(/^\^4\./);
-		const module = result.files.find((f) => f.name === "nestwhats.module.ts")!.content;
-		expect(module).toContain("new WhatsAppWebJsAdapterFactory({ authStrategy: new LocalAuth() })");
-		const service = result.files.find((f) => f.name === "nestwhats.service.ts")!.content;
-		expect(service).toContain('@On("messageUpsert")');
+		expect(packages[0].version).toMatch(/^\^4\./);
+		expect(module).toContain("adapter: new WhatsAppWebJsAdapterFactory({ authStrategy: new wwebjs.LocalAuth() })");
+		expect(module).not.toContain("reconnect");
+	});
+
+	it("installs only Baileys and turns reconnect on when it is the only platform", async () => {
+		const { packages, module } = await generate(["baileys"]);
+
+		expect(packages.map((p) => p.name)).toEqual(["nestwhats", "@nestwhats/platform-baileys", "baileys"]);
+		expect(module).toContain("adapter: new BaileysAdapterFactory(");
+		expect(module).toContain("reconnect: {}");
+		expect(module).not.toContain("whatsapp-web.js");
+	});
+
+	it("declares one client per platform when both are selected", async () => {
+		const { packages, module } = await generate(["whatsapp-web.js", "baileys"]);
+
+		expect(packages).toHaveLength(5);
+		expect(module).toContain('new NestWhatsClientConfig(WhatsAppWebJsAdapterFactory, { name: "wwebjs" })');
+		expect(module).toContain('new NestWhatsClientConfig(BaileysAdapterFactory, { name: "baileys" })');
 	});
 });

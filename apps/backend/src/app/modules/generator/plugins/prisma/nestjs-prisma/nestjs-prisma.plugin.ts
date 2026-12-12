@@ -1,5 +1,5 @@
 import { type GeneratorContext, Plugin } from "../../../../../common/index.js";
-import { PrismaBasePlugin } from "../prisma-base.js";
+import { PRISMA_OPTIONS, PrismaBasePlugin } from "../prisma-base.js";
 import { NestJSPrismaTemplates } from "./templates/nestjs-prisma.templates.js";
 
 @Plugin({
@@ -9,7 +9,8 @@ import { NestJSPrismaTemplates } from "./templates/nestjs-prisma.templates.js";
 	priority: 800,
 	conflicts: ["prisma-standalone"],
 	dependencies: ["docker"],
-	nestVersions: ["11"]
+	nestVersions: ["11"],
+	options: PRISMA_OPTIONS
 })
 export class NestJSPrismaPlugin extends PrismaBasePlugin {
 	public shouldActivate(ctx: GeneratorContext): boolean {

@@ -12,6 +12,8 @@ const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
 	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
 	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime
 	necord: false,
+	baileys: false, // only checks the Node.js version
+	protobufjs: false, // only warns about version ranges (from baileys)
 	"@scarf/scarf": false // install telemetry from swagger-ui-dist
 };
 

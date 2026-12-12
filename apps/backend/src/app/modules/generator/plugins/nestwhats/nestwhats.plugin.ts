@@ -1,7 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { nestwhatsTemplates } from "./templates/index.js";
+import { NESTWHATS_PLATFORMS, type NestWhatsPlatform, nestwhatsTemplates } from "./templates/index.js";
 
 /**
  * NestWhats Plugin - WhatsApp bot framework for NestJS
@@ -13,8 +13,13 @@ import { nestwhatsTemplates } from "./templates/index.js";
 @Plugin({
 	name: "nestwhats",
 	displayName: "NestWhats",
-	description: "WhatsApp bot framework with whatsapp-web.js integration",
-	priority: 400
+	description: "WhatsApp bot framework running on whatsapp-web.js, Baileys or both",
+	priority: 400,
+	// NestWhats is ESM only, and Node.js 21 has no require(esm)
+	nodeVersions: ["20", "22", "23", "24"],
+	options: {
+		platforms: { multiple: true, values: NESTWHATS_PLATFORMS, default: ["whatsapp-web.js"] }
+	}
 })
 export class NestWhatsPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
@@ -22,7 +27,8 @@ export class NestWhatsPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const { module, service, packages } = this.forNestVersion(nestwhatsTemplates);
+		const platforms = this.getOption<NestWhatsPlatform[]>("platforms");
+		const { module, service, packages } = nestwhatsTemplates(platforms);
 		this.createFile(module.name, module.path, module.content);
 		this.createFile(service.name, service.path, service.content);
 
