@@ -35,6 +35,11 @@ export const moduleNestVersions: Partial<Record<ModuleName, readonly NestVersion
 	"nestjs-prisma": ["11"]
 };
 
+/** Modules that do not run on every supported Node.js version: ESM-only packages need require(esm), absent in 21 */
+export const moduleNodeVersions: Partial<Record<ModuleName, readonly NodeVersion[]>> = {
+	nestwhats: ["20", "22", "23", "24"]
+};
+
 export const mainTypeIncompatibleModules: Partial<Record<MainType, readonly ModuleName[]>> = {
 	node: ["graphql"]
 };
@@ -48,9 +53,12 @@ export interface CompatibilitySelection {
 	mainType: MainType;
 }
 
-export function isModuleSupported(name: ModuleName, { nestVersion, mainType }: CompatibilitySelection): boolean {
-	const versions = moduleNestVersions[name];
-	if (versions && !versions.includes(nestVersion)) return false;
+export function isModuleSupported(
+	name: ModuleName,
+	{ nestVersion, nodeVersion, mainType }: CompatibilitySelection
+): boolean {
+	if (moduleNestVersions[name]?.includes(nestVersion) === false) return false;
+	if (moduleNodeVersions[name]?.includes(nodeVersion as NodeVersion) === false) return false;
 	return !mainTypeIncompatibleModules[mainType]?.includes(name);
 }
 

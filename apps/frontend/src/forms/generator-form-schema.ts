@@ -17,6 +17,10 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 		nodeVersion: z.enum(nodeVersions).default("20"),
 		packageManager: z.enum(["npm", "yarn", "pnpm"]).default("npm"),
 		modules: z.array(z.string()).optional().default([]),
+		moduleOptions: z
+			.record(z.string(), z.record(z.string(), z.union([z.string(), z.array(z.string())])))
+			.optional()
+			.default({}),
 		extras: z.array(z.string()).optional().default([]),
 		linterFormatter: z.enum(["biome", "eslint-prettier", "oxlint-prettier"]).optional().nullable().default(null),
 		docker: z.boolean().optional().default(false),
@@ -35,11 +39,5 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 				})
 			)
 			.optional()
-			.default([]),
-		database: z
-			.object({
-				prismaType: z.enum(["postgres"]).optional().default("postgres")
-			})
-			.optional()
-			.default({ prismaType: "postgres" })
+			.default([])
 	});

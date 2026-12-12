@@ -1,5 +1,8 @@
+import { Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { useController, useFormContext, useWatch } from "react-hook-form";
+import { moduleOptions } from "@/constants/module-options";
 import {
 	dockerRequiredModules,
 	linterFormatterRequiredModules,
@@ -10,6 +13,7 @@ import {
 import { type CompatibilitySelection, isModuleSupported } from "@/constants/nest-versions";
 import type { Dependency } from "@/types/module";
 import {
+	Button,
 	Card,
 	CardDescription,
 	CardFooter,
@@ -23,6 +27,7 @@ import {
 	TooltipContent,
 	TooltipTrigger
 } from "../ui";
+import { ModuleOptionsDialog } from "./module-options-dialog";
 
 interface Props {
 	title: string;
@@ -35,6 +40,7 @@ interface Props {
 
 export function ModuleCard({ title, name, description, dependsOn, conflicts, iconType }: Props) {
 	const t = useTranslations("Generator.Modules");
+	const tOptions = useTranslations("Generator.ModuleOptions");
 	const { control } = useFormContext();
 	const { field } = useController({
 		name: "modules",
@@ -65,6 +71,9 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 	const anotherLinterFormatterEnabled = linterFormatterRequiredModules.includes(name) && !linterFormatterField.value;
 
 	const isSelected = field.value?.includes(name);
+
+	const options = moduleOptions[name];
+	const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
 	const isDisabledModules = dependsOn
 		? Array.isArray(dependsOn)
@@ -127,6 +136,7 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 			updatedModules = updatedModules.filter((mod) => !toRemove.includes(mod));
 		} else {
 			updatedModules = [...field.value, name];
+			if (options) setIsOptionsOpen(true);
 		}
 
 		field.onChange(updatedModules);
@@ -136,7 +146,7 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 	function getTooltipMessage() {
 		const missingMessages: string[] = [];
 
-		if (isUnsupported) missingMessages.push(t("unsupported", { nestVersion, mainType }));
+		if (isUnsupported) missingMessages.push(t("unsupported", { nestVersion, nodeVersion, mainType }));
 
 		if (dockerIsMissing) missingMessages.push(t("dockerMissing"));
 		if (anotherLinterFormatterEnabled) missingMessages.push(t("anotherLinterFormatterEnabled"));
@@ -190,6 +200,26 @@ export function ModuleCard({ title, name, description, dependsOn, conflicts, ico
 						{isDisabled && <TooltipContent>{getTooltipMessage()}</TooltipContent>}
 					</Tooltip>
 				</FormControl>
+				{options && isSelected && (
+					<>
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							className="absolute right-0 cursor-pointer"
+							onClick={() => setIsOptionsOpen(true)}>
+							<Settings2 className="size-4" />
+							<span className="sr-only">{tOptions("configure", { module: title })}</span>
+						</Button>
+						<ModuleOptionsDialog
+							module={name}
+							title={title}
+							options={options}
+							isOpen={isOptionsOpen}
+							onOpenChange={setIsOptionsOpen}
+						/>
+					</>
+				)}
 			</CardFooter>
 		</Card>
 	);

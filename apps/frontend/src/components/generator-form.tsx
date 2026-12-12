@@ -19,7 +19,7 @@ import {
 	packageManagers,
 	supportedNodeVersions
 } from "@/constants";
-import { databaseModules, normalizeModuleNames } from "@/constants/modules";
+import { normalizeModuleNames } from "@/constants/modules";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
@@ -68,6 +68,7 @@ function configToFormData(data: ConfigStructure) {
 		nodeVersion: data.packageJson.nodeVersion,
 		packageManager: data.packageManager,
 		modules: normalizeModuleNames(data.modules),
+		moduleOptions: data.moduleOptions ?? {},
 		extras: data.extras,
 		linterFormatter: data.linterFormatter,
 		docker: data.docker,
@@ -76,10 +77,7 @@ function configToFormData(data: ConfigStructure) {
 		extraPackages: (data.extraPackages ?? []).map((pkg) => ({
 			...pkg,
 			links: { npm: `https://www.npmjs.com/package/${pkg.name}` }
-		})),
-		database: {
-			prismaType: "postgres" as const
-		}
+		}))
 	};
 }
 
@@ -97,12 +95,12 @@ export function GeneratorForm() {
 		mainType: "fastify",
 		packageManager: "npm",
 		modules: [],
+		moduleOptions: {},
 		extras: [],
 		linterFormatter: null,
 		docker: false,
 		testRunner: null,
-		extraPackages: [],
-		database: { prismaType: "postgres" }
+		extraPackages: []
 	};
 	const form = useForm<z.input<typeof formSchema>, unknown, z.output<typeof formSchema>>({
 		resolver: standardSchemaResolver(formSchema),
@@ -114,8 +112,6 @@ export function GeneratorForm() {
 	const [searchTerm, setSearchTerm] = useState<string | null>(null);
 
 	const [isOpenExtraPackageModal, setIsOpenExtraPackageModal] = useState(false);
-	const [isOpenDatabaseConfigModal, setIsOpenDatabaseConfigModal] = useState(false);
-	const [previousModules, setPreviousModules] = useState<string[]>(defaultValues.modules);
 	const { packages, fetchPackages, loading: packagesLoading } = useExtraPackages();
 	const [debugId, setDebugId] = useState<string | null>(null);
 	const [debugIsOpen, setDebugIsOpen] = useState(false);
@@ -148,7 +144,6 @@ export function GeneratorForm() {
 		form.setValue("extraPackages", extraPackages);
 		await generate({ ...values, extraPackages }, "project");
 	};
-	const modules = form.watch("modules");
 	const nestVersion = form.watch("nestVersion") ?? defaultNestVersion;
 	useCompatibilityGuard(form);
 
@@ -157,18 +152,6 @@ export function GeneratorForm() {
 			fetchPackages();
 		}
 	}, [isOpenExtraPackageModal, packages.length, fetchPackages]);
-
-	useEffect(() => {
-		const databaseModuleAdded =
-			modules?.some((mod) => databaseModules.includes(mod as (typeof databaseModules)[number])) &&
-			!previousModules?.some((mod) => databaseModules.includes(mod as (typeof databaseModules)[number]));
-
-		if (databaseModuleAdded) {
-			setIsOpenDatabaseConfigModal(true);
-		}
-
-		setPreviousModules(modules ?? []);
-	}, [modules, previousModules]);
 
 	function clearFilters() {
 		setSelectedCategory(null);
@@ -556,8 +539,6 @@ export function GeneratorForm() {
 						onOpenChange={() => setDebugIsOpen((prev) => !prev)}
 						dataToDebug={dataToDebug}
 					/>
-
-					<Module.DatabaseConfig isOpen={isOpenDatabaseConfigModal} onOpenChange={setIsOpenDatabaseConfigModal} />
 
 					<VulnerabilityDialog
 						reports={pendingGeneration?.reports ?? []}

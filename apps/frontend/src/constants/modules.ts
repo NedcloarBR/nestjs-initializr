@@ -142,5 +142,3 @@ export const moduleConflicts: Record<string, ModuleName[]> = {
 };
 
 export const linterFormatterRequiredModules: ModuleName[] = ["husky"];
-
-export const databaseModules: ModuleName[] = ["prisma-standalone", "nestjs-prisma"];

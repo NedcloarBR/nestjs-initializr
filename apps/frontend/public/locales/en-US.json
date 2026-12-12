@@ -57,7 +57,7 @@
 			"description": "Select optional modules for your project",
 			"dependsOn": "This module depends on the following module(s): {ModuleNames}",
 			"dockerMissing": "This module requires Docker",
-			"unsupported": "This module is not compatible with NestJS {nestVersion} on the {mainType} platform",
+			"unsupported": "This module is not compatible with NestJS {nestVersion} on Node.js {nodeVersion} and the {mainType} platform",
 			"anotherLinterFormatterEnabled": "This module requires a BiomeJS or Eslint-Prettier to be enabled",
 			"config": {
 				"description": "@nestjs/config module but with a custom registration with validation and custom service with auto complete and type casting."
@@ -81,7 +81,7 @@
 				"description": "Transform your bot into a professional DJ with the power of the Lavalink ecosystem. This package uses lavalink-client behind the scenes, providing a high-performance and efficient solution for managing audio streams on Discord. By leveraging Lavalink, your bot gains the ability to manage audio playback, queues, and real-time controls with minimal latency, transforming it into a fully capable and professional music system.\nLavalink configured with Docker"
 			},
 			"nestwhats": {
-				"description": "NestWhats is a module for NestJS that abstracts methods from whatsapp-web.js to facilitate the creation of bots for WhatsApp.\nwhatsapp-web.js is a WhatsApp API client that connects through WhatsApp Web browser app using Puppeteer"
+				"description": "NestWhats is a framework for building WhatsApp bots with NestJS, with decorators for events and commands. It runs on whatsapp-web.js, Baileys or both at once."
 			},
 			"graphql": {
 				"description": "GraphQL is a query language for APIs and a runtime for executing those queries with your existing data. It provides a more efficient, powerful, and flexible alternative to the traditional REST API. This module allows you to create a GraphQL API with NestJS using the @nestjs/graphql package."
@@ -102,10 +102,24 @@
 				"description": "Prisma is a next-generation ORM that provides a type-safe database client auto-generated from your schema, powerful migrations, and an intuitive data modeling language. This module follows the official NestJS documentation pattern (https://docs.nestjs.com/recipes/prisma), including PrismaService and PrismaModule ready to use. When enabled, a configuration popup will appear before generation to select your database type."
 			}
 		},
-		"DatabaseConfig": {
-			"title": "Database Configuration",
-			"description": "Configure your database settings before generating the project.",
-			"selectDatabase": "Select {orm} Database Type"
+		"ModuleOptions": {
+			"title": "{module} options",
+			"description": "You can change these later from the button on the module card.",
+			"configure": "Configure {module}",
+			"multipleHint": "Choose one or more.",
+			"done": "Done",
+			"options": {
+				"platforms": {
+					"label": "WhatsApp platform",
+					"choices": {
+						"whatsapp-web-js": "Drives WhatsApp Web in a browser through Puppeteer.",
+						"baileys": "Connects directly over WebSocket, with no browser."
+					}
+				},
+				"database": {
+					"label": "Database"
+				}
+			}
 		},
 		"Extra": {
 			"trigger": "Extra options",
