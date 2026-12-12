@@ -45,7 +45,7 @@ export class ExtraPlugin extends BasePlugin {
 	}
 
 	private setupHelmet(): void {
-		const templates = helmetTemplates(this.mainType, this.withConfig);
+		const templates = helmetTemplates(this.mainType, this.withConfig, this.hasModule("scalar-api-reference"));
 
 		this.replaceInFile("src", "main.ts", templates.import.replacer, templates.import.content);
 

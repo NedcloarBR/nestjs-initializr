@@ -3,6 +3,7 @@ import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsOptional, IsString, ValidateNested } from "class-validator";
 import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
 import { LINTER_FORMATTERS, type LinterFormatter } from "../../../constants/linter-formatters.js";
+import { MODULE_NAMES } from "../../../constants/modules.js";
 import {
 	MODULE_FORMATS,
 	type ModuleFormat,
@@ -53,8 +54,13 @@ export class MetadataDTO {
 	public readonly packageJson!: PackageJsonMetadataDTO;
 
 	@IsOptional()
-	@IsString({ each: true })
-	@ApiProperty({ description: "The modules to include", example: ["config", "i18n"] })
+	@IsIn(MODULE_NAMES, { each: true, message: `Each module must be one of: ${MODULE_NAMES.join(", ")}` })
+	@ApiProperty({
+		description: "The modules to include",
+		example: ["config", "i18n"],
+		enum: MODULE_NAMES,
+		isArray: true
+	})
 	public readonly modules?: ModuleNames[];
 
 	@IsString()

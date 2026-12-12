@@ -110,7 +110,7 @@ export function ApiGenerateConfig() {
 								nodeVersion: "20"
 							},
 							packageManager: "pnpm",
-							modules: ["config", "swagger", "docker"],
+							modules: ["config", "swagger"],
 							extraPackages: [
 								{ name: "lodash", version: "^4.17.21", dev: false },
 								{ name: "@types/lodash", version: "^4.14.195", dev: true }

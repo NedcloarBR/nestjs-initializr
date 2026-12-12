@@ -1,3 +1,4 @@
+import type { ModuleName } from "../app/constants/modules.js";
 import { DEV_NPM_DEPENDENCIES, NPM_DEPENDENCIES } from "../app/constants/packages/index.js";
 import type { MainType } from "../app/constants/platforms.js";
 
@@ -28,21 +29,7 @@ export type ModuleTemplate = {
 	scripts?: { name: string; command: string }[];
 };
 
-export type ModuleNames =
-	| "config"
-	| "graphql"
-	| "husky"
-	| "i18n"
-	| "necord"
-	| "necord-lavalink"
-	| "necord-localization"
-	| "necord-pagination"
-	| "nestwhats"
-	| "swagger"
-	| "scalar-api-reference"
-	| "toolkit"
-	| "nestjs-prisma"
-	| "prisma-standalone";
+export type ModuleNames = ModuleName;
 
 export type ExtraNames = "compression" | "cors" | "helmet" | "validation";
 

@@ -29,8 +29,7 @@ import {
 	name: "i18n",
 	displayName: "i18n",
 	description: "Internationalization with nestjs-i18n for multi-language support",
-	priority: 400,
-	dependencies: ["config"] // Optional dependency - works with or without config
+	priority: 400
 })
 export class I18nPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {

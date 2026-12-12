@@ -19,11 +19,22 @@ export function corsTemplates(withConfigModule: boolean) {
 	};
 }
 
-export function helmetTemplates(mainType: MainType, withConfigModule: boolean) {
+/** Scalar loads its UI from jsDelivr through an inline script, which Helmet's default CSP blocks */
+const SCALAR_HELMET_OPTIONS = `{
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net"]
+      }
+    }
+  }`;
+
+export function helmetTemplates(mainType: MainType, withConfigModule: boolean, withScalar = false) {
 	const importStatement =
 		mainType === "fastify" ? 'import helmet from "@fastify/helmet";' : 'import helmet from "helmet";';
 
-	const useStatement = mainType === "fastify" ? "await app.register(helmet);" : "app.use(helmet());";
+	const options = withScalar ? SCALAR_HELMET_OPTIONS : "";
+	const useStatement =
+		mainType === "fastify" ? `await app.register(helmet${options && `, ${options}`});` : `app.use(helmet(${options}));`;
 
 	return {
 		import: {

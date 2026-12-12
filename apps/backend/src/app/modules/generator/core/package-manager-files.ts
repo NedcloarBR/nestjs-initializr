@@ -11,7 +11,8 @@ const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
 	"@swc/core": true, // native binary check (nest swc builder, vitest via unplugin-swc)
 	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
 	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime
-	necord: false
+	necord: false,
+	"@scarf/scarf": false // install telemetry from swagger-ui-dist
 };
 
 function pnpmWorkspace(): GeneratedFile {

@@ -57,6 +57,11 @@ describe("package version resolution", () => {
 		}
 	});
 
+	it("pins fastify to an exact version, so it stays the same copy @nestjs/platform-fastify installs", () => {
+		expect(resolvePackage("fastify", v11).version).toMatch(/^\d+\.\d+\.\d+$/);
+		expect(resolvePackage("fastify", v12).version).toMatch(/^\d+\.\d+\.\d+$/);
+	});
+
 	it("resolves the platform packages for each adapter", () => {
 		expect(getPlatformPackages("fastify", v12).map((p) => p.name)).toEqual(["@nestjs/platform-fastify", "fastify"]);
 		expect(getPlatformPackages("express", v12).map((p) => p.name)).toEqual(["@nestjs/platform-express", "express"]);
