@@ -1,4 +1,5 @@
 import type { GeneratedFile } from "../../../common/interfaces/index.js";
+import type { PackageOverride } from "../../../constants/packages/index.js";
 
 /**
  * pnpm 11+ fails the install (ERR_PNPM_IGNORED_BUILDS) when a dependency has an unapproved build script,
@@ -17,19 +18,39 @@ const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
 	"@scarf/scarf": false // install telemetry from swagger-ui-dist
 };
 
-function pnpmWorkspace(): GeneratedFile {
+function pnpmWorkspace(overrides: PackageOverride[]): GeneratedFile {
 	const entries = Object.entries(PNPM_ALLOW_BUILDS)
 		.map(([name, allowed]) => `  ${name.startsWith("@") ? `"${name}"` : name}: ${allowed}`)
 		.join("\n");
-	return { name: "pnpm-workspace.yaml", path: "", content: `allowBuilds:\n${entries}\n` };
+	const overrideEntries = overrides
+		.map(({ name, version, parent }) => `  "${parent}>${name}": "${version}"\n`)
+		.join("");
+	const overridesBlock = overrideEntries && `overrides:\n${overrideEntries}`;
+	return { name: "pnpm-workspace.yaml", path: "", content: `allowBuilds:\n${entries}\n${overridesBlock}` };
 }
 
 /** Yarn defaults to Plug'n'Play, which plain `node dist/main.js` (start:prod, Docker) cannot resolve packages from */
 const yarnConfig: GeneratedFile = { name: ".yarnrc.yml", path: "", content: "nodeLinker: node-modules\n" };
 
 /** Root files a package manager needs besides package.json and the lockfile */
-export function getPackageManagerFiles(packageManager: string): GeneratedFile[] {
-	if (packageManager === "pnpm") return [pnpmWorkspace()];
+export function getPackageManagerFiles(packageManager: string, overrides: PackageOverride[] = []): GeneratedFile[] {
+	if (packageManager === "pnpm") return [pnpmWorkspace(overrides)];
 	if (packageManager === "yarn") return [yarnConfig];
 	return [];
+}
+
+/** Overrides go in package.json for npm and yarn; pnpm reads them from pnpm-workspace.yaml */
+export function getPackageJsonOverrides(packageManager: string, overrides: PackageOverride[]): object {
+	if (overrides.length === 0) return {};
+	if (packageManager === "npm") {
+		const byParent: Record<string, Record<string, string>> = {};
+		for (const { name, version, parent } of overrides) byParent[parent] = { ...byParent[parent], [name]: version };
+		return { overrides: byParent };
+	}
+	if (packageManager === "yarn") {
+		return {
+			resolutions: Object.fromEntries(overrides.map(({ name, version, parent }) => [`${parent}/${name}`, version]))
+		};
+	}
+	return {};
 }
