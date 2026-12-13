@@ -11,7 +11,9 @@ import type { ConfigService } from "./app/modules/config/index.js";
 import { NodeHandler, setupSwagger } from "./lib/index.js";
 
 async function bootstrap() {
-	const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter());
+	// The frontend server forwards the requests, so without this every visitor would share one rate limit
+	const adapter = new FastifyAdapter({ trustProxy: ["loopback", "linklocal", "uniquelocal"] });
+	const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter);
 	const configService = app.get<ConfigService>(Services.Config);
 	const globalPrefix = configService.get("GLOBAL_PREFIX");
 	app.setGlobalPrefix(globalPrefix);

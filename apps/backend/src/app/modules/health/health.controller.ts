@@ -8,6 +8,7 @@ import {
 	HttpHealthIndicator,
 	MemoryHealthIndicator
 } from "@nestjs/terminus";
+import { Throttle } from "@nestjs/throttler";
 import { ApiHealthCheck, ApiLivenessCheck } from "./health.swagger.js";
 
 @ApiTags("Health")
@@ -21,6 +22,7 @@ export class HealthController {
 	) {}
 
 	@Get()
+	@Throttle({ default: { limit: 60, ttl: 60_000 } })
 	@HealthCheck()
 	@ApiHealthCheck()
 	public async check() {

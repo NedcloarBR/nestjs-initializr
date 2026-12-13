@@ -55,7 +55,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 		}
 
 		if (exception instanceof Error) {
-			return this.configService.get("NODE_ENV") !== NodeEnv.production ? "Internal server error" : exception.message;
+			return this.configService.get("NODE_ENV") === NodeEnv.production ? "Internal server error" : exception.message;
 		}
 
 		return "An unexpected error occurred";
