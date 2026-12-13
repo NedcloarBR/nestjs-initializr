@@ -35,6 +35,7 @@ describe("Prisma databases", () => {
 		expect(compose).not.toContain("\t");
 		expect(compose).toContain("condition: service_healthy");
 		expect(compose).toContain("no-new-privileges:true");
+		expect(compose.split(new RegExp(`^ {2}${database}:$`, "m"))[1]).toContain("read_only: true");
 		for (const port of compose.match(/- "[^"]*:\d+"/g) ?? []) expect(port).toMatch(/127\.0\.0\.1|4404|PORT/);
 	});
 
@@ -47,9 +48,9 @@ describe("Prisma databases", () => {
 	});
 
 	it("applies the migrations of SQLite when the container starts, since the file is in its volume", async () => {
-		const compose = (await generate("sqlite", true)).file("docker-compose.yml");
-		expect(compose).toContain("prisma migrate deploy");
-		expect(compose).toContain("app-data:/usr/src/app/data");
+		const { file } = await generate("sqlite", true);
+		expect(file("Dockerfile")).toContain("prisma migrate deploy && exec node dist/main");
+		expect(file("docker-compose.yml")).toContain("app-data:/usr/src/app/data");
 	});
 
 	it("injects the database config when the config module is selected", async () => {

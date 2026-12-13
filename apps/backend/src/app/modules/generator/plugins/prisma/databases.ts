@@ -1,6 +1,7 @@
 import type { ChoiceRequirements } from "../../../../common/decorators/index.js";
 import type { GeneratedFile } from "../../../../common/interfaces/index.js";
 import type { DevNpmPackageKey, NpmPackageKey } from "../../../../constants/packages/index.js";
+import type { ComposeService } from "../../core/docker-contributions.js";
 import { randomSecret } from "../../core/env-secrets.js";
 import { mysqlComposeTemplate, mysqlDockerfileTemplate, mysqlGrantsTemplate } from "./templates/mysql.templates.js";
 import {
@@ -29,9 +30,7 @@ export interface PrismaDatabaseConfig {
 	/** Folder of the database file, for databases without a server */
 	dataFolder?: string;
 	docker?: {
-		/** Service name in docker-compose.yml */
-		service: string;
-		compose: string;
+		service: ComposeService;
 		/** Connection URL from inside the compose network */
 		url: string;
 		files: GeneratedFile[];
@@ -63,8 +62,7 @@ function mysqlDatabase(flavor: "mysql" | "mariadb"): PrismaDatabaseConfig {
 			`${prefix}_DATABASE=mydb`
 		],
 		docker: {
-			service: flavor,
-			compose: mysqlComposeTemplate(flavor),
+			service: mysqlComposeTemplate(flavor),
 			url: `mysql://\${${prefix}_USERNAME}:\${${prefix}_PASSWORD}@${flavor}:3306/\${${prefix}_DATABASE}${parameters}`,
 			files: [mysqlDockerfileTemplate(flavor), mysqlGrantsTemplate(flavor)]
 		}
@@ -90,8 +88,7 @@ export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
 			"POSTGRES_DATABASE=mydb"
 		],
 		docker: {
-			service: "postgres",
-			compose: postgresComposeTemplate,
+			service: postgresComposeTemplate,
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: docker compose fills these in
 			url: "postgresql://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DATABASE}",
 			files: [postgresDockerfileTemplate, postgresConfigTemplate]
@@ -112,8 +109,7 @@ export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
 			"SQLSERVER_DATABASE=mydb"
 		],
 		docker: {
-			service: "sqlserver",
-			compose: sqlServerComposeTemplate,
+			service: sqlServerComposeTemplate,
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: docker compose fills these in
 			url: "sqlserver://sqlserver:1433;database=${SQLSERVER_DATABASE};user=sa;password=${SQLSERVER_PASSWORD};encrypt=true;trustServerCertificate=true",
 			files: []

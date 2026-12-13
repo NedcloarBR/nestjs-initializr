@@ -74,6 +74,7 @@ export class MyPlugin extends BasePlugin {
 - `addScript(name, command)` — add a `package.json` script
 - `randomSecret(name)` (`core/env-secrets.ts`) — write it as a `.env` value for a random secret per project (the same name repeats the value); `.env.example` gets it blank
 - `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
+- `addDocker({ service, environment, dataFolders, runtimePackages, ... })` (`core/docker-contributions.ts`) — what the plugin needs from the containers; the docker plugin writes `Dockerfile` and `docker-compose.yml` from every contribution after all plugins run (never edit them with `replaceInFile`). Containers are hardened: non-root, read-only (`dataFolders` become volumes), no capabilities, limits, ports of auxiliary services on `127.0.0.1` only
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
 - `getOption<T>(name)` — the user's choice for an option declared in `@Plugin({ options })`, or its default
 - `hasModule(name)` / `hasExtra(name)` — check user's selections

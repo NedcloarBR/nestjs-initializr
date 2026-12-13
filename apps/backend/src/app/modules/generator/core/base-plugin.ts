@@ -28,6 +28,7 @@ import {
 	LOCAL_CONFIG_SOURCE,
 	TOOLKIT_CONFIG_SOURCE
 } from "./config-namespaces.js";
+import { DOCKER_CONTRIBUTIONS_STATE, type DockerContribution } from "./docker-contributions.js";
 
 export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
 
@@ -229,6 +230,17 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 		this.setState(CONFIG_NAMESPACES_STATE, [
 			...(this.getState<string[]>(CONFIG_NAMESPACES_STATE) ?? []),
 			namespace.name
+		]);
+	}
+
+	/**
+	 * Declare what this plugin needs from the containers of the project: services, volumes, packages, variables.
+	 * The docker plugin writes Dockerfile and docker-compose.yml with them after all plugins ran; without it they are ignored.
+	 */
+	protected addDocker(contribution: DockerContribution): void {
+		this.setState(DOCKER_CONTRIBUTIONS_STATE, [
+			...(this.getState<DockerContribution[]>(DOCKER_CONTRIBUTIONS_STATE) ?? []),
+			contribution
 		]);
 	}
 

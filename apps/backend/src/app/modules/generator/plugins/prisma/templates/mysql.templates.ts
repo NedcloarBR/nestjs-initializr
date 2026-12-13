@@ -1,4 +1,5 @@
 import type { GeneratedFile } from "../../../../../common/interfaces/index.js";
+import { COMPOSE_HARDENING, COMPOSE_LOGGING, type ComposeService } from "../../../core/docker-contributions.js";
 
 type Flavor = "mysql" | "mariadb";
 
@@ -53,17 +54,16 @@ SQL
 	};
 }
 
-export function mysqlComposeTemplate(flavor: Flavor): string {
+export function mysqlComposeTemplate(flavor: Flavor): ComposeService {
 	const prefix = flavor.toUpperCase();
-	return `
-  ${flavor}:
+	return {
+		name: flavor,
+		volumes: [`${flavor}-data`],
+		definition: `
     build: ./docker/${flavor}
     restart: unless-stopped
     read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
+${COMPOSE_HARDENING}
     ports:
       - "127.0.0.1:\${${prefix}_PORT:-3306}:3306"
     environment:
@@ -78,12 +78,6 @@ export function mysqlComposeTemplate(flavor: Flavor): string {
       - /var/run/mysqld
     mem_limit: 1g
     pids_limit: 200
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
-
-volumes:
-  ${flavor}-data:`;
+${COMPOSE_LOGGING}`
+	};
 }

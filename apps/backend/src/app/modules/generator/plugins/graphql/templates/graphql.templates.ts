@@ -51,7 +51,8 @@ import { AppResolver } from "./app.resolver";`
 		},
 		module: `GraphQLModule.forRoot<${name}Config>({
       driver: ${name},${options}
-      autoSchemaFile: path.resolve(process.cwd(), "src/schema.gql")
+      // In production the schema stays in memory: the container is read-only
+      autoSchemaFile: process.env.NODE_ENV === "production" || path.resolve(process.cwd(), "src/schema.gql")
     })`
 	};
 }

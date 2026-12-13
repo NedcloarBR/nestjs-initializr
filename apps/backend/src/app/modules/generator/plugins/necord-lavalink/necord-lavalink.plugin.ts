@@ -1,13 +1,15 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { composeFile } from "../../core/docker-contributions.js";
+import { randomSecret } from "../../core/env-secrets.js";
 import {
 	lavalinkApplicationYmlTemplate,
 	lavalinkConfigNamespace,
-	lavalinkDockerComposeTemplate,
 	lavalinkDockerfileTemplate,
 	lavalinkListenersTemplate,
 	lavalinkModuleUpdates,
+	lavalinkService,
 	playCommandTemplate,
 	pluginsGitkeepTemplate,
 	queryDtoTemplate,
@@ -44,7 +46,7 @@ export class NecordLavalinkPlugin extends BasePlugin {
 			this.addConfigNamespace(lavalinkConfigNamespace);
 		}
 
-		this.appendToFile("", ".env", 'DISCORD_LAVALINK_PASSWORD="youshallnotpass"');
+		this.appendToFile("", ".env", `DISCORD_LAVALINK_PASSWORD=${randomSecret("lavalink")}`);
 		this.appendToFile("", ".env", 'DISCORD_LAVALINK_HOST="localhost"');
 		this.appendToFile("", ".env", "DISCORD_LAVALINK_PORT=2333");
 
@@ -63,11 +65,14 @@ export class NecordLavalinkPlugin extends BasePlugin {
 			lavalinkDockerfileTemplate.path,
 			lavalinkDockerfileTemplate.content
 		);
-		this.createFile(
-			lavalinkDockerComposeTemplate.name,
-			lavalinkDockerComposeTemplate.path,
-			lavalinkDockerComposeTemplate.content
-		);
+		if (this.withDocker) {
+			this.addDocker({
+				service: lavalinkService,
+				environment: ["DISCORD_LAVALINK_HOST=lavalink", "DISCORD_LAVALINK_PORT=2333"]
+			});
+		} else {
+			this.createFile("docker-compose.yml", "", composeFile([lavalinkService]));
+		}
 		this.createFile(
 			lavalinkApplicationYmlTemplate.name,
 			lavalinkApplicationYmlTemplate.path,
