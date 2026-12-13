@@ -1,4 +1,6 @@
-import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates/index.js";
+import type { ConfigNamespace } from "../../../core/config-namespaces.js";
+import { COMPOSE_HARDENING, COMPOSE_LOGGING, type ComposeService } from "../../../core/docker-contributions.js";
+
 /**
  * Necord Lavalink templates - Music player integration for Discord bots
  */
@@ -145,39 +147,38 @@ export const lavalinkDockerfileTemplate = {
 	name: "Dockerfile",
 	path: "lavalink",
 	content: `
-FROM ghcr.io/lavalink-devs/lavalink:4.0.8-alpine
+ARG LAVALINK_VERSION=4.2.2
+
+FROM ghcr.io/lavalink-devs/lavalink:\${LAVALINK_VERSION}-alpine
 
 COPY application.yml /opt/Lavalink/application.yml
 COPY plugins/ /opt/Lavalink/plugins/
 
 USER lavalink
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \\
+  CMD wget -qO- --header "Authorization: $LAVALINK_SERVER_PASSWORD" http://127.0.0.1:2333/version || exit 1
 `.trim()
 };
 
-export const lavalinkDockerComposeTemplate = {
-	name: "docker-compose.yml",
-	path: "lavalink",
-	content: `
-services:
-  lavalink:
-    build: .
-    container_name: lavalink
+/** Hardened like the databases. Lavalink runs native audio libraries from /tmp, hence "exec" */
+export const lavalinkService: ComposeService = {
+	name: "lavalink",
+	definition: `
+    build: ./lavalink
     restart: unless-stopped
-    environment:
-      - _JAVA_OPTIONS=-Xmx6G
-      - SERVER_PORT=2333
-      - LAVALINK_SERVER_PASSWORD=youshallnotpass
-    expose:
-      - 2333
+    read_only: true
+${COMPOSE_HARDENING}
     ports:
-      - "2333:2333"
-    networks:
-      - network
-
-networks:
-  network:
-    driver: bridge
-`.trim()
+      - "127.0.0.1:\${DISCORD_LAVALINK_PORT:-2333}:2333"
+    environment:
+      _JAVA_OPTIONS: -Xmx1G
+      LAVALINK_SERVER_PASSWORD: \${DISCORD_LAVALINK_PASSWORD:?set DISCORD_LAVALINK_PASSWORD in .env}
+    tmpfs:
+      - /tmp:exec
+    mem_limit: 2g
+    pids_limit: 200
+${COMPOSE_LOGGING}`
 };
 
 export const lavalinkApplicationYmlTemplate = {
@@ -192,7 +193,7 @@ server:
 
 lavalink:
   server:
-    password: "youshallnotpass"
+    password: "\${LAVALINK_SERVER_PASSWORD}"
     sources:
       youtube: false
       bandcamp: true
@@ -235,15 +236,9 @@ sentry:
   environment: ""
 
 logging:
-  file:
-    path: ./logs/
   level:
     root: INFO
     lavalink: INFO
-  logback:
-    rollingpolicy:
-      max-file-size: 25MB
-      max-history: 7
 `.trim()
 };
 
@@ -273,16 +268,16 @@ import { LavalinkListenersService } from "./lavalink-listeners.service";`
 			content: withConfigModule
 				? `
     NecordLavalinkModule.forRootAsync({
-      inject: [Services.Config],
-      useClass: NecordConfig
+      inject: [lavalinkConfig.KEY],
+      useFactory: (config: LavalinkConfig) => ({ nodes: [config] })
     })`
 				: `
     NecordLavalinkModule.forRoot({
       nodes: [
 				{
-					authorization: process.env.LAVALINK_PASSWORD,
-					host: process.env.LAVALINK_HOST,
-					port: Number(process.env.LAVALINK_PORT),
+					authorization: process.env.DISCORD_LAVALINK_PASSWORD,
+					host: process.env.DISCORD_LAVALINK_HOST,
+					port: Number(process.env.DISCORD_LAVALINK_PORT),
 				},
 			],
     })
@@ -291,32 +286,24 @@ import { LavalinkListenersService } from "./lavalink-listeners.service";`
 	};
 }
 
-export const necordLavalinkConfigIntegration = {
-	importString: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
-		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
-import type { NecordLavalinkModuleOptions } from "@necord/lavalink";`
-	},
-	configFunction: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: "// MoreOptions?",
-		content: `
-    public createNecordLavalinkOptions(): NecordLavalinkModuleOptions {
-		return {
-			nodes: [
-				{
-					authorization: process.env.DISCORD_LAVALINK_PASSWORD,
-					host: process.env.DISCORD_LAVALINK_HOST,
-					port: Number(process.env.DISCORD_LAVALINK_PORT),
-				},
-			],
-		};
-	}
+export const lavalinkConfigNamespace: ConfigNamespace = {
+	name: "lavalink",
+	validators: ["IsNotEmpty", "IsPort", "IsString"],
+	environment: `
+  @IsString()
+  @IsNotEmpty()
+  public DISCORD_LAVALINK_PASSWORD!: string;
 
-  // MoreOptions?
-    `
-	}
+  @IsString()
+  @IsNotEmpty()
+  public DISCORD_LAVALINK_HOST!: string;
+
+  @IsPort()
+  public DISCORD_LAVALINK_PORT!: string;
+`,
+	config: `
+  authorization: env.DISCORD_LAVALINK_PASSWORD,
+  host: env.DISCORD_LAVALINK_HOST,
+  port: Number(env.DISCORD_LAVALINK_PORT)
+`
 };

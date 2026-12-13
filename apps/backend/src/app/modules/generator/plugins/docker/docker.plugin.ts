@@ -1,6 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { DOCKER_CONTRIBUTIONS_STATE, type DockerContribution } from "../../core/docker-contributions.js";
 import {
 	createDockerComposeTemplate,
 	createDockerfileTemplate,
@@ -27,13 +28,17 @@ export class DockerPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const dockerfile = createDockerfileTemplate(this.nodeVersion, this.packageManager);
-		this.createFile(dockerfile.name, dockerfile.path, dockerfile.content);
-
-		const dockerCompose = createDockerComposeTemplate(this.projectName);
-		this.createFile(dockerCompose.name, dockerCompose.path, dockerCompose.content);
-
 		const dockerIgnore = createDockerIgnoreTemplate();
 		this.createFile(dockerIgnore.name, dockerIgnore.path, dockerIgnore.content);
+	}
+
+	/** Both files depend on what the other plugins declared with `addDocker()` */
+	protected onAfterGenerate(): void {
+		const contributions = this.getState<DockerContribution[]>(DOCKER_CONTRIBUTIONS_STATE) ?? [];
+		const files = [
+			createDockerfileTemplate(this.nodeVersion, this.packageManager, contributions),
+			createDockerComposeTemplate(this.projectName, contributions)
+		];
+		for (const file of files) this.ctx.files.set(`${file.path}/${file.name}`, file);
 	}
 }

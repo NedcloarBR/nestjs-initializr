@@ -1,3 +1,5 @@
+import { COMPOSE_HARDENING, COMPOSE_LOGGING, type ComposeService } from "../../../core/docker-contributions.js";
+
 /**
  * Hardened PostgreSQL: official image with a pinned version, non-root, read-only filesystem, no Linux
  * capabilities, SCRAM-only authentication, resource limits and a port published on the host only
@@ -45,15 +47,14 @@ timezone = 'UTC'
 `.trim()
 };
 
-export const postgresComposeTemplate = `
-  postgres:
+export const postgresComposeTemplate: ComposeService = {
+	name: "postgres",
+	volumes: ["postgres-data"],
+	definition: `
     build: ./docker/postgres
     restart: unless-stopped
     read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
+${COMPOSE_HARDENING}
     ports:
       - "127.0.0.1:\${POSTGRES_PORT:-5432}:5432"
     environment:
@@ -68,11 +69,5 @@ export const postgresComposeTemplate = `
     shm_size: 256m
     mem_limit: 1g
     pids_limit: 200
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
-
-volumes:
-  postgres-data:`;
+${COMPOSE_LOGGING}`
+};

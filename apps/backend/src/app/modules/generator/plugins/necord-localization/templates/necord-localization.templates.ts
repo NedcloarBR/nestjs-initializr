@@ -1,4 +1,3 @@
-import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates/index.js";
 /**
  * Necord Localization templates - i18n for Discord bots
  */
@@ -64,14 +63,24 @@ export function necordLocalizationModuleUpdates(withConfigModule: boolean) {
 		moduleImport: {
 			replacer: 'import { NecordModule } from "necord";',
 			content: `import { NecordModule } from "necord";
-import { ${withConfigModule ? "" : "GuildResolver, "}NecordLocalizationModule${withConfigModule ? "" : ", NestedLocalizationAdapter"} } from "@necord/localization";`
+import { GuildResolver, NecordLocalizationModule, NestedLocalizationAdapter } from "@necord/localization";${
+				withConfigModule
+					? '\nimport path from "node:path";\nimport { JSONLocaleLoader } from "./JSONLocale.loader";'
+					: ""
+			}`
 		},
 		moduleConfig: {
 			content: withConfigModule
 				? `
     NecordLocalizationModule.forRootAsync({
-      inject: [Services.Config],
-      useClass: NecordConfig
+      inject: [discordConfig.KEY],
+      useFactory: async (config: DiscordConfig) => ({
+        resolvers: GuildResolver,
+        adapter: new NestedLocalizationAdapter({
+          fallbackLocale: config.fallbackLocale,
+          locales: await new JSONLocaleLoader(path.resolve(__dirname, "../../common/localization/necord")).loadTranslations()
+        })
+      })
     })`
 				: `
     NecordLocalizationModule.forRoot({
@@ -115,50 +124,5 @@ import { CurrentTranslate, localizationMapByKey, TranslationFn } from "@necord/l
 		replacer: 'return interaction.reply({ content: "Pong!" });',
 		content: `const message = t("commands.ping.description");
     return interaction.reply(message);`
-	}
-};
-
-export const necordLocalizationConfigIntegration = {
-	importString: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
-		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
-import path from "node:path";
-import { GuildResolver, type NecordLocalizationOptions, NestedLocalizationAdapter } from "@necord/localization";
-import { JSONLocaleLoader } from "./JSONLocale.loader";`
-	},
-	configFunction: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: "// MoreOptions?",
-		content: `
-    public async createNecordLocalizationOptions(): Promise<NecordLocalizationOptions> {
-		return {
-			adapter: new NestedLocalizationAdapter({
-				fallbackLocale:
-					this.config.get("DISCORD_FALLBACK_LOCALE"),
-				locales: await new JSONLocaleLoader(
-					path.resolve(__dirname, "../../common/localization/necord"),
-				).loadTranslations(),
-			}),
-			resolvers: GuildResolver,
-		};
-	}
-
-  // MoreOptions?
-    `
-	},
-	envOptions: {
-		name: "discord-env.dto.ts",
-		path: "src/modules/necord/dtos",
-		replacer: "//MoreOptions?",
-		content: "@IsString()\n@IsNotEmpty()\npublic readonly DISCORD_FALLBACK_LOCALE!: string;\n\n//MoreOptions?"
-	},
-	envValidator: {
-		name: "discord-env.dto.ts",
-		path: "src/modules/necord/dtos",
-		replacer: "//MoreOptions_",
-		content: "DISCORD_FALLBACK_LOCALE: process.env.DISCORD_FALLBACK_LOCALE,\n//MoreOptions_"
 	}
 };

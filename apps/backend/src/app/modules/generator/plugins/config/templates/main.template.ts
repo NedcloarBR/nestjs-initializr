@@ -2,10 +2,11 @@ import type { DynamicTemplate, StaticTemplate } from "../../../../../../types/in
 import { PLATFORM_ADAPTERS } from "../../../../../constants/platforms.js";
 
 /** Line of the config-aware main.ts after which extras register their middleware/pipes */
-export const CONFIG_MAIN_PORT_LINE = 'const port = configService.get("PORT");';
+export const CONFIG_MAIN_PORT_LINE = "const port = config.port;";
+export const CONFIG_MAIN_PREFIX_LINE = "const globalPrefix = config.prefix;";
 
 /**
- * Template for updating main.ts to use ConfigService
+ * main.ts of projects with the config module
  */
 export const configMainTemplate: DynamicTemplate = (mainType): StaticTemplate => {
 	const { adapter, application: platformType } = PLATFORM_ADAPTERS[mainType];
@@ -18,13 +19,12 @@ import { Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { ${adapter}, type ${platformType} } from "@nestjs/platform-${mainType}";
 import { AppModule } from "./app.module";
-import { Services } from "./constants/services";
-import { ConfigService } from "./modules/config/config.service";
+import { type AppConfig, appConfig } from "./config";
 
 async function bootstrap() {
   const app = await NestFactory.create<${platformType}>(AppModule, new ${adapter}());
-  const configService = app.get<ConfigService>(Services.Config);
-  const globalPrefix = configService.get("GLOBAL_PREFIX");
+  const config = app.get<AppConfig>(appConfig.KEY);
+  ${CONFIG_MAIN_PREFIX_LINE}
   app.setGlobalPrefix(globalPrefix);
   ${CONFIG_MAIN_PORT_LINE}
 

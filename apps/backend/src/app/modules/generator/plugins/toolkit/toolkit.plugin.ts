@@ -1,6 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { CONFIG_MAIN_PREFIX_LINE } from "../config/templates/main.template.js";
 import { ToolkitImportTemplate, ToolkitRegisterTemplate } from "./templates/index.js";
 
 /**
@@ -31,9 +32,7 @@ export class ToolkitPlugin extends BasePlugin {
 			`import { AppModule } from "./app.module";\n${ToolkitImportTemplate}`
 		);
 
-		const globalPrefixLine = this.withConfig
-			? 'const globalPrefix = configService.get("GLOBAL_PREFIX");'
-			: 'const globalPrefix = "api";';
+		const globalPrefixLine = this.withConfig ? CONFIG_MAIN_PREFIX_LINE : 'const globalPrefix = "api";';
 
 		this.replaceInFile("src", "main.ts", globalPrefixLine, `${ToolkitRegisterTemplate}\n\t${globalPrefixLine}`);
 	}

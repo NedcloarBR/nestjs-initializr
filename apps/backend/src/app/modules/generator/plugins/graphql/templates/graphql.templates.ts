@@ -1,5 +1,5 @@
 /**
- * GraphQL templates - Generates GraphQL module with Apollo Server
+ * GraphQL templates - Generates GraphQL module with Apollo Server or Mercurius
  */
 
 export const graphqlResolverTemplate = {
@@ -21,32 +21,38 @@ export class AppResolver {
 `.trim()
 };
 
-export const graphqlAppModuleUpdates = {
-	imports: {
-		replacer: 'import { Module } from "@nestjs/common";',
-		content: `import { Module } from "@nestjs/common";
-import { GraphQLModule } from "@nestjs/graphql";
-import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
-import path from "node:path";
-import { AppResolver } from "./app.resolver";`
-	},
-	providers: {
-		replacer: "providers: [",
-		content: "providers: [AppResolver, "
-	}
-};
+export const GRAPHQL_DRIVERS = ["apollo", "mercurius"] as const;
+export type GraphQLDriver = (typeof GRAPHQL_DRIVERS)[number];
 
-export const graphqlWithConfigUpdates = {
-	imports: {
-		replacer: 'import { Module } from "@nestjs/common";',
-		content: `import { Module } from "@nestjs/common";
+const drivers = {
+	apollo: { package: "@nestjs/apollo", name: "ApolloDriver", options: "" },
+	// Apollo serves its own sandbox; Mercurius only serves GraphiQL when asked to
+	mercurius: {
+		package: "@nestjs/mercurius",
+		name: "MercuriusDriver",
+		options: '\n      graphiql: process.env.NODE_ENV !== "production",'
+	}
+} as const;
+
+export function graphqlAppModuleUpdates(driver: GraphQLDriver) {
+	const { package: driverPackage, name, options } = drivers[driver];
+	return {
+		imports: {
+			replacer: 'import { Module } from "@nestjs/common";',
+			content: `import { Module } from "@nestjs/common";
 import { GraphQLModule } from "@nestjs/graphql";
-import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
+import { ${name}, ${name}Config } from "${driverPackage}";
 import path from "node:path";
 import { AppResolver } from "./app.resolver";`
-	},
-	providers: {
-		replacer: "providers: [",
-		content: "providers: [AppResolver, "
-	}
-};
+		},
+		providers: {
+			replacer: "providers: [",
+			content: "providers: [AppResolver, "
+		},
+		module: `GraphQLModule.forRoot<${name}Config>({
+      driver: ${name},${options}
+      // In production the schema stays in memory: the container is read-only
+      autoSchemaFile: process.env.NODE_ENV === "production" || path.resolve(process.cwd(), "src/schema.gql")
+    })`
+	};
+}

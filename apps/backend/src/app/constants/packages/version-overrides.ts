@@ -23,6 +23,7 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		"@nestjs/swagger": "^12.1.3",
 		"@nestjs/graphql": "^14.2.2",
 		"@nestjs/apollo": "^14.2.2",
+		"@nestjs/mercurius": "^14.2.2",
 		"class-validator": "^0.15.1",
 		"@fastify/helmet": "^13.2.0",
 		helmet: "^8.3.0",
@@ -61,14 +62,12 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		husky: "^9.1.7",
 		"@commitlint/cli": "^20.5.3",
 		"@commitlint/config-angular": "^20.5.3",
+		"@commitlint/config-conventional": "^20.5.3",
 		"lint-staged": "^16.4.0",
 		prisma: "^7.10.1",
 		"@types/pg": "^8.23.1"
 	}
 };
-
-// Vitest 4 does not support odd Node.js majors
-const VITEST_3: VersionOverrides = { vitest: "^3.2.2", "@vitest/ui": "^3.2.2", "@vitest/coverage-v8": "^3.2.2" };
 
 /**
  * Overrides by the project's Node.js version, applied after NEST_VERSION_OVERRIDES:
@@ -77,10 +76,7 @@ const VITEST_3: VersionOverrides = { vitest: "^3.2.2", "@vitest/ui": "^3.2.2", "
 export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
 	// nestjs-i18n 10.7+ and @scalar/nestjs-api-reference 1.1+ require Node.js 22
 	"20": { "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
-	// @types/node is only published for even Node.js majors, so odd ones get the previous LTS types
-	"21": { ...VITEST_3, "@types/node": "^20.19.0", "nestjs-i18n": "~10.6.0", "@scalar/nestjs-api-reference": "~1.0.2" },
 	"22": { "@types/node": "^22.12.0" },
-	"23": { ...VITEST_3, "@types/node": "^22.12.0" },
 	"24": { "@types/node": "^24.0.0" }
 };
 
@@ -100,6 +96,7 @@ export const VERSION_CAPS: Partial<Record<PackageKey, string>> = {
 	"@vitest/coverage-v8": DROPS_NODE_20,
 	"@commitlint/cli": DROPS_NODE_20,
 	"@commitlint/config-angular": DROPS_NODE_20,
+	"@commitlint/config-conventional": DROPS_NODE_20,
 	"lint-staged": DROPS_NODE_20,
 	graphql: DROPS_NODE_20,
 	eslint: ESLINT_10,

@@ -1,4 +1,5 @@
 import type { NpmPackageKey } from "../../../../../constants/packages/index.js";
+import type { DockerContribution } from "../../../core/docker-contributions.js";
 import { type ExtensionTemplate, extensionTemplates, type NestWhatsExtension } from "./extensions.templates.js";
 
 /**
@@ -114,6 +115,36 @@ export class NestWhatsService {
 `.trim()
 };
 
+function nestwhatsDocker(
+	platforms: readonly NestWhatsPlatform[],
+	extensions: readonly NestWhatsExtension[]
+): DockerContribution {
+	const sessionFolders = platforms.map((platform) => platformTemplates[platform].sessionFolder);
+	// Published on the host only: the dashboard can log accounts out
+	const ports = extensions.includes("dashboard") ? ["127.0.0.1:4000:4000"] : [];
+	if (!platforms.includes("whatsapp-web.js")) return { ports, dataFolders: [...sessionFolders, ".nestwhats"] };
+
+	return {
+		ports,
+		dataFolders: [...sessionFolders, ".wwebjs_cache", ".nestwhats"],
+		// Chromium alone starts about 150 threads
+		memory: "2g",
+		pids: 500,
+		installEnvironment: "PUPPETEER_SKIP_DOWNLOAD=true",
+		runtimePackages: ["chromium"],
+		// Docker blocks the namespaces of Chromium's own sandbox, so the container takes its place.
+		// The Debian launcher only reads flags from /etc/chromium.d
+		runtimeSetup: [
+			`echo 'export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --no-sandbox --disable-dev-shm-usage"' > /etc/chromium.d/docker`
+		],
+		runtimeEnvironment: [
+			"PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium",
+			"XDG_CONFIG_HOME=/tmp/.config",
+			"XDG_CACHE_HOME=/tmp/.cache"
+		]
+	};
+}
+
 export function nestwhatsTemplates(
 	platforms: readonly NestWhatsPlatform[],
 	selectedExtensions: readonly NestWhatsExtension[]
@@ -138,6 +169,7 @@ export function nestwhatsTemplates(
 			...platforms.map((platform) => platformTemplates[platform].sessionFolder),
 			".wwebjs_cache",
 			".nestwhats"
-		]
+		],
+		docker: nestwhatsDocker(platforms, selectedExtensions)
 	};
 }

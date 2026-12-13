@@ -5,23 +5,22 @@
 			"description": "Start your NestJS projects with ease"
 		}
 	},
-
 	"Languages": {
 		"en-US": "English",
-		"pt-BR": "Português (Brasil)"
+		"pt-BR": "Português (Brasil)",
+		"change": "Change language"
 	},
-
 	"Header": {
 		"title": "NestJS Initializr",
-		"description": "Start your NestJS projects with ease"
+		"description": "Start your NestJS projects with ease",
+		"toggleTheme": "Change theme"
 	},
-
 	"Generator": {
 		"FormSchema": {
 			"projectName": {
 				"min": "Project name is required",
 				"max": "Project name must be less than 214 characters",
-				"regex": "Invalid project name",
+				"regex": "Use the npm name format: lowercase letters, numbers and hyphens, such as my-project or @org/my-project",
 				"default": "@organization/project-name"
 			},
 			"projectDescription": {
@@ -29,196 +28,309 @@
 			}
 		},
 		"Error": {
-			"Generate": "Error generating the project zip file",
-			"Download": "Error downloading the project zip file"
-		},
-		"loadConfig": {
-			"noFileSelected": "No file selected.",
-			"fileReadError": "Error reading the file. {ERROR}"
+			"Generate": "Could not generate. Check your connection and try again.",
+			"rejected": "The generator does not accept this combination:",
+			"invalidForm": "Check the highlighted fields before continuing.",
+			"rateLimited": "Too many generations in a short time. Wait a minute and try again."
 		},
 		"Metadata": {
-			"title": "Project Metadata",
-			"meta_description": "Configure your NestJS project settings",
+			"title": "Project",
+			"meta_description": "Name, versions and HTTP server of the generated project",
 			"name": "Name",
 			"description": "Description",
-			"nodeVersion": "NodeJS Version",
-			"mainType": "Project Type",
-			"packageManager": "Package Manager",
-			"nestVersion": "NestJS Version",
-			"moduleFormat": "Module Format",
+			"nodeVersion": "Node.js version",
+			"mainType": "HTTP platform",
+			"packageManager": "Package manager",
+			"nestVersion": "NestJS version",
+			"moduleFormat": "Module format",
 			"moduleFormats": {
 				"cjs": "CommonJS",
 				"esm": "ESM"
 			},
-			"requiresNest12": "Only available on NestJS 12"
+			"requiresNest12": "Only exists in NestJS 12. Change the NestJS version to use it.",
+			"hints": {
+				"nestVersion": {
+					"12": "The current version. Allows ESM, the Node platform and the newest modules.",
+					"11": "The previous version. Use it if a library of the project does not accept 12 yet."
+				},
+				"moduleFormat": {
+					"cjs": "The traditional Node.js format (require). The most compatible with older libraries.",
+					"esm": "The current JavaScript standard (native import). Some newer libraries only work with it."
+				},
+				"nodeVersion": {
+					"20": "No official support since April 2026. Choose it only if your server requires it.",
+					"22": "LTS version, officially supported until April 2027.",
+					"24": "LTS version, officially supported until April 2028. A good choice for new projects."
+				},
+				"mainType": {
+					"fastify": "A fast server with many plugins. A good choice for new APIs.",
+					"express": "The best known, with the most middleware and examples available.",
+					"node": "Uses the Node.js HTTP server directly, without a framework. The lightest, but with fewer plugins."
+				}
+			}
 		},
 		"Modules": {
-			"title": "Optional modules",
-			"description": "Select optional modules for your project",
-			"dependsOn": "This module depends on the following module(s): {ModuleNames}",
-			"dockerMissing": "This module requires Docker",
-			"unsupported": "This module is not compatible with NestJS {nestVersion} on Node.js {nodeVersion} and the {mainType} platform",
-			"anotherLinterFormatterEnabled": "This module requires a BiomeJS or Eslint-Prettier to be enabled",
+			"title": "Modules",
+			"description": "Choose what the project should come with. Some modules open options when turned on.",
+			"dockerMissing": "Needs Docker. Turn on the Docker module to use it.",
+			"unsupported": "Does not work with this combination: NestJS {nestVersion} and {mainType}.",
 			"config": {
-				"description": "@nestjs/config module but with a custom registration with validation and custom service with auto complete and type casting."
+				"description": "Loads the .env variables already with the right types. If one is missing or invalid, the application does not start and shows why."
 			},
 			"swagger": {
-				"description": "@nestjs/swagger module configured with ui, json and yaml endpoints."
-			},
-			"scalar-api-reference": {
-				"description": "This module adds a dedicated endpoint for Scalar API Reference documentation, providing a comprehensive overview of your API's structure and capabilities. It enhances the developer experience by offering clear and organized information about available endpoints, request/response formats, and other essential details."
+				"description": "Creates a page with every route of the API, where you can try each one in the browser."
 			},
 			"necord": {
-				"description": "This package uses the best of the NodeJS world under the hood. Discord.js is the most powerful library for creating bots and Nest.js is a progressive framework for creating well-architectured applications. This module provides fast and easy way for creating Discord bots and deep integration with your NestJS application."
+				"description": "A base to create a Discord bot, with commands and events in the NestJS style."
 			},
 			"nestwhats": {
-				"description": "NestWhats is a framework for building WhatsApp bots with NestJS, with decorators for events and commands. It runs on whatsapp-web.js, Baileys or both at once."
+				"description": "A base to create a WhatsApp bot, with commands and events in the NestJS style."
 			},
 			"graphql": {
-				"description": "GraphQL is a query language for APIs and a runtime for executing those queries with your existing data. It provides a more efficient, powerful, and flexible alternative to the traditional REST API. This module allows you to create a GraphQL API with NestJS using the @nestjs/graphql package."
+				"description": "Adds a GraphQL API with a working example. The schema is created from your classes."
 			},
 			"husky": {
-				"description": "Husky is a tool that allows you to easily manage Git hooks in your project. It helps you to enforce code quality and consistency by running scripts before committing or pushing code. Configured with commitlint and lint-staged."
+				"description": "Checks the code and the message automatically on every commit. Keeps non-standard code out."
 			},
 			"i18n": {
-				"description": "The i18n library for nestjs. It makes working with languages in your nestjs project easy. Everything is made to be highly configurable. You can write and plug-in your own language resolvers or loaders."
+				"description": "Lets the API answer in several languages, with the translations in JSON files."
 			},
 			"toolkit": {
-				"description": "NestJS Toolkit is a comprehensive CLI tool designed to streamline your NestJS development workflow. Built with nest-commander and NestJS, it provides essential utilities for managing configurations, generating secure keys, and organizing your project structure efficiently."
+				"description": "A package of NestJS utilities: typed configuration, secret key generation and ready-made functions."
 			},
 			"nestjs-prisma": {
-				"description": "NestJS Prisma integration using the nestjs-prisma library. Provides a powerful and intuitive ORM for NestJS with built-in features like soft delete, timestamps, and enhanced query capabilities. When enabled, a configuration popup will appear before generation to select your database type."
+				"description": "Connects the project to a database with Prisma, using the nestjs-prisma library."
 			},
 			"prisma-standalone": {
-				"description": "Prisma is a next-generation ORM that provides a type-safe database client auto-generated from your schema, powerful migrations, and an intuitive data modeling language. This module follows the official NestJS documentation pattern (https://docs.nestjs.com/recipes/prisma), including PrismaService and PrismaModule ready to use. When enabled, a configuration popup will appear before generation to select your database type."
-			}
+				"description": "Connects the project to a database with Prisma, without an extra library. The connection code stays in your project."
+			},
+			"linterMissing": "Needs a linter. Choose one in Linter and formatter.",
+			"conflictsWith": "Does not work together with {modules}. Turn one off to use the other."
 		},
 		"ModuleOptions": {
 			"title": "{module} options",
-			"description": "You can change these later from the button on the module card.",
+			"description": "To change them later, use the settings button on the module card.",
 			"configure": "Configure {module}",
-			"multipleHint": "Choose one or more.",
-			"optionalHint": "Optional.",
-			"dockerMissing": "Requires Docker, which is turned off.",
+			"multipleHint": "Choose at least one.",
+			"optionalHint": "You can leave all of them off.",
+			"dockerMissing": "Needs Docker. Turn on the Docker module to use it.",
+			"platformMissing": "Only works with the {platforms} platform.",
 			"done": "Done",
 			"options": {
 				"platforms": {
-					"label": "WhatsApp platform",
+					"label": "How to connect to WhatsApp",
+					"help": "Library that makes the connection. With both, the project comes with one client for each.",
 					"choices": {
-						"whatsapp-web-js": "Drives WhatsApp Web in a browser through Puppeteer.",
-						"baileys": "Connects directly over WebSocket, with no browser."
+						"whatsapp-web-js": "Opens WhatsApp Web in an invisible browser. More complete, but uses more memory.",
+						"baileys": "Connects directly to the WhatsApp servers, without a browser. Lighter."
 					}
 				},
 				"extensions": {
 					"label": "Extensions",
 					"choices": {
-						"localization": "Translates the bot commands, with a /ping example.",
-						"pagination": "Paginated messages with navigation buttons.",
-						"lavalink": "Plays music through a Lavalink server in Docker.",
-						"dashboard": "Password-protected web panel with the QR code and status of each client.",
-						"webhook": "Forwards WhatsApp events to an external URL.",
-						"locale": "Replies in the contact's language, detected from the country code."
-					}
+						"localization": "Translates command names and descriptions. Comes with an example /ping.",
+						"pagination": "Messages with several pages and buttons to navigate.",
+						"lavalink": "Plays music in voice channels, with the Lavalink server in Docker.",
+						"dashboard": "Page to scan the QR code and follow the clients, protected by a password.",
+						"webhook": "Sends the WhatsApp events to a URL of yours.",
+						"locale": "Answers in the language of the contact, found from the country code of the phone.",
+						"scalar-api-reference": "Another documentation page, more modern, at /docs/reference."
+					},
+					"help": "Additional features for this module."
 				},
 				"database": {
-					"label": "Database"
+					"label": "Database",
+					"help": "The project comes with the connection ready. Databases that use Docker also start with docker-compose.",
+					"choices": {
+						"postgres": "The most used with Prisma. A good choice if you are in doubt.",
+						"mysql": "Very common in hosting services and existing systems.",
+						"mariadb": "A free alternative compatible with MySQL.",
+						"sqlserver": "Microsoft's database. The container uses about 2 GB of memory.",
+						"sqlite": "A file inside the project, without a server. Good for tests and small projects."
+					}
+				},
+				"auth": {
+					"label": "Authentication in the documentation",
+					"help": "Shows the Authorize button in Swagger, to try protected routes. It does not create the login of the API.",
+					"choices": {
+						"bearer": "Token sent in the Authorization header.",
+						"basic": "Username and password.",
+						"api-key": "Key sent in the x-api-key header."
+					}
+				},
+				"driver": {
+					"label": "GraphQL server",
+					"help": "Library that runs the queries.",
+					"choices": {
+						"apollo": "The most used, works on Fastify and Express.",
+						"mercurius": "Made for Fastify and faster."
+					}
+				},
+				"intents": {
+					"label": "Discord intents",
+					"help": "Events that Discord sends to the bot. The privileged ones must also be turned on in the Discord Developer Portal.",
+					"choices": {
+						"Guilds": "Servers, channels and roles. Almost every bot needs it.",
+						"GuildMembers": "Members joining, leaving and changing. Privileged.",
+						"GuildModeration": "Bans and the audit log.",
+						"GuildExpressions": "Emojis, stickers and sounds.",
+						"GuildIntegrations": "Integrations of the server.",
+						"GuildWebhooks": "Webhooks of the channels.",
+						"GuildInvites": "Invites created and deleted.",
+						"GuildVoiceStates": "Who joins and leaves voice channels. Required for music.",
+						"GuildPresences": "Status and activity of the members. Privileged.",
+						"GuildMessages": "Messages in servers.",
+						"GuildMessageReactions": "Reactions in servers.",
+						"GuildMessageTyping": "Who is typing in servers.",
+						"GuildMessagePolls": "Votes in server polls.",
+						"DirectMessages": "Direct messages to the bot.",
+						"DirectMessageReactions": "Reactions in direct messages.",
+						"DirectMessageTyping": "Who is typing in direct messages.",
+						"DirectMessagePolls": "Votes in direct message polls.",
+						"MessageContent": "Allows reading the text of messages. Privileged.",
+						"GuildScheduledEvents": "Scheduled events of the server.",
+						"AutoModerationConfiguration": "Changes to the AutoMod rules.",
+						"AutoModerationExecution": "Actions that AutoMod takes."
+					}
+				},
+				"hooks": {
+					"label": "When to check",
+					"help": "Moment in Git when each check runs. If it fails, Git cancels the action.",
+					"choices": {
+						"pre-commit": "Before the commit: fixes and checks the changed files with the linter.",
+						"commit-msg": "When writing the commit: checks that the message follows the convention.",
+						"pre-push": "Before the push: builds the project and runs the tests."
+					}
+				},
+				"convention": {
+					"label": "Commit message convention",
+					"help": "Rule used by commitlint in the commit-msg hook.",
+					"choices": {
+						"angular": "The type(scope): message format, with types such as feat, fix and docs.",
+						"conventional": "The official Conventional Commits rules, similar to the Angular ones."
+					}
+				},
+				"languages": {
+					"label": "Languages",
+					"help": "Each language gets an example translation file."
+				},
+				"fallbackLanguage": {
+					"label": "Default language",
+					"help": "Used when the request does not say the language or asks for one that does not exist."
+				},
+				"resolvers": {
+					"label": "How to find the language",
+					"help": "Where the API reads the language of each request. With more than one, the first found wins, in this order.",
+					"choices": {
+						"query": "In the URL, such as /api?lang=pt-BR.",
+						"accept-language": "The language the browser sends by itself.",
+						"header": "A header your frontend sends, such as x-lang: pt-BR."
+					}
 				}
 			}
 		},
 		"Extra": {
-			"trigger": "Extra options",
-			"title": "Extra options",
+			"title": "API features",
 			"extras": {
 				"cors": {
-					"title": "Cors",
-					"description": "Enable CORS"
+					"title": "CORS",
+					"description": "Lets websites on other domains call the API. Open to everyone by default; restrict it in production."
 				},
 				"helmet": {
 					"title": "Helmet",
-					"description": "Enable Helmet"
+					"description": "Sends HTTP headers that protect against common browser attacks."
 				},
 				"validation": {
 					"title": "Validation",
-					"description": "Enable ValidationPipe"
+					"description": "Validates incoming data with the rules of your DTOs and rejects unknown fields."
 				},
 				"compression": {
 					"title": "Compression",
-					"description": "Enable Compression"
+					"description": "Compresses the responses to use less network."
 				}
-			}
+			},
+			"help": "Ready-made settings added to main.ts."
 		},
 		"LinterFormatter": {
 			"biome": {
-				"title": "BiomeJS",
-				"description": "BiomeJS configuration using the @nedcloarbr/biome-config package",
-				"disableText": "Only one linter/formatter can be enabled at a time."
+				"title": "Biome",
+				"description": "A single tool to find errors and format the code. The fastest of the options."
 			},
 			"eslint-prettier": {
-				"title": "Eslint + Prettier",
-				"description": "Eslint + Prettier configuration from the NestJS 11 starter.",
-				"disableText": "Only one linter/formatter can be enabled at a time."
+				"title": "ESLint + Prettier",
+				"description": "ESLint finds errors and Prettier formats the code. The best known pair and the NestJS 11 default."
 			},
 			"oxlint-prettier": {
 				"title": "Oxlint + Prettier",
-				"description": "Oxlint with type-aware rules (oxlint-tsgolint) + Prettier, the NestJS 12 starter default.",
-				"disableText": "Only one linter/formatter can be enabled at a time."
+				"description": "Oxlint finds errors, much faster than ESLint, and Prettier formats the code. The NestJS 12 default."
 			}
 		},
 		"TestRunner": {
 			"jest": {
 				"title": "Jest",
-				"description": "Jest is a delightful JavaScript Testing Framework with a focus on simplicity.",
-				"disableText": "It is not possible to enable Jest and Vitest at the same time."
+				"description": "The best known testing tool and the NestJS 11 default. The project comes with example tests."
 			},
 			"vitest": {
 				"title": "Vitest",
-				"description": "Vitest is a blazing fast unit test framework powered by Vite, providing a modern and efficient testing experience.",
-				"disableText": "It is not possible to enable Vitest and Jest at the same time."
+				"description": "A testing tool faster than Jest and the NestJS 12 default. The project comes with example tests."
 			},
-			"jestUnsupportedOnNest12": "On NestJS 12, Jest requires CommonJS and Node.js 24+. Use Vitest instead."
+			"jestUnsupportedOnNest12": "On NestJS 12, Jest only works with CommonJS and Node.js 24. Change these options or use Vitest."
 		},
 		"Docker": {
-			"description": "Dockerize your NestJS application"
+			"description": "Creates the files to run the application and the databases in containers, with a single command."
 		},
 		"Submit": {
-			"title": "Generate",
-			"description": "Generate your NestJS project or configuration file",
-			"project": "Project",
-			"config": "Config",
-			"reset": "Reset"
+			"project": "Generate project",
+			"generating": "Generating...",
+			"config": "Save configuration",
+			"preview": "View files",
+			"share": "Copy link",
+			"summary": "{count, plural, =0 {No modules selected} one {# module selected} other {# modules selected}}",
+			"done": "{name} downloaded",
+			"nextSteps": "Extract the file and run: {command}",
+			"shared": "Link copied. Whoever opens it sees these same choices.",
+			"shareFailed": "The browser did not allow copying the link.",
+			"previewHint": "Shows the files of the project without downloading",
+			"configHint": "Downloads your choices in a .json to load later",
+			"shareHint": "Copies a link that opens the site with these choices"
 		},
 		"ActionsTooltip": {
-			"loadConfig": "Load configuration from a file",
-			"resetConfig": "Reset configuration"
+			"loadConfig": "Load choices from a saved .json file",
+			"resetConfig": "Set everything back to the defaults"
 		},
 		"Filter": {
-			"searchByTerm": "Filter modules by...",
-			"selectCategory": "Select a category",
-			"clearFilter": "Clear filter",
+			"searchByTerm": "Search modules",
+			"selectCategory": "Filter modules",
+			"clearFilter": "Clear search",
 			"categories": {
-				"linter-formatter": "Linter + Formatter",
+				"linter-formatter": "Linter and formatter",
 				"test-runner": "Tests",
 				"config": "Configuration",
 				"documentation": "Documentation",
-				"utility": "Utility",
+				"utility": "Utilities",
 				"infra": "Infrastructure",
 				"database": "Database"
-			}
+			},
+			"allCategories": "All",
+			"selected": "Selected ({count})",
+			"noResults": "No modules found.",
+			"noneSelected": "No modules selected yet."
 		},
 		"ExtraPackages": {
-			"title": "Extra Packages",
-			"description": "Add extra npm packages",
+			"title": "Extra packages",
+			"description": "Any npm package that is not in the list of modules",
 			"noPackages": "No extra packages added",
-			"info": "Click \"Add\" to add npm packages.",
+			"info": "They go into package.json, without ready-made code. You set them up later.",
 			"add": "Add",
 			"remove": "Remove",
 			"version": "Version:",
-			"viewOnNPM": "View on NPM",
+			"viewOnNPM": "View on npm",
 			"Dependency": {
-				"dev": "Development Dependency",
-				"prod": "Production Dependency"
+				"dev": "Development",
+				"prod": "Production"
 			},
-			"search": "Search packages by..."
+			"search": "Package name, such as zod",
+			"searchDescription": "Search npm and add to package.json. The switch on each package chooses between production and development."
 		},
 		"Vulnerabilities": {
 			"found": "{count, plural, one {# known vulnerability} other {# known vulnerabilities}} (most severe: {severity})",
@@ -240,16 +352,33 @@
 				"generateAnyway": "Generate anyway",
 				"upgradeAndGenerate": "Use fixed versions and generate"
 			}
+		},
+		"Saved": {
+			"loaded": "Configuration loaded.",
+			"invalid": "This file or link does not have a valid NestJS Initializr configuration.",
+			"reset": "Everything is back to the defaults.",
+			"undo": "Undo"
+		},
+		"Compatibility": {
+			"moduleFormat": "Format changed to CommonJS, because ESM only exists in NestJS 12.",
+			"mainType": "Platform changed to Fastify, because Node only exists in NestJS 12.",
+			"testRunner": "Jest replaced by Vitest, because it does not work in this combination.",
+			"modules": "Turned off, because they do not work with the new choices: {modules}."
+		},
+		"Preview": {
+			"title": "Project files",
+			"description": "{count, plural, one {# file will be generated} other {# files will be generated}}. The passwords in .env are random and change on every generation.",
+			"files": "Files",
+			"copy": "Copy content",
+			"download": "Download project"
 		}
 	},
 	"RecentHistory": {
-		"tooltip": "View recent projects",
-		"title": "Recent Projects",
-		"description": "Recent Projects Generated",
+		"title": "Recent",
+		"description": "The last projects generated in this browser. Click one to load it.",
 		"empty": "No recent projects found",
-		"clear": "Clear Recent Projects"
+		"clear": "Clear history"
 	},
-
 	"ApiStatus": {
 		"title": "API Status",
 		"ariaLabel": "API status: {status}",

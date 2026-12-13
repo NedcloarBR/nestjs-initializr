@@ -97,4 +97,25 @@ describe("HuskyPlugin", () => {
 			expect(lintStaged.content).toMatch(/eslint|prettier/i);
 		});
 	});
+
+	describe("options", () => {
+		const generate = (husky: Record<string, string | string[]>, testRunner?: "jest" | "vitest") =>
+			plugin.generate(makeContext({ modules: ["husky"], moduleOptions: { husky }, testRunner }));
+
+		it("installs only what the chosen hooks run", async () => {
+			const { files, packages } = await generate({ hooks: ["pre-push"] }, "vitest");
+			const hooks = files.filter((f) => f.path === ".husky");
+
+			expect(hooks.map((f) => f.name)).toEqual(["pre-push"]);
+			expect(hooks[0].content).toBe("yarn run build\nyarn run test --passWithNoTests");
+			expect(packages.map((p) => p.name)).toEqual(["husky"]);
+		});
+
+		it("follows the chosen commit convention", async () => {
+			const { files, packages } = await generate({ hooks: ["commit-msg"], convention: "conventional" });
+
+			expect(files.find((f) => f.name === ".commitlintrc.json")!.content).toContain("@commitlint/config-conventional");
+			expect(packages.map((p) => p.name)).not.toContain("@commitlint/config-angular");
+		});
+	});
 });

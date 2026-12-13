@@ -1,7 +1,12 @@
 import "reflect-metadata";
-import { getPluginMetadata, pluginRegistry } from "../../../../../src/app/common/decorators/index.js";
+import {
+	getPluginMetadata,
+	type ModuleOption,
+	pluginRegistry
+} from "../../../../../src/app/common/decorators/index.js";
 import {
 	enableOptionPlugins,
+	validateChoiceRequirements,
 	validateModuleOptions
 } from "../../../../../src/app/modules/generator/core/module-options.js";
 import { loadPlugins } from "../../../../../src/app/modules/generator/core/plugin-loader.js";
@@ -44,6 +49,11 @@ describe("enableOptionPlugins()", () => {
 		expect(modulesFor(["necord"], options)).toEqual(["necord", "necord-pagination", "necord-lavalink"]);
 	});
 
+	it("turns the Swagger extension into the Scalar plugin", () => {
+		const options = { swagger: { extensions: ["scalar-api-reference"] } };
+		expect(modulesFor(["swagger"], options)).toEqual(["swagger", "scalar-api-reference"]);
+	});
+
 	it("ignores options of modules that are not selected", () => {
 		expect(modulesFor(["config"], { necord: { extensions: ["lavalink"] } })).toEqual(["config"]);
 	});
@@ -61,11 +71,46 @@ describe("enableOptionPlugins()", () => {
 	it("only enables plugins that exist", () => {
 		const enabled = pluginRegistry.getAll().flatMap((PluginClass) => {
 			const metadata = getPluginMetadata(PluginClass);
+			const prefixOf = ({ enablesPlugins }: ModuleOption) =>
+				typeof enablesPlugins === "object" ? enablesPlugins.prefix : `${metadata?.name}-`;
 			return Object.values(metadata?.options ?? {}).flatMap((option) =>
-				option.multiple && option.enablesPlugins ? option.values.map((value) => `${metadata?.name}-${value}`) : []
+				option.multiple && option.enablesPlugins ? option.values.map((value) => `${prefixOf(option)}${value}`) : []
 			);
 		});
 		expect(enabled).toContain("necord-lavalink");
 		expect(enabled.filter((name) => !pluginRegistry.get(name))).toEqual([]);
+	});
+});
+
+describe("validateChoiceRequirements()", () => {
+	beforeAll(() => loadPlugins());
+
+	const problemsFor = (metadata: Partial<MetadataDTO>) =>
+		validateChoiceRequirements({
+			mainType: "fastify",
+			docker: false,
+			packageJson: { name: "app", nodeVersion: "24" },
+			...metadata
+		} as MetadataDTO);
+
+	it("needs Docker for the database servers, the default included, but not for SQLite", () => {
+		const modules: MetadataDTO["modules"] = ["prisma-standalone"];
+		const moduleOptions = { "prisma-standalone": { database: "sqlite" } };
+
+		expect(problemsFor({ modules })).toEqual(['Option "prisma-standalone.database": "postgres" requires Docker']);
+		expect(problemsFor({ modules, docker: true })).toEqual([]);
+		expect(problemsFor({ modules, moduleOptions })).toEqual([]);
+	});
+
+	it("runs Mercurius on Fastify only", () => {
+		const moduleOptions = { graphql: { driver: "mercurius" } };
+		expect(problemsFor({ modules: ["graphql"], moduleOptions })).toEqual([]);
+		expect(problemsFor({ modules: ["graphql"], moduleOptions, mainType: "express" })).toEqual([
+			'Option "graphql.driver": "mercurius" requires the fastify platform'
+		]);
+	});
+
+	it("ignores the choices of modules that are not selected", () => {
+		expect(problemsFor({ modules: ["config"], moduleOptions: { graphql: { driver: "mercurius" } } })).toEqual([]);
 	});
 });

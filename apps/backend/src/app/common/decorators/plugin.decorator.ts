@@ -1,20 +1,31 @@
 import "reflect-metadata";
 import type { NestVersion, NodeVersion } from "../../constants/nest-versions.js";
+import type { MainType } from "../../constants/platforms.js";
 import type { PluginConstructor } from "../interfaces/index.js";
 
 export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
 
+/** What a project needs to use a choice */
+export interface ChoiceRequirements {
+	docker?: true;
+	platforms?: readonly MainType[];
+}
+
 /** A choice the user makes when selecting the module, sent in `moduleOptions` */
-export type ModuleOption =
+export type ModuleOption = {
+	/** Requirements of the choices that do not work on every project */
+	requires?: Record<string, ChoiceRequirements>;
+} & (
 	| {
 			multiple: true;
 			optional?: boolean;
-			/** Each choice turns on the plugin named `<module>-<choice>` */
-			enablesPlugins?: boolean;
+			/** Each choice turns on the plugin named `<module>-<choice>`, or `<prefix><choice>` */
+			enablesPlugins?: boolean | { prefix: string };
 			values: readonly string[];
 			default: readonly string[];
 	  }
-	| { multiple?: false; values: readonly string[]; default: string };
+	| { multiple?: false; values: readonly string[]; default: string }
+);
 
 export interface PluginOptions {
 	name: string;

@@ -2,13 +2,14 @@ import type { GeneratedFile } from "../../../common/interfaces/index.js";
 import type { PackageOverride } from "../../../constants/packages/index.js";
 
 /**
- * pnpm 11+ fails the install (ERR_PNPM_IGNORED_BUILDS) when a dependency has an unapproved build script,
- * so every dependency with one that a generated project can pull in is listed explicitly.
- * Entries for packages that are not installed are ignored.
+ * Every dependency with a build script that a generated project can pull in, and whether it may run.
+ * pnpm 11+ fails the install (ERR_PNPM_IGNORED_BUILDS) on unapproved ones, and Yarn 4.14+ skips them, which leaves
+ * native modules without their binaries. Entries for packages that are not installed are ignored.
  */
-const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
+const BUILD_SCRIPTS: Record<string, boolean> = {
 	"@prisma/engines": true, // prisma migrate engines
 	prisma: true,
+	"better-sqlite3": true, // native binary, used by the SQLite adapter of Prisma
 	"@swc/core": true, // native binary check (nest swc builder, vitest via unplugin-swc)
 	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
 	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime
@@ -19,7 +20,7 @@ const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
 };
 
 function pnpmWorkspace(overrides: PackageOverride[]): GeneratedFile {
-	const entries = Object.entries(PNPM_ALLOW_BUILDS)
+	const entries = Object.entries(BUILD_SCRIPTS)
 		.map(([name, allowed]) => `  ${name.startsWith("@") ? `"${name}"` : name}: ${allowed}`)
 		.join("\n");
 	const overrideEntries = overrides
@@ -37,6 +38,13 @@ export function getPackageManagerFiles(packageManager: string, overrides: Packag
 	if (packageManager === "pnpm") return [pnpmWorkspace(overrides)];
 	if (packageManager === "yarn") return [yarnConfig];
 	return [];
+}
+
+/** Yarn reads the approved build scripts from the root package.json */
+export function getPackageJsonBuildApprovals(packageManager: string): object {
+	if (packageManager !== "yarn") return {};
+	const approved = Object.entries(BUILD_SCRIPTS).filter(([, allowed]) => allowed);
+	return { dependenciesMeta: Object.fromEntries(approved.map(([name]) => [name, { built: true }])) };
 }
 
 /** Overrides go in package.json for npm and yarn; pnpm reads them from pnpm-workspace.yaml */

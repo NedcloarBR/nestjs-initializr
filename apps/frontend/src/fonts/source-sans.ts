@@ -1,8 +1,9 @@
-import { Source_Sans_3 } from "next/font/google";
+import localFont from "next/font/local";
 
-export const sourceSans = Source_Sans_3({
-	subsets: ["latin"],
-	weight: ["400", "600", "700"],
+/** Variable latin subset, kept in the repo so builds do not depend on Google Fonts */
+export const sourceSans = localFont({
+	src: "../../public/fonts/source-sans-3.woff2",
+	weight: "400 700",
 	display: "swap",
 	variable: "--font-source-sans"
 });

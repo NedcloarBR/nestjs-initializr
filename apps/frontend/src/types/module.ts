@@ -5,19 +5,16 @@ export type ModuleType = {
 	name: ModuleName;
 	descriptionKey: string;
 	iconType: "svg" | "png";
-	dependsOn?: ModuleName | ModuleName[];
-	conflicts?: ModuleName | ModuleName[];
 	category: ModuleCategory;
 };
 
+/** In the order the categories are listed */
 export enum ModuleCategory {
-	LINTER_FORMATTER = "linter-formatter",
-	TEST_RUNNER = "test-runner",
 	CONFIG = "config",
+	DATABASE = "database",
+	INFRA = "infra",
 	DOCUMENTATION = "documentation",
 	UTILITY = "utility",
-	INFRA = "infra",
-	DATABASE = "database"
+	LINTER_FORMATTER = "linter-formatter",
+	TEST_RUNNER = "test-runner"
 }
-
-export type Dependency = { type: "AND"; modules: ModuleName[] } | { type: "OR"; modules: ModuleName[] };

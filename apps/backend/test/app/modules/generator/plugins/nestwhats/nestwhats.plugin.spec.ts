@@ -88,7 +88,6 @@ describe("NestWhatsPlugin", () => {
 			expect(updates(name)).toContain(".wwebjs_auth");
 			expect(updates(name)).toContain(".baileys_auth");
 		}
-		expect(updates("docker-compose.yml")).toContain("127.0.0.1:4000:4000");
 	});
 
 	it("declares one client per platform when both are selected", async () => {

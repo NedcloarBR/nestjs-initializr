@@ -1,5 +1,6 @@
 import { getPackageOverrides } from "../../../../../src/app/constants/packages/index.js";
 import {
+	getPackageJsonBuildApprovals,
 	getPackageJsonOverrides,
 	getPackageManagerFiles
 } from "../../../../../src/app/modules/generator/core/package-manager-files.js";
@@ -20,21 +21,40 @@ describe("getPackageManagerFiles()", () => {
 		expect(config).toMatchObject({ name: ".yarnrc.yml", content: "nodeLinker: node-modules\n" });
 	});
 
+	it("approves the same build scripts for Yarn, which skips them all since 4.14", () => {
+		const { dependenciesMeta } = getPackageJsonBuildApprovals("yarn") as { dependenciesMeta: object };
+
+		expect(dependenciesMeta).toMatchObject({ "better-sqlite3": { built: true }, prisma: { built: true } });
+		expect(dependenciesMeta).not.toHaveProperty("necord");
+		expect(getPackageJsonBuildApprovals("npm")).toEqual({});
+	});
+
 	it("adds nothing for npm", () => {
 		expect(getPackageManagerFiles("npm")).toEqual([]);
 	});
 });
 
 describe("transitive overrides", () => {
-	const nest11 = getPackageOverrides(["@nestjs/graphql", "prisma"], "11");
+	const nest11 = getPackageOverrides(["@nestjs/graphql", "prisma"], { nestVersion: "11", nodeVersion: "24" });
 
 	it("only cover packages the project uses, on the NestJS majors that need them", () => {
-		expect(getPackageOverrides([], "11")).toEqual([]);
-		expect(getPackageOverrides(["@nestjs/graphql", "prisma"], "12").map(({ name }) => name)).toEqual([
-			"minimatch",
-			"effect"
-		]);
+		expect(getPackageOverrides([], { nestVersion: "11", nodeVersion: "24" })).toEqual([]);
+		expect(
+			getPackageOverrides(["@nestjs/graphql", "prisma"], { nestVersion: "12", nodeVersion: "24" }).map(
+				({ name }) => name
+			)
+		).toEqual(["minimatch", "effect"]);
 		expect(nest11.map(({ name }) => name)).toEqual(["effect", "@graphql-tools/utils", "ws"]);
+	});
+
+	it("keep better-sqlite3 on the last release with binaries for Node.js 20", () => {
+		const sqlite = (nodeVersion: "20" | "22") =>
+			getPackageOverrides(["@prisma/adapter-better-sqlite3"], { nestVersion: "12", nodeVersion });
+
+		const sqliteOverride = { name: "better-sqlite3", version: "~12.9.0", parent: "@prisma/adapter-better-sqlite3" };
+
+		expect(sqlite("20")).toContainEqual(sqliteOverride);
+		expect(sqlite("22")).not.toContainEqual(sqliteOverride);
 	});
 
 	it("are written in each package manager's format", () => {

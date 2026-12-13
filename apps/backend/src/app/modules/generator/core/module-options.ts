@@ -1,4 +1,9 @@
-import { getPluginMetadata, type ModuleOption, pluginRegistry } from "../../../common/decorators/index.js";
+import {
+	type ChoiceRequirements,
+	getPluginMetadata,
+	type ModuleOption,
+	pluginRegistry
+} from "../../../common/decorators/index.js";
 import type { ModuleName } from "../../../constants/modules.js";
 import type { MetadataDTO, ModuleOptionsMetadata, ModuleOptionValue } from "../dtos/metadata.dto.js";
 
@@ -33,21 +38,54 @@ export function validateModuleOptions(moduleOptions: ModuleOptionsMetadata = {})
 	});
 }
 
+interface SelectedChoices {
+	moduleName: string;
+	name: string;
+	option: ModuleOption;
+	choices: string[];
+}
+
+/** Choices of every option of the selected modules, with the defaults filled in */
+function selectedChoices({ modules = [], moduleOptions }: MetadataDTO): SelectedChoices[] {
+	return modules.flatMap((moduleName) => {
+		const PluginClass = pluginRegistry.get(moduleName);
+		const options = (PluginClass && getPluginMetadata(PluginClass)?.options) ?? {};
+		return Object.entries(options).map(([name, option]) => ({
+			moduleName,
+			name,
+			option,
+			choices: [moduleOptions?.[moduleName]?.[name] ?? option.default].flat()
+		}));
+	});
+}
+
+function missingRequirements(requirements: ChoiceRequirements, metadata: MetadataDTO): string[] {
+	const { docker, platforms } = requirements;
+	const missing: string[] = [];
+	if (docker && !metadata.docker) missing.push("Docker");
+	if (platforms && !platforms.includes(metadata.mainType)) missing.push(`the ${platforms.join(" or ")} platform`);
+	return missing;
+}
+
+/** Checks what the chosen values, defaults included, need from the project; expects validated options */
+export function validateChoiceRequirements(metadata: MetadataDTO): string[] {
+	return selectedChoices(metadata).flatMap(({ moduleName, name, option, choices }) =>
+		choices.flatMap((choice) => {
+			const missing = missingRequirements(option.requires?.[choice] ?? {}, metadata);
+			return missing.length > 0
+				? [`Option "${moduleName}.${name}": "${choice}" requires ${missing.join(" and ")}`]
+				: [];
+		})
+	);
+}
+
 /** Adds the plugins turned on by options (`enablesPlugins`) to the selected modules; expects validated options */
 export function enableOptionPlugins(metadata: MetadataDTO): MetadataDTO {
 	const modules = new Set(metadata.modules);
-
-	for (const moduleName of metadata.modules ?? []) {
-		const PluginClass = pluginRegistry.get(moduleName);
-		const options = (PluginClass && getPluginMetadata(PluginClass)?.options) ?? {};
-
-		for (const [name, option] of Object.entries(options)) {
-			if (!(option.multiple && option.enablesPlugins)) continue;
-			for (const value of metadata.moduleOptions?.[moduleName]?.[name] ?? option.default) {
-				modules.add(`${moduleName}-${value}` as ModuleName);
-			}
-		}
+	for (const { moduleName, option, choices } of selectedChoices(metadata)) {
+		if (!(option.multiple && option.enablesPlugins)) continue;
+		const prefix = option.enablesPlugins === true ? `${moduleName}-` : option.enablesPlugins.prefix;
+		for (const choice of choices) modules.add(`${prefix}${choice}` as ModuleName);
 	}
-
 	return { ...metadata, modules: [...modules] };
 }

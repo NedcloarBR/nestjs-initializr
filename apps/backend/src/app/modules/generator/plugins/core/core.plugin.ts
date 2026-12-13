@@ -1,6 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin, NEST_CLI_ASSETS_STATE } from "../../core/base-plugin.js";
+import { TOOLKIT_CONFIG_SOURCE } from "../../core/config-namespaces.js";
 import {
 	appTemplates,
 	configFilesTemplates,
@@ -40,7 +41,8 @@ export class CorePlugin extends BasePlugin {
 		const configFiles = configFilesTemplates({
 			nestVersion: this.nestVersion,
 			moduleFormat: this.moduleFormat,
-			testRunner: this.testRunner
+			testRunner: this.testRunner,
+			declaration: !(this.withConfig && this.configSource === TOOLKIT_CONFIG_SOURCE)
 		});
 		for (const template of configFiles) {
 			this.createFile(template.name, template.path, template.content);

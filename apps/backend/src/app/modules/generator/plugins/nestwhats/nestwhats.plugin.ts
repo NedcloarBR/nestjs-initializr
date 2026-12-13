@@ -22,8 +22,6 @@ import {
 	displayName: "NestWhats",
 	description: "WhatsApp bot framework running on whatsapp-web.js, Baileys or both",
 	priority: 400,
-	// NestWhats is ESM only, and Node.js 21 has no require(esm)
-	nodeVersions: ["20", "22", "23", "24"],
 	options: {
 		platforms: { multiple: true, values: NESTWHATS_PLATFORMS, default: ["whatsapp-web.js"] },
 		extensions: { multiple: true, optional: true, values: NESTWHATS_EXTENSIONS, default: [] }
@@ -37,7 +35,7 @@ export class NestWhatsPlugin extends BasePlugin {
 	protected onGenerate(): void {
 		const platforms = this.getOption<NestWhatsPlatform[]>("platforms");
 		const extensions = this.getOption<NestWhatsExtension[]>("extensions");
-		const { files, packages, env, privateFolders } = nestwhatsTemplates(platforms, extensions);
+		const { files, packages, env, privateFolders, docker } = nestwhatsTemplates(platforms, extensions);
 
 		for (const file of files) {
 			this.createFile(file.name, file.path, file.content);
@@ -48,8 +46,9 @@ export class NestWhatsPlugin extends BasePlugin {
 		this.appendToFile("", ".gitignore", ignored);
 		if (this.ctx.metadata.docker) {
 			this.appendToFile("", ".dockerignore", ignored);
-			if (extensions.includes("dashboard")) this.setupDashboardContainer();
 		}
+
+		this.addDocker(docker);
 
 		for (const pkg of packages) {
 			this.addPkg(pkg);
@@ -61,11 +60,5 @@ export class NestWhatsPlugin extends BasePlugin {
 			importArray: "NestWhatsWrapperModule",
 			importIn: "src/app.module.ts"
 		});
-	}
-
-	/** Published on the host only: the dashboard can log accounts out */
-	private setupDashboardContainer(): void {
-		const port = '      - "4404:4404"';
-		this.replaceInFile("", "docker-compose.yml", port, `${port}\n      - "127.0.0.1:4000:4000"`);
 	}
 }

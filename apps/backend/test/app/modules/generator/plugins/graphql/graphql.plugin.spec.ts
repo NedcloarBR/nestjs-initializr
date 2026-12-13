@@ -96,4 +96,14 @@ describe("GraphQLPlugin", () => {
 			expect(result.scripts).toHaveLength(0);
 		});
 	});
+
+	it("swaps Apollo for Mercurius when it is the chosen driver", async () => {
+		const ctx = makeContext({ modules: ["graphql"], moduleOptions: { graphql: { driver: "mercurius" } } });
+		const result = await plugin.generate(ctx);
+		const packages = result.packages.map((p) => p.name);
+
+		expect(packages).toEqual(expect.arrayContaining(["@nestjs/graphql", "@nestjs/mercurius", "mercurius", "graphql"]));
+		expect(packages.filter((name) => /apollo|as-integrations/.test(name))).toEqual([]);
+		expect(result.constants?.importArray).toContain("MercuriusDriver");
+	});
 });

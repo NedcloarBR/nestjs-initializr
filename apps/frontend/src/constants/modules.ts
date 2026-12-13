@@ -1,4 +1,4 @@
-import { type Dependency, ModuleCategory, type ModuleType } from "@/types/module";
+import { ModuleCategory, type ModuleType } from "@/types/module";
 
 const rawModules = [
 	{
@@ -51,14 +51,6 @@ const rawModules = [
 		category: ModuleCategory.UTILITY
 	},
 	{
-		title: "Scalar API Reference",
-		name: "scalar-api-reference",
-		descriptionKey: "Modules.scalar-api-reference.description",
-		dependsOn: "swagger",
-		iconType: "png",
-		category: ModuleCategory.DOCUMENTATION
-	},
-	{
 		title: "@nedcloarbr/nestjs-toolkit",
 		name: "toolkit",
 		descriptionKey: "Modules.toolkit.description",
@@ -70,20 +62,22 @@ const rawModules = [
 		name: "nestjs-prisma",
 		descriptionKey: "Modules.nestjs-prisma.description",
 		iconType: "svg",
-		category: ModuleCategory.DATABASE,
-		conflicts: ["prisma-standalone"]
+		category: ModuleCategory.DATABASE
 	},
 	{
 		title: "Prisma Standalone",
 		name: "prisma-standalone",
 		descriptionKey: "Modules.prisma-standalone.description",
 		iconType: "svg",
-		category: ModuleCategory.DATABASE,
-		conflicts: ["nestjs-prisma"]
+		category: ModuleCategory.DATABASE
 	}
 ] as const;
 
 export type ModuleName = (typeof rawModules)[number]["name"];
+
+export function getModuleTitle(name: string): string {
+	return rawModules.find((module) => module.name === name)?.title ?? name;
+}
 
 /** Names used by configs saved before they matched the generator's plugin names */
 const legacyModuleNames: Record<string, ModuleName> = {
@@ -102,12 +96,6 @@ export const modules = (t: (key: string) => string) => {
 	}));
 	return newModules;
 };
-
-export const moduleDependencies: Partial<Record<ModuleName, Dependency>> = {
-	"scalar-api-reference": { type: "AND", modules: ["swagger"] }
-};
-
-export const dockerRequiredModules: ModuleName[] = ["prisma-standalone", "nestjs-prisma"];
 
 export const moduleConflicts: Record<string, ModuleName[]> = {
 	"nestjs-prisma": ["prisma-standalone"],

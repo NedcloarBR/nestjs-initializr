@@ -7,12 +7,22 @@ export function randomSecret(name: string): string {
 	return `{{secret:${name}}}`;
 }
 
+/** SQL Server only accepts passwords that mix character types */
+const MIXED_CHARACTERS = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/;
+
+function generateSecret(): string {
+	let secret: string;
+	do secret = randomBytes(18).toString("base64url");
+	while (!MIXED_CHARACTERS.test(secret));
+	return secret;
+}
+
 /** Fills the secrets in `.env` and leaves them blank in `.env.example`, which is committed */
 export function resolveSecrets(content: string): { env: string; example: string } {
 	const secrets = new Map<string, string>();
 
 	const env = content.replace(PLACEHOLDER, (_match, name: string) => {
-		const secret = secrets.get(name) ?? randomBytes(18).toString("base64url");
+		const secret = secrets.get(name) ?? generateSecret();
 		secrets.set(name, secret);
 		return secret;
 	});

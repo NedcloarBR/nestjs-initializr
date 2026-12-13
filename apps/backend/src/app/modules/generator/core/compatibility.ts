@@ -2,8 +2,7 @@ import {
 	DEFAULT_NEST_VERSION,
 	JEST_MIN_NODE_FOR_NEST_12,
 	type ModuleFormat,
-	type NestVersion,
-	SUPPORTED_NODE_VERSIONS
+	type NestVersion
 } from "../../../constants/nest-versions.js";
 import { PLATFORM_ADAPTERS } from "../../../constants/platforms.js";
 import type { MetadataDTO } from "../dtos/metadata.dto.js";
@@ -38,12 +37,6 @@ export function validateCompatibility(metadata: MetadataDTO): string[] {
 
 	if (metadata.mainType === "node" && metadata.modules?.includes("graphql")) {
 		errors.push('GraphQL (Apollo) has no integration for the "node" platform, use fastify or express');
-	}
-
-	if (!SUPPORTED_NODE_VERSIONS[nestVersion].includes(nodeVersion)) {
-		errors.push(
-			`Node.js ${nodeVersion} is not supported by NestJS ${nestVersion} (supported: ${SUPPORTED_NODE_VERSIONS[nestVersion].join(", ")})`
-		);
 	}
 
 	if (nestVersion === "12" && metadata.testRunner === "jest") {

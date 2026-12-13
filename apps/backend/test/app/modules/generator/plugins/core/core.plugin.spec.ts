@@ -137,4 +137,10 @@ describe("CorePlugin", () => {
 			expect(result.packages).toHaveLength(0);
 		});
 	});
+
+	it("keeps the incremental build state in dist, which nest build empties", async () => {
+		const result = await new CorePlugin().generate(makeContext());
+		const tsconfig = JSON.parse(result.files.find((f) => f.name === "tsconfig.build.json")!.content);
+		expect(tsconfig.compilerOptions.tsBuildInfoFile).toMatch(/^\.\/dist\//);
+	});
 });

@@ -1,7 +1,7 @@
-export function PrismaStandaloneTemplates(withConfigModule: boolean, type: string) {
-	const adapters: Record<string, { name: string; adapter: string }> = {
-		postgres: { name: "pg", adapter: "PrismaPg" }
-	};
+import type { PrismaDatabaseConfig } from "../../databases.js";
+
+export function PrismaStandaloneTemplates(withConfigModule: boolean, adapter: PrismaDatabaseConfig["adapter"]) {
+	const url = withConfigModule ? "config.url" : "process.env.DATABASE_URL";
 
 	return {
 		module: {
@@ -25,14 +25,13 @@ export class PrismaModule {}
 			content: `
 import { Injectable ${withConfigModule ? ", Inject" : ""} } from "@nestjs/common";
 import { PrismaClient } from "@/generated/prisma/client";
-import { ${adapters[type].adapter} } from "@prisma/adapter-${adapters[type].name}";
-${withConfigModule ? 'import { ConfigService } from "@/modules/config/config.service";' : ""}
-${withConfigModule ? 'import { Services } from "@/constants/services";' : ""}
+import { ${adapter.name} } from "${adapter.package}";
+${withConfigModule ? 'import { type DatabaseConfig, databaseConfig } from "@/config";' : ""}
 
 @Injectable()
 export class PrismaService extends PrismaClient {
-  public constructor(${withConfigModule ? "@Inject(Services.Config) configService: ConfigService" : ""}) {
-    const adapter = new ${adapters[type].adapter}({ connectionString: ${withConfigModule ? "configService.get('DATABASE_URL')" : "process.env.DATABASE_URL"} });
+  public constructor(${withConfigModule ? "@Inject(databaseConfig.KEY) config: DatabaseConfig" : ""}) {
+    const adapter = new ${adapter.name}(${adapter.options(url)});
     super({ adapter });
   }
 }

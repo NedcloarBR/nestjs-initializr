@@ -5,6 +5,8 @@ export interface ConfigFilesOptions {
 	nestVersion: NestVersion;
 	moduleFormat: ModuleFormat;
 	testRunner?: "jest" | "vitest";
+	/** The config types of the toolkit use a symbol it does not export, so declarations of them cannot be emitted */
+	declaration: boolean;
 }
 
 export const nestCliTemplate: StaticTemplate = {
@@ -73,6 +75,8 @@ export const tsconfigTemplate: StaticTemplate = {
 /**
  * Root-level .ts files (jest/vitest/prisma configs) must stay out of the build,
  * otherwise tsc's computed rootDir becomes "." and the output lands in dist/src.
+ * The incremental state lives in dist because `nest build` empties that folder: kept outside, as rootDir makes
+ * it by default, the next build would find nothing to emit.
  */
 export const tsconfigBuildTemplate: StaticTemplate = {
 	name: "tsconfig.build.json",
@@ -81,7 +85,8 @@ export const tsconfigBuildTemplate: StaticTemplate = {
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "tsBuildInfoFile": "./dist/tsconfig.build.tsbuildinfo"
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
@@ -94,7 +99,7 @@ export const tsconfigBuildTemplate: StaticTemplate = {
  * and defaults `types` to `[]`, `strict` to `true` and `rootDir` to the tsconfig directory.
  * `module: nodenext` emits CommonJS or ESM depending on package.json "type".
  */
-function nest12TsconfigTemplate({ moduleFormat, testRunner }: ConfigFilesOptions): StaticTemplate {
+function nest12TsconfigTemplate({ moduleFormat, testRunner, declaration }: ConfigFilesOptions): StaticTemplate {
 	const types = [
 		"node",
 		...(testRunner === "jest" ? ["jest"] : []),
@@ -107,7 +112,7 @@ function nest12TsconfigTemplate({ moduleFormat, testRunner }: ConfigFilesOptions
 		resolvePackageJsonExports: true,
 		esModuleInterop: true,
 		resolveJsonModule: true,
-		declaration: true,
+		declaration,
 		removeComments: true,
 		emitDecoratorMetadata: true,
 		experimentalDecorators: true,

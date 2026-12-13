@@ -143,6 +143,17 @@ describe("HttpExceptionFilter", () => {
 			expect(body.error).toBeUndefined();
 		});
 
+		it("hides the message of unexpected errors in production only", () => {
+			const prodReply = makeReply();
+			const devReply = makeReply();
+
+			prodFilter.catch(new Error("connect ECONNREFUSED 10.0.0.1"), makeHost(makeRequest(), prodReply) as never);
+			devFilter.catch(new Error("connect ECONNREFUSED 10.0.0.1"), makeHost(makeRequest(), devReply) as never);
+
+			expect((prodReply._body as Record<string, unknown>).message).toBe("Internal server error");
+			expect((devReply._body as Record<string, unknown>).message).toBe("connect ECONNREFUSED 10.0.0.1");
+		});
+
 		it("extracts message array from HttpException validation response", () => {
 			const reply = makeReply();
 			const exception = new HttpException(

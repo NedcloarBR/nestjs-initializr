@@ -74,6 +74,7 @@ export class MyPlugin extends BasePlugin {
 - `addScript(name, command)` — add a `package.json` script
 - `randomSecret(name)` (`core/env-secrets.ts`) — write it as a `.env` value for a random secret per project (the same name repeats the value); `.env.example` gets it blank
 - `addAsset(glob)` — copy non-TS files (relative to `src`) to `dist`; the core plugin writes them into `nest-cli.json` (never edit `nest-cli.json` with `replaceInFile`)
+- `addDocker({ service, environment, dataFolders, runtimePackages, ... })` (`core/docker-contributions.ts`) — what the plugin needs from the containers; the docker plugin writes `Dockerfile` and `docker-compose.yml` from every contribution after all plugins run (never edit them with `replaceInFile`). Containers are hardened: non-root, read-only (`dataFolders` become volumes), no capabilities, limits, ports of auxiliary services on `127.0.0.1` only
 - `setState<T>(key, value)` / `getState<T>(key)` — share data between plugins
 - `getOption<T>(name)` — the user's choice for an option declared in `@Plugin({ options })`, or its default
 - `hasModule(name)` / `hasExtra(name)` — check user's selections
@@ -83,7 +84,11 @@ export class MyPlugin extends BasePlugin {
 
 **Plugin decorator options:** `name`, `displayName`, `description`, `version`, `priority` (higher runs earlier), `dependencies` (other plugin names), `conflicts`, `nestVersions` (NestJS majors the plugin supports; all when omitted), `nodeVersions` (same for Node.js), `options`.
 
-**Module options:** declare the choices in `@Plugin({ options: { platforms: { multiple: true, values, default } } })` (`optional: true` lets a list be empty; `enablesPlugins: true` makes each choice turn on the plugin `<module>-<choice>`, as in the Necord extensions). They arrive in `metadata.moduleOptions[plugin][option]`, are validated in `core/module-options.ts` (400 when invalid) and fall back to the default when absent. Mirror them in `apps/frontend/src/constants/module-options.ts` (the card opens a generic dialog) and add the labels to `Generator.ModuleOptions.options` in the locales.
+**Module options:** declare the choices in `@Plugin({ options: { platforms: { multiple: true, values, default } } })` (`optional: true` lets a list be empty; `enablesPlugins` makes each choice turn on a plugin, as in the Necord extensions; `requires` limits a choice to Docker or to platforms). They arrive in `metadata.moduleOptions[plugin][option]`, are validated in `core/module-options.ts` (400 when invalid) and fall back to the default when absent. Mirror them in `apps/frontend/src/constants/module-options.ts` (the card opens a generic dialog) and add the labels to `Generator.ModuleOptions.options` in the locales.
+
+**Configuration of the generated project:** with the `config` module each plugin declares its environment variables with `addConfigNamespace({ name, validators, environment, config })` (`core/config-namespaces.ts`), which writes `src/config/<name>.config.ts`; `config.plugin.ts` joins them in `src/config/index.ts` after all plugins run. With the `toolkit` module on NestJS 12 the files import `defineConfig`/`defineEnv` from `@nedcloarbr/nestjs-toolkit`, otherwise from a generated `define-config.ts` (use `this.configSource`, never the import path directly).
+
+**Frontend form:** what is being edited is kept in `localStorage` (`utils/draft.ts`), and share links carry the config in the URL fragment (`lib/share-link.ts`). Both, like uploaded files, go through `generatorFormSchema` before reaching the form. Module cards are built on `components/module/selectable-card.tsx`; a disabled card must say why in `disabledReasons`.
 
 **NestJS versions (11 / 12):**
 - `metadata.nestVersion` defaults to `"11"` and `moduleFormat` to `"cjs"` when absent (API backward compatibility); the frontend defaults to 12.
@@ -92,7 +97,7 @@ export class MyPlugin extends BasePlugin {
 - Catalog security: `node apps/backend/dist/scripts/audit-generator-packages.js` (after `yarn nx build backend`) resolves every catalog range per `{ nestVersion, nodeVersion }` and checks it against OSV; CI fails on fixable high/critical findings (`.github/workflows/generator-packages.yml`). The weekly run keeps the `generator-packages` issue in sync with pending updates (newest NestJS major only); packages held back on purpose go in `VERSION_CAPS` (`version-overrides.ts`) with the reason.
 - Vulnerable versions that other packages pin are fixed with `TRANSITIVE_OVERRIDES` (`transitive-overrides.ts`), only within the same major; they become `overrides` (npm), `resolutions` (yarn) or `pnpm-workspace.yaml` entries. Remove an entry once its parent accepts the fixed version.
 - Linter/formatter options: `biome` (Biome 2.5 + `@nedcloarbr/biome-config` 2.2), `eslint-prettier`, `oxlint-prettier` (the `nest new` v12 default). Prettier-based projects are formatted with Biome's Prettier-compatible style before zipping.
-- Invalid combinations (ESM on 11, Node 21/23 on 12, Jest on 12 with ESM or Node < 24, `node` platform on 11, GraphQL on `node`) are rejected in `core/compatibility.ts` with 400; keep `apps/frontend/src/constants/nest-versions.ts` in sync.
+- Invalid combinations (ESM on 11, Jest on 12 with ESM or Node < 24, `node` platform on 11, GraphQL on `node`) are rejected in `core/compatibility.ts` with 400; keep `apps/frontend/src/constants/nest-versions.ts` in sync.
 - ESM output: templates stay CommonJS-style; `core/esm-transformer.ts` rewrites relative/`@/` imports to relative `.js` paths and `__dirname` to `import.meta.dirname`.
 
 **Inject other plugins:** `@InjectPlugin("plugin-name")` in the constructor — the container resolves order automatically.

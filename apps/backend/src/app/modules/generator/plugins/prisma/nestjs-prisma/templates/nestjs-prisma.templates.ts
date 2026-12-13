@@ -1,7 +1,7 @@
-export function NestJSPrismaTemplates(withConfigModule: boolean, type: string) {
-	const adapters: Record<string, { name: string; adapter: string }> = {
-		postgres: { name: "pg", adapter: "PrismaPg" }
-	};
+import type { PrismaDatabaseConfig } from "../../databases.js";
+
+export function NestJSPrismaTemplates(withConfigModule: boolean, adapter: PrismaDatabaseConfig["adapter"]) {
+	const url = withConfigModule ? "config.url" : "process.env.DATABASE_URL";
 
 	return {
 		module: {
@@ -11,17 +11,17 @@ export function NestJSPrismaTemplates(withConfigModule: boolean, type: string) {
 import { Module } from "@nestjs/common";
 import { CustomPrismaModule } from "nestjs-prisma/dist/custom";
 import { prisma } from "./prisma.extension";
-${withConfigModule ? 'import { ConfigService } from "@/modules/config/config.service";' : ""}
+${withConfigModule ? 'import { type DatabaseConfig, databaseConfig } from "@/config";' : ""}
 import { Services } from "@/constants/services";
 
 @Module({
   imports: [
     CustomPrismaModule.forRootAsync({
       name: Services.Prisma,
-      useFactory: (${withConfigModule ? "configService: ConfigService" : ""}) => {
-        return prisma${withConfigModule ? "(configService)" : "()"};
+      useFactory: (${withConfigModule ? "config: DatabaseConfig" : ""}) => {
+        return prisma${withConfigModule ? "(config)" : "()"};
       },
-      ${withConfigModule ? "inject: [Services.Config]" : ""}
+      ${withConfigModule ? "inject: [databaseConfig.KEY]" : ""}
     }),
   ],
 })
@@ -32,12 +32,12 @@ export class PrismaModule {}
 			name: "prisma.extension.ts",
 			path: "src/modules/database/prisma",
 			content: `
-import { ${adapters[type].adapter} } from "@prisma/adapter-${adapters[type].name}";
+import { ${adapter.name} } from "${adapter.package}";
 import { PrismaClient } from "@/generated/prisma/client";
-${withConfigModule ? 'import { ConfigService } from "@/modules/config/config.service";' : ""}
+${withConfigModule ? 'import type { DatabaseConfig } from "@/config";' : ""}
 
-export const prisma = (${withConfigModule ? "configService: ConfigService" : ""}) => {
-  const adapter = new ${adapters[type].adapter}({ connectionString: ${withConfigModule ? 'configService.get("DATABASE_URL")' : "process.env.DATABASE_URL"} });
+export const prisma = (${withConfigModule ? "config: DatabaseConfig" : ""}) => {
+  const adapter = new ${adapter.name}(${adapter.options(url)});
   return new PrismaClient({ adapter });
 }
 

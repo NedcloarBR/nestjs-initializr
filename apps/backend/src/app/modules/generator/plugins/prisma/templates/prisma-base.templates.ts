@@ -39,29 +39,6 @@ datasource db {
 		},
 		dotenv: {
 			content: database.env.join("\n")
-		},
-		dockerCompose: {
-			environment: {
-				replacer: "      - NODE_ENV=production",
-				content: `      - NODE_ENV=production\n      - DATABASE_URL=${database.docker.url}`
-			},
-			dependsOn: {
-				replacer: "    restart: unless-stopped",
-				content: `    depends_on:
-      ${database.docker.service}:
-        condition: service_healthy
-    restart: unless-stopped`
-			},
-			service: {
-				content: database.docker.compose
-			}
-		},
-		dockerfile: {
-			install: {
-				replacer: /^RUN (.+ (?:ci|install)\b.*)$/m,
-				// prisma.config.ts refuses to load without a URL, which generating the client does not use
-				content: "COPY prisma.config.ts ./\nCOPY prisma ./prisma\n\nRUN DATABASE_URL=unused $1"
-			}
 		}
 	};
 }

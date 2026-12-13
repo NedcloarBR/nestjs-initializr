@@ -25,16 +25,6 @@ describe("validateCompatibility()", () => {
 		);
 	});
 
-	it.each(["21", "23"] as const)("rejects Node.js %s on NestJS 12", (nodeVersion) => {
-		const errors = validateCompatibility(metadata({ nestVersion: "12" }, nodeVersion));
-
-		expect(errors.some((e) => e.includes(`Node.js ${nodeVersion} is not supported by NestJS 12`))).toBe(true);
-	});
-
-	it("accepts Node.js 21 on NestJS 11", () => {
-		expect(validateCompatibility(metadata({ nestVersion: "11" }, "21"))).toEqual([]);
-	});
-
 	it("rejects Jest with ESM on NestJS 12", () => {
 		const errors = validateCompatibility(
 			metadata({ nestVersion: "12", moduleFormat: "esm", testRunner: "jest" }, "24")

@@ -1,5 +1,4 @@
 import type { ModuleName } from "./modules";
-import { nodeVersions } from "./node-versions";
 
 export const nestVersions = ["12", "11"] as const;
 export type NestVersion = (typeof nestVersions)[number];
@@ -17,13 +16,6 @@ export const mainTypeLabels: Record<MainType, string> = {
 	node: "Node"
 };
 
-type NodeVersion = (typeof nodeVersions)[number];
-
-export const supportedNodeVersions: Record<NestVersion, readonly NodeVersion[]> = {
-	"11": nodeVersions,
-	"12": ["20", "22", "24"]
-};
-
 export const mainTypeNestVersions: Record<MainType, readonly NestVersion[]> = {
 	fastify: ["11", "12"],
 	express: ["11", "12"],
@@ -33,11 +25,6 @@ export const mainTypeNestVersions: Record<MainType, readonly NestVersion[]> = {
 /** Modules whose generated code or packages only work on some NestJS majors */
 export const moduleNestVersions: Partial<Record<ModuleName, readonly NestVersion[]>> = {
 	"nestjs-prisma": ["11"]
-};
-
-/** Modules that do not run on every supported Node.js version: ESM-only packages need require(esm), absent in 21 */
-export const moduleNodeVersions: Partial<Record<ModuleName, readonly NodeVersion[]>> = {
-	nestwhats: ["20", "22", "23", "24"]
 };
 
 export const mainTypeIncompatibleModules: Partial<Record<MainType, readonly ModuleName[]>> = {
@@ -55,10 +42,9 @@ export interface CompatibilitySelection {
 
 export function isModuleSupported(
 	name: ModuleName,
-	{ nestVersion, nodeVersion, mainType }: CompatibilitySelection
+	{ nestVersion, mainType }: Pick<CompatibilitySelection, "nestVersion" | "mainType">
 ): boolean {
 	if (moduleNestVersions[name]?.includes(nestVersion) === false) return false;
-	if (moduleNodeVersions[name]?.includes(nodeVersion as NodeVersion) === false) return false;
 	return !mainTypeIncompatibleModules[mainType]?.includes(name);
 }
 

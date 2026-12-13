@@ -21,6 +21,14 @@ import {
 } from "../../../constants/packages/index.js";
 import type { MainType } from "../../../constants/platforms.js";
 import { getModuleFormat, getNestVersion } from "./compatibility.js";
+import {
+	CONFIG_NAMESPACES_STATE,
+	type ConfigNamespace,
+	configNamespaceTemplate,
+	LOCAL_CONFIG_SOURCE,
+	TOOLKIT_CONFIG_SOURCE
+} from "./config-namespaces.js";
+import { DOCKER_CONTRIBUTIONS_STATE, type DockerContribution } from "./docker-contributions.js";
 
 export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
 
@@ -210,6 +218,38 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 		if (!assets.includes(include)) {
 			this.setState(NEST_CLI_ASSETS_STATE, [...assets, include]);
 		}
+	}
+
+	/**
+	 * Add `src/config/<name>.config.ts` to a project that has the config module: the variables are validated at startup
+	 * and read with `@Inject(<name>Config.KEY)`. The config plugin registers every namespace in `src/config/index.ts`.
+	 */
+	protected addConfigNamespace(namespace: ConfigNamespace): void {
+		const { name, path, content } = configNamespaceTemplate(namespace, this.configSource);
+		this.createFile(name, path, content);
+		this.setState(CONFIG_NAMESPACES_STATE, [
+			...(this.getState<string[]>(CONFIG_NAMESPACES_STATE) ?? []),
+			namespace.name
+		]);
+	}
+
+	/**
+	 * Declare what this plugin needs from the containers of the project: services, volumes, packages, variables.
+	 * The docker plugin writes Dockerfile and docker-compose.yml with them after all plugins ran; without it they are ignored.
+	 */
+	protected addDocker(contribution: DockerContribution): void {
+		this.setState(DOCKER_CONTRIBUTIONS_STATE, [
+			...(this.getState<DockerContribution[]>(DOCKER_CONTRIBUTIONS_STATE) ?? []),
+			contribution
+		]);
+	}
+
+	/**
+	 * Module the config files import `defineConfig` from. Only the toolkit releases for NestJS 12 have it.
+	 */
+	protected get configSource(): string {
+		const toolkitSource = this.forNestVersion({ "11": LOCAL_CONFIG_SOURCE, "12": TOOLKIT_CONFIG_SOURCE });
+		return this.hasModule("toolkit") ? toolkitSource : LOCAL_CONFIG_SOURCE;
 	}
 
 	/**

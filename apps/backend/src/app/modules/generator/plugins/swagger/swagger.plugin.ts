@@ -1,7 +1,8 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { swaggerTemplates } from "./templates/index.js";
+import { I18N_HEADER_LANGUAGE_STATE } from "../i18n/templates/index.js";
+import { SWAGGER_AUTH_SCHEMES, type SwaggerAuthScheme, swaggerTemplates } from "./templates/index.js";
 
 /**
  * Swagger Plugin - OpenAPI documentation with @nestjs/swagger
@@ -14,7 +15,17 @@ import { swaggerTemplates } from "./templates/index.js";
 	displayName: "Swagger",
 	description: "OpenAPI documentation with ui, json and yaml endpoints",
 	// Runs before the extras: each one is inserted right after the port line, so they end up registered before the docs
-	priority: 300
+	priority: 300,
+	options: {
+		extensions: {
+			multiple: true,
+			optional: true,
+			enablesPlugins: { prefix: "" },
+			values: ["scalar-api-reference"],
+			default: []
+		},
+		auth: { multiple: true, optional: true, values: SWAGGER_AUTH_SCHEMES, default: [] }
+	}
 })
 export class SwaggerPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
@@ -26,7 +37,8 @@ export class SwaggerPlugin extends BasePlugin {
 			mainType: this.mainType,
 			projectName: this.projectName,
 			withConfig: this.withConfig,
-			withI18n: this.hasModule("i18n"),
+			i18nLanguage: this.getState<string>(I18N_HEADER_LANGUAGE_STATE),
+			auth: this.getOption<SwaggerAuthScheme[]>("auth"),
 			withScalar: this.hasModule("scalar-api-reference")
 		});
 

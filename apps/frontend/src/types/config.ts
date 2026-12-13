@@ -1,11 +1,12 @@
 import type { ModuleOptionValues } from "@/constants/module-options";
 import type { MainType, ModuleFormat, NestVersion } from "@/constants/nest-versions";
+import type { NodeVersion } from "@/constants/node-versions";
 
 export interface ConfigStructure {
 	packageJson: {
 		name: string;
 		description: string;
-		nodeVersion: "20" | "21" | "22" | "23" | "24";
+		nodeVersion: NodeVersion;
 	};
 	mainType: MainType;
 	/** Absent in configs saved before NestJS 12 support (NestJS 11, CommonJS) */
