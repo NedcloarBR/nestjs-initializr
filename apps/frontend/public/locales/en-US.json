@@ -75,34 +75,34 @@
 			"dockerMissing": "Needs Docker. Turn on the Docker module to use it.",
 			"unsupported": "Does not work with this combination: NestJS {nestVersion} and {mainType}.",
 			"config": {
-				"description": "Reads .env with types and checks it at startup: if a variable is missing, the application says which one."
+				"description": "Loads the .env variables already with the right types. If one is missing or invalid, the application does not start and shows why."
 			},
 			"swagger": {
-				"description": "Generates a page where you see and try the API routes, plus the document in JSON and YAML."
+				"description": "Creates a page with every route of the API, where you can try each one in the browser."
 			},
 			"necord": {
-				"description": "Creates Discord bots using NestJS decorators for commands and events."
+				"description": "A base to create a Discord bot, with commands and events in the NestJS style."
 			},
 			"nestwhats": {
-				"description": "Creates WhatsApp bots using NestJS decorators to answer messages."
+				"description": "A base to create a WhatsApp bot, with commands and events in the NestJS style."
 			},
 			"graphql": {
-				"description": "Adds a GraphQL API whose schema is generated from your classes, with an example resolver."
+				"description": "Adds a GraphQL API with a working example. The schema is created from your classes."
 			},
 			"husky": {
-				"description": "Runs automatic checks in Git, such as the linter before a commit and the message format."
+				"description": "Checks the code and the message automatically on every commit. Keeps non-standard code out."
 			},
 			"i18n": {
-				"description": "Answers in the language of whoever calls the API, with translations in JSON files."
+				"description": "Lets the API answer in several languages, with the translations in JSON files."
 			},
 			"toolkit": {
-				"description": "Ready-made functions, interceptors and commands from the @nedcloarbr/nestjs-toolkit package."
+				"description": "A package of NestJS utilities: typed configuration, secret key generation and ready-made functions."
 			},
 			"nestjs-prisma": {
-				"description": "Database access with Prisma using the ready-made module of the nestjs-prisma library."
+				"description": "Connects the project to a database with Prisma, using the nestjs-prisma library."
 			},
 			"prisma-standalone": {
-				"description": "Database access with Prisma in a module of your own, as in the NestJS documentation."
+				"description": "Connects the project to a database with Prisma, without an extra library. The connection code stays in your project."
 			},
 			"linterMissing": "Needs a linter. Choose one in Linter and formatter.",
 			"conflictsWith": "Does not work together with {modules}. Turn one off to use the other."
@@ -254,30 +254,30 @@
 		"LinterFormatter": {
 			"biome": {
 				"title": "Biome",
-				"description": "Checks and formats the code with a single, very fast tool. Uses the @nedcloarbr/biome-config rules."
+				"description": "A single tool to find errors and format the code. The fastest of the options."
 			},
 			"eslint-prettier": {
 				"title": "ESLint + Prettier",
-				"description": "ESLint checks and Prettier formats. The best known pair and the NestJS 11 default."
+				"description": "ESLint finds errors and Prettier formats the code. The best known pair and the NestJS 11 default."
 			},
 			"oxlint-prettier": {
 				"title": "Oxlint + Prettier",
-				"description": "Like ESLint + Prettier, but with a much faster linter. The NestJS 12 default."
+				"description": "Oxlint finds errors, much faster than ESLint, and Prettier formats the code. The NestJS 12 default."
 			}
 		},
 		"TestRunner": {
 			"jest": {
 				"title": "Jest",
-				"description": "The best known, with many examples. The NestJS 11 default. Includes unit and e2e tests."
+				"description": "The best known testing tool and the NestJS 11 default. The project comes with example tests."
 			},
 			"vitest": {
 				"title": "Vitest",
-				"description": "Faster and works with ESM. The NestJS 12 default. Includes unit and e2e tests."
+				"description": "A testing tool faster than Jest and the NestJS 12 default. The project comes with example tests."
 			},
 			"jestUnsupportedOnNest12": "On NestJS 12, Jest only works with CommonJS and Node.js 24. Change these options or use Vitest."
 		},
 		"Docker": {
-			"description": "Creates the Dockerfile and docker-compose to run the application and the databases with one command."
+			"description": "Creates the files to run the application and the databases in containers, with a single command."
 		},
 		"Submit": {
 			"project": "Generate project",
