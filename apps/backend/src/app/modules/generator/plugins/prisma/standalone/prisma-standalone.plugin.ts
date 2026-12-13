@@ -1,4 +1,5 @@
 import { type GeneratorContext, Plugin } from "../../../../../common/index.js";
+import { prismaDatabases } from "../databases.js";
 import { PRISMA_OPTIONS, PrismaBasePlugin } from "../prisma-base.js";
 import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templates.js";
 
@@ -8,7 +9,6 @@ import { PrismaStandaloneTemplates } from "./templates/prisma-standalone.templat
 	description: "Prisma ORM integration for database management",
 	priority: 800,
 	conflicts: ["nestjs-prisma"],
-	dependencies: ["docker"],
 	options: PRISMA_OPTIONS
 })
 export class PrismaPlugin extends PrismaBasePlugin {
@@ -17,7 +17,7 @@ export class PrismaPlugin extends PrismaBasePlugin {
 	}
 
 	protected generateTemplates(): void {
-		const templates = PrismaStandaloneTemplates(this.withConfig, this.prismaType);
+		const templates = PrismaStandaloneTemplates(this.withConfig, prismaDatabases[this.prismaType].adapter);
 		this.createFile(templates.module.name, templates.module.path, templates.module.content);
 		this.createFile(templates.service.name, templates.service.path, templates.service.content);
 	}

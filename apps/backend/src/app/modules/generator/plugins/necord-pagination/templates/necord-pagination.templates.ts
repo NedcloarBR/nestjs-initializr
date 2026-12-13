@@ -1,4 +1,3 @@
-import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates/index.js";
 /**
  * Necord Pagination templates - Paginated embeds for Discord bots
  */
@@ -33,38 +32,30 @@ export class NecordPagination implements OnModuleInit {
 `.trim()
 };
 
-export function necordPaginationModuleUpdates(withConfigModule: boolean) {
-	return {
-		importNecordPagination: {
-			replacer: 'import { NecordModule } from "necord";',
-			content: `import { NecordModule } from "necord";
+export const necordPaginationModuleUpdates = {
+	importNecordPagination: {
+		replacer: 'import { NecordModule } from "necord";',
+		content: `import { NecordModule } from "necord";
 import { NecordPaginationModule } from "@necord/pagination";`
-		},
-		importService: {
-			replacer: 'import { NecordCommand } from "./necord.command";',
-			content: `import { NecordCommand } from "./necord.command";
+	},
+	importService: {
+		replacer: 'import { NecordCommand } from "./necord.command";',
+		content: `import { NecordCommand } from "./necord.command";
 import { NecordPagination } from "./necord.pagination";`
-		},
-		providers: {
-			replacer: "providers: [NecordService, NecordCommand",
-			content: "providers: [NecordService, NecordCommand, NecordPagination"
-		},
-		moduleConfig: {
-			content: withConfigModule
-				? `
-    NecordPaginationModule.forRootAsync({
-      inject: [Services.Config],
-      useClass: NecordConfig
-    })`
-				: `
+	},
+	providers: {
+		replacer: "providers: [NecordService, NecordCommand",
+		content: "providers: [NecordService, NecordCommand, NecordPagination"
+	},
+	moduleConfig: {
+		content: `
     NecordPaginationModule.forRoot({
       allowSkip: false,
-			allowTraversal: false,
-			buttonsPosition: "end",
+      allowTraversal: false,
+      buttonsPosition: "end"
     })`
-		}
-	};
-}
+	}
+};
 
 export const necordPaginationCommandUpdates = {
 	addCommand: {
@@ -88,31 +79,5 @@ import { NecordPaginationService } from "@necord/pagination";`
 		replacer: "export class NecordCommand {",
 		content: `export class NecordCommand {
   public constructor(private readonly paginationService: NecordPaginationService) {}`
-	}
-};
-
-export const necordPaginationConfigIntegration = {
-	importString: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
-		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
-import type { NecordPaginationOptions } from "@necord/pagination";`
-	},
-	configFunction: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: "// MoreOptions?",
-		content: `
-    public createNecordPaginationOptions(): NecordPaginationOptions {
-		return {
-			allowSkip: false,
-			allowTraversal: false,
-			buttonsPosition: "end",
-		};
-	}
-
-  // MoreOptions?
-    `
 	}
 };

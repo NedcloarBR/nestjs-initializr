@@ -9,6 +9,7 @@ import type { PackageOverride } from "../../../constants/packages/index.js";
 const PNPM_ALLOW_BUILDS: Record<string, boolean> = {
 	"@prisma/engines": true, // prisma migrate engines
 	prisma: true,
+	"better-sqlite3": true, // native binary, used by the SQLite adapter of Prisma
 	"@swc/core": true, // native binary check (nest swc builder, vitest via unplugin-swc)
 	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
 	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime

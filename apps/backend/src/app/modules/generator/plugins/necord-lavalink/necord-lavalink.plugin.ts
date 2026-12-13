@@ -3,11 +3,11 @@ import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import {
 	lavalinkApplicationYmlTemplate,
+	lavalinkConfigNamespace,
 	lavalinkDockerComposeTemplate,
 	lavalinkDockerfileTemplate,
 	lavalinkListenersTemplate,
 	lavalinkModuleUpdates,
-	necordLavalinkConfigIntegration,
 	playCommandTemplate,
 	pluginsGitkeepTemplate,
 	queryDtoTemplate,
@@ -41,8 +41,12 @@ export class NecordLavalinkPlugin extends BasePlugin {
 		const moduleUpdates = lavalinkModuleUpdates(this.withConfig);
 
 		if (this.withConfig) {
-			this.setupConfigIntegration();
+			this.addConfigNamespace(lavalinkConfigNamespace);
 		}
+
+		this.appendToFile("", ".env", 'DISCORD_LAVALINK_PASSWORD="youshallnotpass"');
+		this.appendToFile("", ".env", 'DISCORD_LAVALINK_HOST="localhost"');
+		this.appendToFile("", ".env", "DISCORD_LAVALINK_PORT=2333");
 
 		this.createFile(lavalinkListenersTemplate.name, lavalinkListenersTemplate.path, lavalinkListenersTemplate.content);
 
@@ -97,16 +101,5 @@ export class NecordLavalinkPlugin extends BasePlugin {
 			importIn: "src/modules/necord/necord.module.ts",
 			importArray: moduleUpdates.moduleConfig.content
 		});
-	}
-
-	private setupConfigIntegration(): void {
-		const { importString, configFunction } = necordLavalinkConfigIntegration;
-
-		this.replaceInFile(importString.path, importString.name, importString.replacer, importString.content);
-		this.replaceInFile(configFunction.path, configFunction.name, configFunction.replacer, configFunction.content);
-
-		this.appendToFile("", ".env", 'DISCORD_LAVALINK_PASSWORD="youshallnotpass"');
-		this.appendToFile("", ".env", 'DISCORD_LAVALINK_HOST="localhost"');
-		this.appendToFile("", ".env", "DISCORD_LAVALINK_PORT=2333");
 	}
 }

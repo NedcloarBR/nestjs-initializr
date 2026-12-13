@@ -1,19 +1,54 @@
+import type { ConfigNamespace } from "../../../core/config-namespaces.js";
+
 /**
  * i18n templates - Generates nestjs-i18n module with translation support
  */
 
-export function i18nModuleTemplate(withConfigModule: boolean) {
+/** State key with the fallback language, set when the project reads the language from a header */
+export const I18N_HEADER_LANGUAGE_STATE = "i18n:headerLanguage";
+
+const translations = {
+	"en-US": "Hello, World!",
+	"pt-BR": "Olá, Mundo!",
+	"es-ES": "¡Hola, Mundo!",
+	"fr-FR": "Bonjour, le monde !",
+	"de-DE": "Hallo, Welt!",
+	"it-IT": "Ciao, mondo!",
+	"ja-JP": "こんにちは、世界！",
+	"zh-CN": "你好，世界！"
+} as const;
+
+export type I18nLanguage = keyof typeof translations;
+export const I18N_LANGUAGES = Object.keys(translations) as I18nLanguage[];
+
+const resolvers = {
+	query: { className: "QueryResolver", entry: '{ use: QueryResolver, options: ["lang", "locale", "language"] }' },
+	"accept-language": { className: "AcceptLanguageResolver", entry: "AcceptLanguageResolver" },
+	header: { className: "HeaderResolver", entry: 'new HeaderResolver(["x-lang", "x-locale", "x-language"])' }
+} as const;
+
+export type I18nResolver = keyof typeof resolvers;
+export const I18N_RESOLVERS = Object.keys(resolvers) as I18nResolver[];
+
+interface I18nModuleOptions {
+	withConfigModule: boolean;
+	fallbackLanguage: I18nLanguage;
+	/** Tried in this order */
+	resolvers: I18nResolver[];
+}
+
+export function i18nModuleTemplate({ withConfigModule, fallbackLanguage, resolvers: chosen }: I18nModuleOptions) {
+	const used = I18N_RESOLVERS.filter((name) => chosen.includes(name)).map((name) => resolvers[name]);
+	const resolverList = `resolvers: [${used.map(({ entry }) => entry).join(", ")}]`;
+
 	return {
 		name: "i18n.module.ts",
 		path: "src/modules/i18n",
 		content: `
 import { Module } from "@nestjs/common";
-import { AcceptLanguageResolver, I18nModule, QueryResolver, HeaderResolver } from "nestjs-i18n";
-${
-	withConfigModule
-		? 'import { Services } from "@/constants/services";\nimport type { ConfigService } from "@/modules/config/config.service";\nimport { I18nConfig } from "./i18n.config";'
-		: 'import path from "node:path";'
-}
+import { I18nModule, ${used.map(({ className }) => className).join(", ")} } from "nestjs-i18n";
+import path from "node:path";
+${withConfigModule ? 'import { type AppConfig, appConfig, type I18nConfig, i18nConfig } from "@/config";' : ""}
 
 @Module({
   imports: [
@@ -21,25 +56,23 @@ ${
 			withConfigModule
 				? `forRootAsync({
       imports: [],
-      useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions(),
-      inject: [Services.Config],
-      resolvers: [
-        { use: QueryResolver, options: ["lang", "locale", "language"] },
-        AcceptLanguageResolver,
-        new HeaderResolver(["x-lang", "x-locale", "x-language"]),
-      ],
+      inject: [i18nConfig.KEY, appConfig.KEY],
+      useFactory: (config: I18nConfig, app: AppConfig) => ({
+        fallbackLanguage: config.fallbackLanguage,
+        loaderOptions: {
+          path: path.join(__dirname, "/locales/"),
+          watch: !app.isProduction
+        }
+      }),
+      ${resolverList},
     })`
 				: `forRoot({
-      fallbackLanguage: "en-US",
+      fallbackLanguage: "${fallbackLanguage}",
       loaderOptions: {
         path: path.join(__dirname, "/locales/"),
         watch: true
       },
-      resolvers: [
-        { use: QueryResolver, options: ["lang", "locale", "language"] },
-        AcceptLanguageResolver,
-        new HeaderResolver(["x-lang", "x-locale", "x-language"]),
-      ],
+      ${resolverList},
     })`
 		}
   ]
@@ -49,69 +82,29 @@ export class I18nWrapperModule {}
 	};
 }
 
-export const i18nConfigTemplate = {
-	name: "i18n.config.ts",
-	path: "src/modules/i18n",
-	content: `
-import { Injectable, Inject } from "@nestjs/common";
-import { ConfigService } from "@/modules/config/config.service";
-import { Services } from "@/constants/services";
-import type {
-  I18nOptionsFactory,
-  I18nOptionsWithoutResolvers,
-} from "nestjs-i18n";
-import path from "node:path";
-
-@Injectable()
-export class I18nConfig implements I18nOptionsFactory {
-  public constructor(@Inject(Services.Config) private config: ConfigService) {}
-
-  public createI18nOptions(): I18nOptionsWithoutResolvers {
-    return {
-      fallbackLanguage: this.config.get("I18N_FALLBACK_LANGUAGE"),
-      loaderOptions: {
-        path: path.join(__dirname, "/locales/"),
-        watch: true,
-      },
-    };
-  }
-}
-`.trim()
-};
-
-export const i18nEnvDtoTemplate = {
-	name: "i18n-env.dto.ts",
-	path: "src/modules/i18n/dtos",
-	content: `
-import { registerAs } from "@nestjs/config";
-import { IsString, IsNotEmpty } from "class-validator";
-import validateConfig from "@/modules/config/config.validator";
-
-export class I18nEnvDTO {
-  @IsString()
-  @IsNotEmpty()
-  public readonly I18N_FALLBACK_LANGUAGE!: string;
-}
-
-export default registerAs("i18n_env", () => {
-  validateConfig(process.env, I18nEnvDTO);
-
-  return {
-    I18N_FALLBACK_LANGUAGE: process.env.I18N_FALLBACK_LANGUAGE || "en-US",
-  };
+export const i18nConfigNamespace = (
+	languages: readonly I18nLanguage[],
+	fallbackLanguage: I18nLanguage
+): ConfigNamespace => ({
+	name: "i18n",
+	validators: ["IsIn", "IsOptional"],
+	declarations: `
+export const SUPPORTED_LANGUAGES = [${languages.map((language) => `"${language}"`).join(", ")}] as const;
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+`,
+	environment: `
+  @IsOptional()
+  @IsIn(SUPPORTED_LANGUAGES)
+  public I18N_FALLBACK_LANGUAGE?: SupportedLanguage;
+`,
+	config: `fallbackLanguage: env.I18N_FALLBACK_LANGUAGE ?? "${fallbackLanguage}"`
 });
-`.trim()
-};
 
-export const translationTemplate = {
+export const translationTemplate = (language: I18nLanguage) => ({
 	name: "service.json",
-	path: "src/modules/i18n/locales/en-US",
-	content: `
-{
-  "hello": "Hello, World!"
-}
-`.trim()
-};
+	path: `src/modules/i18n/locales/${language}`,
+	content: JSON.stringify({ hello: translations[language] }, null, 2)
+});
 
 export const i18nFileUpdates = {
 	appServiceImport: {
@@ -125,32 +118,5 @@ export const i18nFileUpdates = {
 	appServiceMethod: {
 		replacer: 'return "Hello World!";',
 		content: 'return this.i18n.t("service.hello", { lang: I18nContext.current().lang });'
-	}
-};
-
-// Config module integration updates
-export const i18nConfigIntegration = {
-	dotenv: {
-		content: "I18N_FALLBACK_LANGUAGE=en-US"
-	},
-	indexDTs: {
-		replacer: "GLOBAL_PREFIX: string;",
-		content: "GLOBAL_PREFIX: string;\n    I18N_FALLBACK_LANGUAGE: string;"
-	},
-	configModuleImport: {
-		replacer: 'import EnvConfig from "./dtos/env.dto"',
-		content: 'import EnvConfig from "./dtos/env.dto";\nimport I18nEnvDTO from "@/modules/i18n/dtos/i18n-env.dto";'
-	},
-	configModuleLoad: {
-		replacer: "load: [EnvConfig",
-		content: "load: [EnvConfig, I18nEnvDTO"
-	},
-	configServiceImport: {
-		replacer: 'import { EnvDTO } from "./dtos/env.dto";',
-		content: 'import { EnvDTO } from "./dtos/env.dto";\nimport { I18nEnvDTO } from "@/modules/i18n/dtos/i18n-env.dto";'
-	},
-	configServiceType: {
-		replacer: "InstanceType<typeof EnvDTO>",
-		content: "InstanceType<typeof EnvDTO> & InstanceType<typeof I18nEnvDTO>"
 	}
 };

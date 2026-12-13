@@ -1,22 +1,30 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { configMainTemplate, configTemplates, dotenvTemplate } from "./templates/index.js";
+import { CONFIG_NAMESPACES_STATE, LOCAL_CONFIG_SOURCE } from "../../core/config-namespaces.js";
+import {
+	appConfigNamespace,
+	configAppModuleUpdates,
+	configIndexTemplate,
+	configMainTemplate,
+	defineConfigTemplate,
+	dotenvTemplate
+} from "./templates/index.js";
 
 /**
- * Config Plugin - Generates the NestJS configuration module
+ * Config Plugin - Generates the typed and validated configuration of the project
  *
  * This plugin creates:
- * - src/modules/config/ (module, service, validator, dtos)
- * - src/constants/services.ts
- * - src/types/index.d.ts (ProcessEnv types)
+ * - src/config/app.config.ts, the first namespace; other plugins add theirs with `addConfigNamespace()`
+ * - src/config/index.ts, which registers every namespace
+ * - src/config/define-config.ts, when the project does not use the helpers of the toolkit
+ * - ConfigModule.forRoot() in app.module.ts and the config-aware main.ts
  * - .env file
- * - Updates main.ts to use ConfigService
  */
 @Plugin({
 	name: "config",
 	displayName: "Config Module",
-	description: "Configuration module with @nestjs/config, environment validation, and typed config service",
+	description: "Typed configuration namespaces with @nestjs/config, validated at startup",
 	priority: 900
 })
 export class ConfigPlugin extends BasePlugin {
@@ -25,11 +33,10 @@ export class ConfigPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		for (const template of configTemplates) {
-			this.createFile(template.name, template.path, template.content);
+		this.addConfigNamespace(appConfigNamespace);
+		if (this.configSource === LOCAL_CONFIG_SOURCE) {
+			this.createFile(defineConfigTemplate.name, defineConfigTemplate.path, defineConfigTemplate.content);
 		}
-
-		this.replaceInFile("src/constants", "services.ts", "});", `  Config: Symbol("CONFIG_SERVICE"),\n});`);
 
 		this.appendToFile(dotenvTemplate.path, dotenvTemplate.name, dotenvTemplate.content);
 
@@ -40,13 +47,15 @@ export class ConfigPlugin extends BasePlugin {
 		this.addPkg("class-validator");
 		this.addPkg("class-transformer");
 
-		this.setConstants({
-			token: "Services.Config",
-			import: "ConfigModuleWrapper",
-			export: 'export { ConfigModuleWrapper } from "./config/config.module";',
-			importArray: "ConfigModuleWrapper",
-			inject: "@Inject(Services.Config) private readonly configService: ConfigService,",
-			importIn: "src/app.module.ts"
-		});
+		const { import: imports, module } = configAppModuleUpdates;
+		this.replaceInFile("src", "app.module.ts", imports.replacer, imports.content);
+		this.setConstants({ importArray: module, importIn: "src/app.module.ts" });
+	}
+
+	/** The index lists the namespaces of every plugin, so it is only written after all of them ran */
+	protected onAfterGenerate(): void {
+		const namespaces = this.getState<string[]>(CONFIG_NAMESPACES_STATE) ?? [];
+		const index = configIndexTemplate(namespaces, this.configSource);
+		this.ctx.files.set(`${index.path}/${index.name}`, index);
 	}
 }

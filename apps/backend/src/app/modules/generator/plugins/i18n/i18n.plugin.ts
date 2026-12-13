@@ -2,9 +2,12 @@ import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import {
-	i18nConfigIntegration,
-	i18nConfigTemplate,
-	i18nEnvDtoTemplate,
+	I18N_HEADER_LANGUAGE_STATE,
+	I18N_LANGUAGES,
+	I18N_RESOLVERS,
+	type I18nLanguage,
+	type I18nResolver,
+	i18nConfigNamespace,
 	i18nFileUpdates,
 	i18nModuleTemplate,
 	translationTemplate
@@ -15,21 +18,24 @@ import {
  *
  * This plugin creates:
  * - src/modules/i18n/i18n.module.ts (I18nWrapperModule)
- * - src/modules/i18n/locales/en-US/service.json (example translations)
+ * - src/modules/i18n/locales/<language>/service.json (example translations)
  * - Updates nest-cli.json with i18n assets
  * - Updates app.service.ts to use I18nService
  *
  * When config module is enabled:
- * - src/modules/i18n/i18n.config.ts (async config factory)
- * - src/modules/i18n/dtos/i18n-env.dto.ts (env validation)
+ * - src/config/i18n.config.ts (validated I18N_FALLBACK_LANGUAGE)
  * - Updates .env with I18N_FALLBACK_LANGUAGE
- * - Updates config module with i18n integration
  */
 @Plugin({
 	name: "i18n",
 	displayName: "i18n",
 	description: "Internationalization with nestjs-i18n for multi-language support",
-	priority: 400
+	priority: 400,
+	options: {
+		languages: { multiple: true, values: I18N_LANGUAGES, default: ["en-US"] },
+		fallbackLanguage: { values: I18N_LANGUAGES, default: "en-US" },
+		resolvers: { multiple: true, values: I18N_RESOLVERS, default: I18N_RESOLVERS }
+	}
 })
 export class I18nPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
@@ -37,11 +43,18 @@ export class I18nPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const moduleTemplate = i18nModuleTemplate(this.withConfig);
+		const fallbackLanguage = this.getOption<I18nLanguage>("fallbackLanguage");
+		const resolvers = this.getOption<I18nResolver[]>("resolvers");
+		const languages = new Set([fallbackLanguage, ...this.getOption<I18nLanguage[]>("languages")]);
+		if (resolvers.includes("header")) this.setState(I18N_HEADER_LANGUAGE_STATE, fallbackLanguage);
+
+		const moduleTemplate = i18nModuleTemplate({ withConfigModule: this.withConfig, fallbackLanguage, resolvers });
 		this.createFile(moduleTemplate.name, moduleTemplate.path, moduleTemplate.content);
 
-		this.createFile(translationTemplate.name, translationTemplate.path, translationTemplate.content);
-
+		for (const language of languages) {
+			const translation = translationTemplate(language);
+			this.createFile(translation.name, translation.path, translation.content);
+		}
 		this.addAsset("modules/i18n/locales/**/*");
 
 		this.replaceInFile(
@@ -64,7 +77,8 @@ export class I18nPlugin extends BasePlugin {
 		);
 
 		if (this.withConfig) {
-			this.setupConfigIntegration();
+			this.addConfigNamespace(i18nConfigNamespace([...languages], fallbackLanguage));
+			this.appendToFile("", ".env", `\nI18N_FALLBACK_LANGUAGE=${fallbackLanguage}`);
 		}
 
 		this.addPkg("nestjs-i18n");
@@ -75,45 +89,5 @@ export class I18nPlugin extends BasePlugin {
 			importArray: "I18nWrapperModule",
 			importIn: "src/app.module.ts"
 		});
-	}
-
-	private setupConfigIntegration(): void {
-		this.createFile(i18nConfigTemplate.name, i18nConfigTemplate.path, i18nConfigTemplate.content);
-		this.createFile(i18nEnvDtoTemplate.name, i18nEnvDtoTemplate.path, i18nEnvDtoTemplate.content);
-
-		this.appendToFile("", ".env", `\n${i18nConfigIntegration.dotenv.content}`);
-
-		this.replaceInFile(
-			"src/types",
-			"index.d.ts",
-			i18nConfigIntegration.indexDTs.replacer,
-			i18nConfigIntegration.indexDTs.content
-		);
-
-		this.replaceInFile(
-			"src/modules/config",
-			"config.module.ts",
-			i18nConfigIntegration.configModuleImport.replacer,
-			i18nConfigIntegration.configModuleImport.content
-		);
-		this.replaceInFile(
-			"src/modules/config",
-			"config.module.ts",
-			i18nConfigIntegration.configModuleLoad.replacer,
-			i18nConfigIntegration.configModuleLoad.content
-		);
-
-		this.replaceInFile(
-			"src/modules/config",
-			"config.service.ts",
-			i18nConfigIntegration.configServiceImport.replacer,
-			i18nConfigIntegration.configServiceImport.content
-		);
-		this.replaceInFile(
-			"src/modules/config",
-			"config.service.ts",
-			i18nConfigIntegration.configServiceType.replacer,
-			i18nConfigIntegration.configServiceType.content
-		);
 	}
 }

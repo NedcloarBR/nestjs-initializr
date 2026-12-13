@@ -23,6 +23,7 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		"@nestjs/swagger": "^12.1.3",
 		"@nestjs/graphql": "^14.2.2",
 		"@nestjs/apollo": "^14.2.2",
+		"@nestjs/mercurius": "^14.2.2",
 		"class-validator": "^0.15.1",
 		"@fastify/helmet": "^13.2.0",
 		helmet: "^8.3.0",
@@ -61,6 +62,7 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
 		husky: "^9.1.7",
 		"@commitlint/cli": "^20.5.3",
 		"@commitlint/config-angular": "^20.5.3",
+		"@commitlint/config-conventional": "^20.5.3",
 		"lint-staged": "^16.4.0",
 		prisma: "^7.10.1",
 		"@types/pg": "^8.23.1"
@@ -100,6 +102,7 @@ export const VERSION_CAPS: Partial<Record<PackageKey, string>> = {
 	"@vitest/coverage-v8": DROPS_NODE_20,
 	"@commitlint/cli": DROPS_NODE_20,
 	"@commitlint/config-angular": DROPS_NODE_20,
+	"@commitlint/config-conventional": DROPS_NODE_20,
 	"lint-staged": DROPS_NODE_20,
 	graphql: DROPS_NODE_20,
 	eslint: ESLINT_10,

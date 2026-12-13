@@ -1,154 +1,149 @@
 import type { StaticTemplate } from "../../../../../../types/index.js";
-
-export const configModuleTemplate: StaticTemplate = {
-	name: "config.module.ts",
-	path: "src/modules/config",
-	content: `
-import { Global, Module } from "@nestjs/common";
-import { ConfigModule as NestConfigModule } from "@nestjs/config";
-import { ConfigService } from "./config.service";
-import EnvConfig from "./dtos/env.dto";
-import { Services } from "../../constants/services";
-
-@Global()
-@Module({
-  imports: [
-    NestConfigModule.forRoot({
-      load: [EnvConfig]
-    })
-  ],
-  providers: [
-    {
-      provide: Services.Config,
-      useClass: ConfigService,
-    }
-  ],
-  exports: [Services.Config],
-})
-export class ConfigModuleWrapper {}
-`.trim()
-};
-
-export const configServiceTemplate: StaticTemplate = {
-	name: "config.service.ts",
-	path: "src/modules/config",
-	content: `
-import { Injectable } from "@nestjs/common";
-import { ConfigService as NestConfigService } from "@nestjs/config";
-import { EnvDTO } from "./dtos/env.dto";
-
-export type ConfigSchema = InstanceType<typeof EnvDTO>;
-
-@Injectable()
-export class ConfigService {
-  public constructor(
-    private readonly nestConfigService: NestConfigService<ConfigSchema>
-  ) {}
-
-  public get<K extends keyof ConfigSchema>(value: K): ConfigSchema[K] {
-    return this.nestConfigService.get<ConfigSchema[K]>(value);
-  }
-}
-`.trim()
-};
-
-export const configValidatorTemplate: StaticTemplate = {
-	name: "config.validator.ts",
-	path: "src/modules/config",
-	content: `
-import { plainToClass } from "class-transformer";
-import { validateSync } from "class-validator";
-import type { ClassConstructor } from "class-transformer";
-
-function validateConfig<T extends object>(
-  config: Record<string, unknown>,
-  dtoClass: ClassConstructor<T>,
-) {
-  const validatedConfig = plainToClass(dtoClass, config, {
-    enableImplicitConversion: true,
-  });
-  const errors = validateSync(validatedConfig, {
-    skipMissingProperties: false,
-  });
-
-  if (errors.length > 0) {
-    throw new Error(errors.toString());
-  }
-  return validatedConfig;
-}
-
-export default validateConfig;
-`.trim()
-};
-
-export const envDtoTemplate: StaticTemplate = {
-	name: "env.dto.ts",
-	path: "src/modules/config/dtos",
-	content: `
-import { registerAs } from "@nestjs/config";
 import {
-  IsNumber,
-  IsString,
-  IsNotEmpty,
-  IsOptional,
-  IsEnum,
-  Min,
-  Max,
-} from "class-validator";
-import validateConfig from "../config.validator";
+	type ConfigNamespace,
+	configNames,
+	LOCAL_CONFIG_SOURCE,
+	TOOLKIT_CONFIG_SOURCE
+} from "../../../core/config-namespaces.js";
 
-enum Environment {
-  Development = "development",
-  Production = "production",
-  Test = "test",
+export const appConfigNamespace: ConfigNamespace = {
+	name: "app",
+	validators: ["IsEnum", "IsOptional", "IsPort", "IsString"],
+	declarations: `
+export enum NodeEnvironment {
+  DEVELOPMENT = "development",
+  PRODUCTION = "production",
+  TEST = "test"
 }
-
-export class EnvDTO {
-  @IsEnum(Environment)
+`,
+	environment: `
   @IsOptional()
-  public readonly NODE_ENV?: Environment;
+  @IsEnum(NodeEnvironment)
+  public NODE_ENV?: NodeEnvironment;
 
-  @IsNumber()
-  @Min(0)
-  @Max(65535)
-  @IsNotEmpty()
-  public readonly PORT!: number;
+  @IsPort()
+  public PORT!: string;
 
   @IsString()
-  @IsNotEmpty()
-  public readonly GLOBAL_PREFIX!: string;
-}
-
-export default registerAs("env", () => {
-  validateConfig(process.env, EnvDTO);
-
-  return {
-    NODE_ENV: process.env.NODE_ENV as Environment || Environment.Development,
-    PORT: Number(process.env.PORT),
-    GLOBAL_PREFIX: process.env.GLOBAL_PREFIX || "",
-  };
-});
-`.trim()
+  public GLOBAL_PREFIX!: string;
+`,
+	config: `
+  nodeEnv: env.NODE_ENV ?? NodeEnvironment.DEVELOPMENT,
+  isProduction: env.NODE_ENV === NodeEnvironment.PRODUCTION,
+  port: Number(env.PORT),
+  prefix: env.GLOBAL_PREFIX
+`
 };
 
-export const envTypesTemplate: StaticTemplate = {
-	name: "index.d.ts",
-	path: "src/types",
+/** Same `defineConfig`/`defineEnv` as the toolkit, for projects that do not install it */
+export const defineConfigTemplate: StaticTemplate = {
+	name: "define-config.ts",
+	path: "src/config",
 	content: `
-declare namespace NodeJS {
-  interface ProcessEnv {
-    NODE_ENV?: "development" | "production" | "test";
-    PORT: number;
-    GLOBAL_PREFIX: string;
-  }
+import { type ConfigObject, registerAs } from "@nestjs/config";
+import { type ClassConstructor, plainToInstance } from "class-transformer";
+import { validateSync } from "class-validator";
+
+interface ConfigBinding<TEnv extends object = object> {
+  namespace: string;
+  schema: ClassConstructor<TEnv>;
+  env?: TEnv;
+}
+
+const bindings = new WeakMap<object, ConfigBinding>();
+
+export type InferConfig<TFactory extends (...args: never[]) => unknown> = ReturnType<TFactory>;
+
+function validate<TEnv extends object>({ namespace, schema }: ConfigBinding<TEnv>, source: Record<string, unknown>) {
+  const env = plainToInstance(schema, source, { enableImplicitConversion: true });
+  const errors = validateSync(env).flatMap(({ constraints = {} }) =>
+    Object.values(constraints).map((message) => \`[\${namespace}] \${message}\`)
+  );
+  return { env, errors };
+}
+
+function assertValid(errors: string[]): void {
+  if (errors.length > 0) throw new Error(\`Invalid environment variables:\\n- \${errors.join("\\n- ")}\`);
+}
+
+/** Registers the config named after its file, built from the variables that \`schema\` validates */
+export function defineConfig<TEnv extends object, TConfig extends ConfigObject>(
+  file: string,
+  schema: ClassConstructor<TEnv>,
+  factory: (env: TEnv) => TConfig
+) {
+  const binding: ConfigBinding<TEnv> = { namespace: file.replace(/\\.config\\.ts$/, ""), schema };
+  const config = registerAs(binding.namespace, (): TConfig => {
+    if (binding.env) return factory(binding.env);
+    const { env, errors } = validate(binding, process.env);
+    assertValid(errors);
+    return factory(env);
+  });
+  bindings.set(config, binding);
+  return config;
+}
+
+/** \`validate\` of ConfigModule.forRoot(): checks the variables of every config and reports all the problems at once */
+export function defineEnv({ namespaces }: { namespaces: Record<string, object> }) {
+  return (source: Record<string, unknown>): Record<string, unknown> => {
+    const problems: string[] = [];
+    for (const config of Object.values(namespaces)) {
+      const binding = bindings.get(config);
+      if (!binding) continue;
+      const { env, errors } = validate(binding, source);
+      binding.env = env;
+      problems.push(...errors);
+    }
+    assertValid(problems);
+    return source;
+  };
 }
 `.trim()
 };
 
-export const configTemplates: StaticTemplate[] = [
-	configModuleTemplate,
-	configServiceTemplate,
-	configValidatorTemplate,
-	envDtoTemplate,
-	envTypesTemplate
-];
+export function configIndexTemplate(namespaces: readonly string[], source: string): StaticTemplate {
+	const configs = [...namespaces].sort().map((name) => ({ name, ...configNames(name) }));
+	const fromToolkit = source === TOOLKIT_CONFIG_SOURCE;
+	const helpers = `import { defineEnv${fromToolkit ? ", type InferAppConfig" : ""} } from "${source}";`;
+	const imports = configs.map(({ constant, file }) => `import { ${constant} } from "./${file}";`);
+	const entries = configs.map(({ name, constant }) => `  ${name.includes("-") ? `"${name}"` : name}: ${constant}`);
+	const exported: Record<string, string[]> = { app: ["NodeEnvironment"] };
+
+	return {
+		name: "index.ts",
+		path: "src/config",
+		content: `
+${(source === LOCAL_CONFIG_SOURCE ? [...imports, helpers] : [helpers, ...imports]).join("\n")}
+
+const namespaces = {
+${entries.join(",\n")}
+};
+
+export const configLoad = Object.values(namespaces);
+export const configValidate = defineEnv({ namespaces });
+${fromToolkit ? "\nexport type AppEnv = InferAppConfig<typeof configValidate>;\n" : ""}
+${configs
+	.map(
+		({ name, type, constant, file }) =>
+			`export { ${[`type ${type}`, constant, ...(exported[name] ?? [])].join(", ")} } from "./${file}";`
+	)
+	.join("\n")}
+`.trim()
+	};
+}
+
+/** Applied to app.module.ts; the module itself is added to the `imports` array through the plugin constants */
+export const configAppModuleUpdates = {
+	import: {
+		replacer: 'import { Module } from "@nestjs/common";',
+		content: `import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
+import { configLoad, configValidate } from "./config";`
+	},
+	module: `ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      load: configLoad,
+      validate: configValidate
+    })`
+};

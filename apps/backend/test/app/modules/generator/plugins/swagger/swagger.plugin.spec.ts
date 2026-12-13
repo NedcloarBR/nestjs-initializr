@@ -4,6 +4,7 @@ import { configMainTemplate } from "../../../../../../src/app/modules/generator/
 import { mainTemplate } from "../../../../../../src/app/modules/generator/plugins/core/templates/main.template.js";
 import { ScalarApiReferencePlugin } from "../../../../../../src/app/modules/generator/plugins/scalar-api-reference/scalar-api-reference.plugin.js";
 import { SwaggerPlugin } from "../../../../../../src/app/modules/generator/plugins/swagger/swagger.plugin.js";
+import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("SwaggerPlugin", () => {
@@ -40,8 +41,24 @@ describe("SwaggerPlugin", () => {
 		expect((await generate({ modules: ["swagger", "scalar-api-reference"] })).setup).toContain("docs/reference");
 	});
 
-	it("documents the language header when i18n is selected", async () => {
-		expect((await generate({ modules: ["swagger", "i18n"] })).setup).toContain('name: "x-lang"');
+	it("documents the language header only when i18n reads the language from it", async () => {
+		const setupFor = async (resolvers: string[]) => {
+			const moduleOptions = { i18n: { resolvers, fallbackLanguage: "pt-BR" } };
+			return (await generateProject({ modules: ["swagger", "i18n"], moduleOptions })).file("src/lib/swagger.ts");
+		};
+
+		expect(await setupFor(["header"])).toContain('name: "x-lang"');
+		expect(await setupFor(["header"])).toContain("pt-BR");
+		expect(await setupFor(["query"])).not.toContain("x-lang");
+	});
+
+	it.each([
+		["bearer", "addBearerAuth("],
+		["basic", "addBasicAuth("],
+		["api-key", "addApiKey("]
+	])("documents the %s authentication scheme only when chosen", async (scheme, call) => {
+		expect((await generate({ moduleOptions: { swagger: { auth: [scheme] } } })).setup).toContain(call);
+		expect((await generate({})).setup).not.toContain(call);
 	});
 });
 

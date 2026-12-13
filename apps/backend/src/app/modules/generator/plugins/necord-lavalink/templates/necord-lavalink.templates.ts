@@ -1,4 +1,5 @@
-import { NECORD_CONFIG_IMPORT_ANCHOR } from "../../necord/templates/index.js";
+import type { ConfigNamespace } from "../../../core/config-namespaces.js";
+
 /**
  * Necord Lavalink templates - Music player integration for Discord bots
  */
@@ -273,16 +274,16 @@ import { LavalinkListenersService } from "./lavalink-listeners.service";`
 			content: withConfigModule
 				? `
     NecordLavalinkModule.forRootAsync({
-      inject: [Services.Config],
-      useClass: NecordConfig
+      inject: [lavalinkConfig.KEY],
+      useFactory: (config: LavalinkConfig) => ({ nodes: [config] })
     })`
 				: `
     NecordLavalinkModule.forRoot({
       nodes: [
 				{
-					authorization: process.env.LAVALINK_PASSWORD,
-					host: process.env.LAVALINK_HOST,
-					port: Number(process.env.LAVALINK_PORT),
+					authorization: process.env.DISCORD_LAVALINK_PASSWORD,
+					host: process.env.DISCORD_LAVALINK_HOST,
+					port: Number(process.env.DISCORD_LAVALINK_PORT),
 				},
 			],
     })
@@ -291,32 +292,24 @@ import { LavalinkListenersService } from "./lavalink-listeners.service";`
 	};
 }
 
-export const necordLavalinkConfigIntegration = {
-	importString: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: NECORD_CONFIG_IMPORT_ANCHOR,
-		content: `${NECORD_CONFIG_IMPORT_ANCHOR}
-import type { NecordLavalinkModuleOptions } from "@necord/lavalink";`
-	},
-	configFunction: {
-		path: "src/modules/necord",
-		name: "necord.config.ts",
-		replacer: "// MoreOptions?",
-		content: `
-    public createNecordLavalinkOptions(): NecordLavalinkModuleOptions {
-		return {
-			nodes: [
-				{
-					authorization: process.env.DISCORD_LAVALINK_PASSWORD,
-					host: process.env.DISCORD_LAVALINK_HOST,
-					port: Number(process.env.DISCORD_LAVALINK_PORT),
-				},
-			],
-		};
-	}
+export const lavalinkConfigNamespace: ConfigNamespace = {
+	name: "lavalink",
+	validators: ["IsNotEmpty", "IsPort", "IsString"],
+	environment: `
+  @IsString()
+  @IsNotEmpty()
+  public DISCORD_LAVALINK_PASSWORD!: string;
 
-  // MoreOptions?
-    `
-	}
+  @IsString()
+  @IsNotEmpty()
+  public DISCORD_LAVALINK_HOST!: string;
+
+  @IsPort()
+  public DISCORD_LAVALINK_PORT!: string;
+`,
+	config: `
+  authorization: env.DISCORD_LAVALINK_PASSWORD,
+  host: env.DISCORD_LAVALINK_HOST,
+  port: Number(env.DISCORD_LAVALINK_PORT)
+`
 };

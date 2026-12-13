@@ -66,14 +66,6 @@ describe("ConfigPlugin", () => {
 			expect(pkgNames).toContain("class-transformer");
 		});
 
-		it("adds a file update targeting services.ts", async () => {
-			const ctx = makeContext({ modules: ["config"] });
-			const result = await plugin.generate(ctx);
-
-			const updates = result.fileUpdates.filter((u) => u.fileName === "services.ts");
-			expect(updates.length).toBeGreaterThan(0);
-		});
-
 		it("adds a file update appending to .env", async () => {
 			const ctx = makeContext({ modules: ["config"] });
 			const result = await plugin.generate(ctx);
@@ -82,12 +74,12 @@ describe("ConfigPlugin", () => {
 			expect(envUpdates.length).toBeGreaterThan(0);
 		});
 
-		it("sets constants with ConfigModuleWrapper as import", async () => {
+		it("registers the global ConfigModule with the generated configs", async () => {
 			const ctx = makeContext({ modules: ["config"] });
 			const result = await plugin.generate(ctx);
 
-			expect(result.constants?.import).toBe("ConfigModuleWrapper");
-			expect(result.constants?.importArray).toBe("ConfigModuleWrapper");
+			expect(result.constants?.importArray).toContain("ConfigModule.forRoot({");
+			expect(result.constants?.importArray).toContain("validate: configValidate");
 		});
 
 		it("sets constants importIn pointing to app.module.ts", async () => {

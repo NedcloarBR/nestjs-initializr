@@ -18,7 +18,7 @@ import { resolveSecrets } from "./core/env-secrets.js";
 import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
-import { enableOptionPlugins, validateModuleOptions } from "./core/module-options.js";
+import { enableOptionPlugins, validateChoiceRequirements, validateModuleOptions } from "./core/module-options.js";
 import { getPackageJsonOverrides, getPackageManagerFiles } from "./core/package-manager-files.js";
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
 
@@ -56,6 +56,11 @@ export class PluginGeneratorService {
 		const selectionErrors = [...validateCompatibility(selection), ...validateModuleOptions(selection.moduleOptions)];
 		if (selectionErrors.length > 0) {
 			throw new BadRequestException(selectionErrors);
+		}
+
+		const requirementErrors = validateChoiceRequirements(selection);
+		if (requirementErrors.length > 0) {
+			throw new BadRequestException(requirementErrors);
 		}
 
 		const metadata = enableOptionPlugins(selection);

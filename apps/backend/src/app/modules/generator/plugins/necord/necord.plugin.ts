@@ -2,10 +2,9 @@ import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import {
+	discordConfigNamespace,
+	NECORD_INTENTS,
 	necordCommandTemplate,
-	necordConfigIntegration,
-	necordConfigTemplate,
-	necordEnvDtoTemplate,
 	necordFileUpdates,
 	necordModuleTemplate,
 	necordServiceTemplate
@@ -21,8 +20,7 @@ import {
  * - Updates .env with Discord tokens
  *
  * When config module is enabled:
- * - src/modules/necord/necord.config.ts (async config factory)
- * - src/modules/necord/dtos/discord-env.dto.ts (env validation)
+ * - src/config/discord.config.ts (validated tokens)
  */
 @Plugin({
 	name: "necord",
@@ -36,6 +34,12 @@ import {
 			enablesPlugins: true,
 			values: ["localization", "pagination", "lavalink"],
 			default: []
+		},
+		intents: {
+			multiple: true,
+			optional: true,
+			values: NECORD_INTENTS,
+			default: ["Guilds", "GuildMembers", "GuildMessages", "DirectMessages", "MessageContent"]
 		}
 	}
 })
@@ -45,7 +49,7 @@ export class NecordPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const moduleTemplate = necordModuleTemplate(this.withConfig);
+		const moduleTemplate = necordModuleTemplate(this.withConfig, this.intents, this.hasModule("necord-lavalink"));
 		this.createFile(moduleTemplate.name, moduleTemplate.path, moduleTemplate.content);
 
 		this.createFile(necordServiceTemplate.name, necordServiceTemplate.path, necordServiceTemplate.content);
@@ -54,7 +58,7 @@ export class NecordPlugin extends BasePlugin {
 		this.appendToFile("", ".env", `\n${necordFileUpdates.dotenv.content}`);
 
 		if (this.withConfig) {
-			this.setupConfigIntegration();
+			this.addConfigNamespace(discordConfigNamespace(this.hasModule("necord-localization")));
 		}
 
 		this.addPkg("necord");
@@ -68,41 +72,9 @@ export class NecordPlugin extends BasePlugin {
 		});
 	}
 
-	private setupConfigIntegration(): void {
-		this.createFile(necordConfigTemplate.name, necordConfigTemplate.path, necordConfigTemplate.content);
-		this.createFile(necordEnvDtoTemplate.name, necordEnvDtoTemplate.path, necordEnvDtoTemplate.content);
-
-		this.replaceInFile(
-			"src/types",
-			"index.d.ts",
-			necordConfigIntegration.indexDTs.replacer,
-			necordConfigIntegration.indexDTs.content
-		);
-
-		this.replaceInFile(
-			"src/modules/config",
-			"config.module.ts",
-			necordConfigIntegration.configModuleImport.replacer,
-			necordConfigIntegration.configModuleImport.content
-		);
-		this.replaceInFile(
-			"src/modules/config",
-			"config.module.ts",
-			necordConfigIntegration.configModuleLoad.replacer,
-			necordConfigIntegration.configModuleLoad.content
-		);
-
-		this.replaceInFile(
-			"src/modules/config",
-			"config.service.ts",
-			necordConfigIntegration.configServiceImport.replacer,
-			necordConfigIntegration.configServiceImport.content
-		);
-		this.replaceInFile(
-			"src/modules/config",
-			"config.service.ts",
-			necordConfigIntegration.configServiceType.replacer,
-			necordConfigIntegration.configServiceType.content
-		);
+	private get intents(): string[] {
+		const intents = this.getOption<string[]>("intents");
+		// Lavalink only plays after Discord reports the voice channel of the bot
+		return this.hasModule("necord-lavalink") ? [...new Set([...intents, "GuildVoiceStates"])] : intents;
 	}
 }

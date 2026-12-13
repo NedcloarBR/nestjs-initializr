@@ -40,7 +40,7 @@ datasource db {
 		dotenv: {
 			content: database.env.join("\n")
 		},
-		dockerCompose: {
+		dockerCompose: database.docker && {
 			environment: {
 				replacer: "      - NODE_ENV=production",
 				content: `      - NODE_ENV=production\n      - DATABASE_URL=${database.docker.url}`
@@ -55,6 +55,17 @@ datasource db {
 			service: {
 				content: database.docker.compose
 			}
+		},
+		dataVolume: {
+			replacer: "    restart: unless-stopped",
+			// The file lives in the volume, out of reach of a migration run on the host
+			content: `    command: ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/main"]
+    volumes:
+      - app-data:/usr/src/app/${database.dataFolder}
+    restart: unless-stopped
+
+volumes:
+  app-data:`
 		},
 		dockerfile: {
 			install: {

@@ -82,12 +82,11 @@ describe("I18nPlugin", () => {
 	});
 
 	describe("generate() — with config module", () => {
-		it("creates additional config and env DTO files when config is enabled", async () => {
+		it("creates the i18n config when config is enabled", async () => {
 			const ctx = makeContext({ modules: ["config", "i18n"] });
 			const result = await plugin.generate(ctx);
 
-			const names = result.files.map((f) => f.name);
-			expect(names.length).toBeGreaterThan(2);
+			expect(result.files.map((f) => f.name)).toContain("i18n.config.ts");
 		});
 
 		it("adds more file updates when config is enabled", async () => {
@@ -108,14 +107,42 @@ describe("I18nPlugin", () => {
 			expect(envUpdates.length).toBeGreaterThan(0);
 		});
 
-		it("builds the options with a factory injecting the config service (nestjs-i18n does not register useClass)", async () => {
+		it("builds the options with a factory injecting the config (nestjs-i18n does not register useClass)", async () => {
 			const ctx = makeContext({ modules: ["config", "i18n"] });
 			const result = await plugin.generate(ctx);
 
 			const module = result.files.find((f) => f.name === "i18n.module.ts")!.content;
 			expect(module).not.toContain("useClass");
-			expect(module).toContain("useFactory: (config: ConfigService) => new I18nConfig(config).createI18nOptions()");
-			expect(module).toContain("inject: [Services.Config]");
+			expect(module).toContain("useFactory: (config: I18nConfig, app: AppConfig) => ({");
+			expect(module).toContain("inject: [i18nConfig.KEY, appConfig.KEY]");
+		});
+	});
+
+	describe("options", () => {
+		const generate = (i18n: Record<string, string | string[]>, modules: ("config" | "i18n")[] = ["i18n"]) =>
+			plugin.generate(makeContext({ modules, moduleOptions: { i18n } }));
+
+		it("writes a translation per language, the fallback included", async () => {
+			const { files } = await generate({ languages: ["pt-BR", "es-ES"], fallbackLanguage: "en-US" });
+			expect(files.filter((f) => f.name === "service.json").map((f) => f.path.split("/").at(-1))).toEqual([
+				"en-US",
+				"pt-BR",
+				"es-ES"
+			]);
+		});
+
+		it("registers only the chosen resolvers, importing nothing else", async () => {
+			const { files } = await generate({ resolvers: ["accept-language"] });
+			const module = files.find((f) => f.name === "i18n.module.ts")!.content;
+			expect(module).toContain("resolvers: [AcceptLanguageResolver]");
+			expect(module).not.toMatch(/QueryResolver|HeaderResolver/);
+		});
+
+		it("only accepts the generated languages as fallback", async () => {
+			const { files } = await generate({ languages: ["pt-BR"], fallbackLanguage: "pt-BR" }, ["config", "i18n"]);
+			const config = files.find((f) => f.name === "i18n.config.ts")!.content;
+			expect(config).toContain('SUPPORTED_LANGUAGES = ["pt-BR"] as const');
+			expect(config).toContain('env.I18N_FALLBACK_LANGUAGE ?? "pt-BR"');
 		});
 	});
 });

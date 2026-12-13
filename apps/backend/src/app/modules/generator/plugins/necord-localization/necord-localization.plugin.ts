@@ -4,7 +4,6 @@ import { BasePlugin } from "../../core/base-plugin.js";
 import {
 	jsonLocaleLoaderTemplate,
 	necordLocalizationCommandUpdates,
-	necordLocalizationConfigIntegration,
 	necordLocalizationModuleUpdates,
 	pingTranslationTemplate
 } from "./templates/index.js";
@@ -85,13 +84,6 @@ export class NecordLocalizationPlugin extends BasePlugin {
 		this.createFile(jsonLocaleLoaderTemplate.name, jsonLocaleLoaderTemplate.path, jsonLocaleLoaderTemplate.content);
 		this.addAsset("common/localization/**/*");
 
-		const { importString, configFunction, envOptions, envValidator } = necordLocalizationConfigIntegration;
-
-		this.replaceInFile(importString.path, importString.name, importString.replacer, importString.content);
-		this.replaceInFile(configFunction.path, configFunction.name, configFunction.replacer, configFunction.content);
-		this.replaceInFile(envOptions.path, envOptions.name, envOptions.replacer, envOptions.content);
-		this.replaceInFile(envValidator.path, envValidator.name, envValidator.replacer, envValidator.content);
-
-		this.appendToFile("", ".env", 'DISCORD_FALLBACK_LOCALE="en_US"');
+		this.appendToFile("", ".env", 'DISCORD_FALLBACK_LOCALE="en-US"');
 	}
 }

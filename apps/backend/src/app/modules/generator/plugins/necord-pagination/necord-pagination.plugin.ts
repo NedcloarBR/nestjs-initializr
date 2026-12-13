@@ -3,7 +3,6 @@ import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import {
 	necordPaginationCommandUpdates,
-	necordPaginationConfigIntegration,
 	necordPaginationModuleUpdates,
 	paginationServiceTemplate
 } from "./templates/index.js";
@@ -31,11 +30,7 @@ export class NecordPaginationPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const moduleUpdates = necordPaginationModuleUpdates(this.withConfig);
-
-		if (this.withConfig) {
-			this.setupConfigIntegration();
-		}
+		const moduleUpdates = necordPaginationModuleUpdates;
 
 		this.createFile(paginationServiceTemplate.name, paginationServiceTemplate.path, paginationServiceTemplate.content);
 
@@ -83,13 +78,5 @@ export class NecordPaginationPlugin extends BasePlugin {
 			importIn: "src/modules/necord/necord.module.ts",
 			importArray: moduleUpdates.moduleConfig.content
 		});
-	}
-
-	private setupConfigIntegration(): void {
-		const { importString, configFunction } = necordPaginationConfigIntegration;
-
-		this.replaceInFile(importString.path, importString.name, importString.replacer, importString.content);
-
-		this.replaceInFile(configFunction.path, configFunction.name, configFunction.replacer, configFunction.content);
 	}
 }

@@ -133,6 +133,14 @@ export const NPM_DEPENDENCIES = {
 		name: "whatsapp-web.js",
 		version: "^1.34.8"
 	},
+	"@nestjs/mercurius": {
+		name: "@nestjs/mercurius",
+		version: "^13.1.0"
+	},
+	mercurius: {
+		name: "mercurius",
+		version: "^16.13.0"
+	},
 	"@nestjs/graphql": {
 		name: "@nestjs/graphql",
 		version: "^13.1.0"
@@ -176,6 +184,18 @@ export const NPM_DEPENDENCIES = {
 	"@prisma/client": {
 		name: "@prisma/client",
 		version: "^7.2.0"
+	},
+	"@prisma/adapter-mariadb": {
+		name: "@prisma/adapter-mariadb",
+		version: "^7.10.1"
+	},
+	"@prisma/adapter-mssql": {
+		name: "@prisma/adapter-mssql",
+		version: "^7.10.1"
+	},
+	"@prisma/adapter-better-sqlite3": {
+		name: "@prisma/adapter-better-sqlite3",
+		version: "^7.10.1"
 	},
 	"@prisma/adapter-pg": {
 		name: "@prisma/adapter-pg",
@@ -339,6 +359,10 @@ export const DEV_NPM_DEPENDENCIES = {
 	},
 	"@commitlint/cli": {
 		name: "@commitlint/cli",
+		version: "^19.8.0"
+	},
+	"@commitlint/config-conventional": {
+		name: "@commitlint/config-conventional",
 		version: "^19.8.0"
 	},
 	"@commitlint/config-angular": {
