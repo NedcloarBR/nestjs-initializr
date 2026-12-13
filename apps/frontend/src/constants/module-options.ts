@@ -11,17 +11,15 @@ export interface ModuleOptionChoice {
 	flag?: string;
 	requiresDocker?: boolean;
 	platforms?: readonly MainType[];
-	nodeVersions?: readonly string[];
 }
 
 /** What the project has that choices may need */
 export interface ChoiceContext {
 	docker: boolean;
 	mainType: MainType;
-	nodeVersion: string;
 }
 
-export type MissingRequirement = "docker" | "platform" | "nodeVersion";
+export type MissingRequirement = "docker" | "platform";
 
 /** Mirrors the `options` each generator plugin declares in `@Plugin` */
 export interface ModuleOption {
@@ -51,12 +49,7 @@ const prismaOptions: ModuleOption[] = [
 			{ value: "mysql", label: "MySQL", icon: databaseIcon("mysql"), requiresDocker: true },
 			{ value: "mariadb", label: "MariaDB", icon: databaseIcon("mariadb"), requiresDocker: true },
 			{ value: "sqlserver", label: "SQL Server", icon: databaseIcon("sqlserver"), requiresDocker: true },
-			{
-				value: "sqlite",
-				label: "SQLite",
-				icon: databaseIcon("sqlite"),
-				nodeVersions: ["20", "22", "23", "24"]
-			}
+			{ value: "sqlite", label: "SQLite", icon: databaseIcon("sqlite") }
 		],
 		default: ["postgres"]
 	}
@@ -232,7 +225,6 @@ export function findMissingRequirements(choice: ModuleOptionChoice, context: Cho
 	const missing: MissingRequirement[] = [];
 	if (choice.requiresDocker && !context.docker) missing.push("docker");
 	if (choice.platforms?.includes(context.mainType) === false) missing.push("platform");
-	if (choice.nodeVersions?.includes(context.nodeVersion) === false) missing.push("nodeVersion");
 	return missing;
 }
 

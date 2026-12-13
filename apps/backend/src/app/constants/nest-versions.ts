@@ -8,13 +8,9 @@ export type NestVersionVariants<T> = Record<NestVersion, T>;
 export const MODULE_FORMATS = ["cjs", "esm"] as const;
 export type ModuleFormat = (typeof MODULE_FORMATS)[number];
 
-export const NODE_VERSIONS = ["20", "21", "22", "23", "24"] as const;
+/** LTS releases only; every NestJS major above runs on all of them */
+export const NODE_VERSIONS = ["20", "22", "24"] as const;
 export type NodeVersion = (typeof NODE_VERSIONS)[number];
-
-export const SUPPORTED_NODE_VERSIONS: Record<NestVersion, readonly NodeVersion[]> = {
-	"11": NODE_VERSIONS,
-	"12": ["20", "22", "24"]
-};
 
 /** First minor of each Node.js major with require(esm), which CommonJS projects need to load ESM-only packages */
 const REQUIRE_ESM_NODE_ENGINES: Partial<Record<NodeVersion, string>> = {

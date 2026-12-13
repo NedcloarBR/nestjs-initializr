@@ -60,13 +60,10 @@ function selectedChoices({ modules = [], moduleOptions }: MetadataDTO): Selected
 }
 
 function missingRequirements(requirements: ChoiceRequirements, metadata: MetadataDTO): string[] {
-	const { docker, platforms, nodeVersions } = requirements;
+	const { docker, platforms } = requirements;
 	const missing: string[] = [];
 	if (docker && !metadata.docker) missing.push("Docker");
 	if (platforms && !platforms.includes(metadata.mainType)) missing.push(`the ${platforms.join(" or ")} platform`);
-	if (nodeVersions && !nodeVersions.includes(metadata.packageJson.nodeVersion)) {
-		missing.push(`Node.js ${nodeVersions.join(", ")}`);
-	}
 	return missing;
 }
 

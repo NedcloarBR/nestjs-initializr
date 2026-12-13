@@ -102,14 +102,6 @@ describe("validateChoiceRequirements()", () => {
 		expect(problemsFor({ modules, moduleOptions })).toEqual([]);
 	});
 
-	it("rejects SQLite on the Node.js release its driver dropped", () => {
-		const packageJson = { name: "app", nodeVersion: "21" } as MetadataDTO["packageJson"];
-		const moduleOptions = { "prisma-standalone": { database: "sqlite" } };
-		expect(problemsFor({ modules: ["prisma-standalone"], moduleOptions, packageJson })).toEqual([
-			expect.stringContaining("requires Node.js 20, 22, 23, 24")
-		]);
-	});
-
 	it("runs Mercurius on Fastify only", () => {
 		const moduleOptions = { graphql: { driver: "mercurius" } };
 		expect(problemsFor({ modules: ["graphql"], moduleOptions })).toEqual([]);

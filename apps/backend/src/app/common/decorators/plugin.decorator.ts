@@ -9,7 +9,6 @@ export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
 export interface ChoiceRequirements {
 	docker?: true;
 	platforms?: readonly MainType[];
-	nodeVersions?: readonly NodeVersion[];
 }
 
 /** A choice the user makes when selecting the module, sent in `moduleOptions` */

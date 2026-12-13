@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defaultNestVersion, mainTypes, moduleFormats, nestVersions } from "@/constants/nest-versions";
-import { nodeVersions } from "@/constants/node-versions";
+import { defaultNodeVersion, nodeVersions } from "@/constants/node-versions";
 
 export const generatorFormSchema = (t: (arg: string) => string) =>
 	z.object({
@@ -14,7 +14,7 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 			.regex(/^(?:@[a-z0-9-*~][a-z0-9-._~]*\/)?[a-z0-9-*~][a-z0-9-._~]*$/, t("FormSchema.projectName.regex"))
 			.default(t("FormSchema.projectName.default")),
 		projectDescription: z.string().optional().default(t("FormSchema.projectDescription.default")),
-		nodeVersion: z.enum(nodeVersions).default("20"),
+		nodeVersion: z.enum(nodeVersions).default(defaultNodeVersion),
 		packageManager: z.enum(["npm", "yarn", "pnpm"]).default("npm"),
 		modules: z.array(z.string()).optional().default([]),
 		moduleOptions: z

@@ -9,12 +9,10 @@ import {
 	defaultNestVersion,
 	isJestSupported,
 	isModuleSupported,
-	mainTypeNestVersions,
-	supportedNodeVersions
+	mainTypeNestVersions
 } from "@/constants/nest-versions";
+import { defaultNodeVersion } from "@/constants/node-versions";
 import type { GeneratorFormDataType, GeneratorFormInputType } from "@/types/form";
-
-const fallbackNodeVersion = "22";
 
 /**
  * Keeps the form on a combination the backend accepts whenever the NestJS version,
@@ -25,7 +23,7 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 	const [
 		nestVersion = defaultNestVersion,
 		moduleFormat = "cjs",
-		nodeVersion = fallbackNodeVersion,
+		nodeVersion = defaultNodeVersion,
 		mainType = "fastify",
 		testRunner,
 		modules = [],
@@ -47,12 +45,6 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 			return;
 		}
 
-		if (!supportedNodeVersions[nestVersion].includes(nodeVersion)) {
-			form.setValue("nodeVersion", fallbackNodeVersion, options);
-			toast.info(t("nodeVersion", { nodeVersion: fallbackNodeVersion }));
-			return;
-		}
-
 		const selection: CompatibilitySelection = { nestVersion, moduleFormat, nodeVersion, mainType };
 
 		if (testRunner === "jest" && !isJestSupported(selection)) {
@@ -61,8 +53,7 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 		}
 
 		const supportedModules = modules.filter(
-			(name) =>
-				isModuleSupported(name as ModuleName, selection) && hasAvailableChoices(name, { docker, mainType, nodeVersion })
+			(name) => isModuleSupported(name as ModuleName, selection) && hasAvailableChoices(name, { docker, mainType })
 		);
 		if (supportedModules.length !== modules.length) {
 			form.setValue("modules", supportedModules, options);

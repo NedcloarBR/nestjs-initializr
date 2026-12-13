@@ -10,14 +10,15 @@ import { GenerateError, generate, preview } from "@/actions";
 import { getDebugSession } from "@/actions/debug";
 import {
 	defaultNestVersion,
+	defaultNodeVersion,
 	extraFields,
 	mainTypeLabels,
 	mainTypeNestVersions,
 	mainTypes,
 	moduleFormats,
 	nestVersions,
-	packageManagers,
-	supportedNodeVersions
+	nodeVersions,
+	packageManagers
 } from "@/constants";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
@@ -108,7 +109,7 @@ export function GeneratorForm() {
 		projectDescription: t("FormSchema.projectDescription.default"),
 		nestVersion: defaultNestVersion,
 		moduleFormat: "cjs",
-		nodeVersion: "22",
+		nodeVersion: defaultNodeVersion,
 		mainType: "fastify",
 		packageManager: "npm",
 		modules: [],
@@ -144,7 +145,7 @@ export function GeneratorForm() {
 		control: form.control,
 		name: ["nestVersion", "modules", "docker", "linterFormatter", "testRunner"]
 	});
-	const [moduleFormat = "cjs", nodeVersion = "22", mainType = "fastify"] = useWatch({
+	const [moduleFormat = "cjs", nodeVersion = defaultNodeVersion, mainType = "fastify"] = useWatch({
 		control: form.control,
 		name: ["moduleFormat", "nodeVersion", "mainType"]
 	});
@@ -298,7 +299,7 @@ export function GeneratorForm() {
 								name="nodeVersion"
 								label={t("Metadata.nodeVersion")}
 								hint={t(`Metadata.hints.nodeVersion.${nodeVersion}`)}
-								options={supportedNodeVersions[nestVersion].map((value) => ({ value, label: value }))}
+								options={nodeVersions.map((value) => ({ value, label: value }))}
 							/>
 							<OptionPills
 								name="mainType"

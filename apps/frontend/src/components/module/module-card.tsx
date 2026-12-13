@@ -53,24 +53,19 @@ export function ModuleCard({ title, name, description, iconType, titles }: Props
 	});
 	const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
-	const [linterFormatter, optionValues, nestVersion, moduleFormat] = useWatch({
+	const [linterFormatter, optionValues, nestVersion] = useWatch({
 		control,
-		name: ["linterFormatter", "moduleOptions", "nestVersion", "moduleFormat"]
-	}) as [
-		string | null,
-		ModuleOptionValues | undefined,
-		CompatibilitySelection["nestVersion"],
-		CompatibilitySelection["moduleFormat"]
-	];
+		name: ["linterFormatter", "moduleOptions", "nestVersion"]
+	}) as [string | null, ModuleOptionValues | undefined, CompatibilitySelection["nestVersion"]];
 	const context = useChoiceContext();
-	const { docker, mainType, nodeVersion } = context;
+	const { docker, mainType } = context;
 
 	const selected: ModuleName[] = field.value ?? [];
 	const isSelected = selected.includes(name);
 	const options = moduleOptions[name];
 	const conflicts = (moduleConflicts[name] ?? []).filter((module) => selected.includes(module));
 
-	const isSupported = isModuleSupported(name, { nestVersion, moduleFormat, nodeVersion, mainType });
+	const isSupported = isModuleSupported(name, { nestVersion, mainType });
 	const unmetRequirements = [
 		!(docker || hasAvailableChoices(name, context)) && t("dockerMissing"),
 		linterFormatterRequiredModules.includes(name) && !linterFormatter && t("linterMissing"),
@@ -78,7 +73,7 @@ export function ModuleCard({ title, name, description, iconType, titles }: Props
 	].filter((reason): reason is string => Boolean(reason));
 	const disabledReasons = isSupported
 		? unmetRequirements
-		: [t("unsupported", { nestVersion, nodeVersion, mainType: mainTypeLabels[mainType] })];
+		: [t("unsupported", { nestVersion, mainType: mainTypeLabels[mainType] })];
 
 	function toggleModule() {
 		field.onChange(isSelected ? selected.filter((module) => module !== name) : [...selected, name]);

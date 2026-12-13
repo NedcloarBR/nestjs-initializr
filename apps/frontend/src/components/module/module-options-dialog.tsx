@@ -65,8 +65,7 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 		const details = {
 			docker: () => t("dockerMissing"),
 			platform: () =>
-				t("platformMissing", { platforms: choice.platforms?.map((name) => mainTypeLabels[name]).join(", ") ?? "" }),
-			nodeVersion: () => t("nodeVersionMissing", { versions: choice.nodeVersions?.join(", ") ?? "" })
+				t("platformMissing", { platforms: choice.platforms?.map((name) => mainTypeLabels[name]).join(", ") ?? "" })
 		};
 		return findMissingRequirements(choice, context).map((requirement) => details[requirement]());
 	}

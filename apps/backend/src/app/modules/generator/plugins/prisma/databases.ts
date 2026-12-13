@@ -121,8 +121,7 @@ export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
 	},
 	sqlite: {
 		provider: "sqlite",
-		// better-sqlite3 does not support Node.js 21
-		requires: { nodeVersions: ["20", "22", "23", "24"] },
+		requires: {},
 		packages: ["@prisma/adapter-better-sqlite3"],
 		devPackages: [],
 		adapter: {

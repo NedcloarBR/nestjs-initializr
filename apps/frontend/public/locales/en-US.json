@@ -59,9 +59,7 @@
 				},
 				"nodeVersion": {
 					"20": "No official support since April 2026. Choose it only if your server requires it.",
-					"21": "Version without official support. Avoid it in new projects.",
 					"22": "LTS version, officially supported until April 2027.",
-					"23": "Version without official support. Avoid it in new projects.",
 					"24": "LTS version, officially supported until April 2028. A good choice for new projects."
 				},
 				"mainType": {
@@ -75,7 +73,7 @@
 			"title": "Modules",
 			"description": "Choose what the project should come with. Some modules open options when turned on.",
 			"dockerMissing": "Needs Docker. Turn on the Docker module to use it.",
-			"unsupported": "Does not work with this combination: NestJS {nestVersion}, Node.js {nodeVersion} and {mainType}.",
+			"unsupported": "Does not work with this combination: NestJS {nestVersion} and {mainType}.",
 			"config": {
 				"description": "Reads .env with types and checks it at startup: if a variable is missing, the application says which one."
 			},
@@ -117,7 +115,6 @@
 			"optionalHint": "You can leave all of them off.",
 			"dockerMissing": "Needs Docker. Turn on the Docker module to use it.",
 			"platformMissing": "Only works with the {platforms} platform.",
-			"nodeVersionMissing": "Only works on Node.js {versions}.",
 			"done": "Done",
 			"options": {
 				"platforms": {
@@ -365,7 +362,6 @@
 		"Compatibility": {
 			"moduleFormat": "Format changed to CommonJS, because ESM only exists in NestJS 12.",
 			"mainType": "Platform changed to Fastify, because Node only exists in NestJS 12.",
-			"nodeVersion": "Node.js changed to {nodeVersion}, because this NestJS does not accept the previous version.",
 			"testRunner": "Jest replaced by Vitest, because it does not work in this combination.",
 			"modules": "Turned off, because they do not work with the new choices: {modules}."
 		},

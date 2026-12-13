@@ -12,7 +12,7 @@
  */
 import { appendFileSync, writeFileSync } from "node:fs";
 import semver from "semver";
-import { NEST_VERSIONS, type NestVersion, SUPPORTED_NODE_VERSIONS } from "../app/constants/nest-versions.js";
+import { NEST_VERSIONS, type NestVersion, NODE_VERSIONS } from "../app/constants/nest-versions.js";
 import {
 	DEV_NPM_DEPENDENCIES,
 	type DevNpmPackageKey,
@@ -60,7 +60,7 @@ interface Update extends ResolvedEntry {
 function collectCatalog(): CatalogEntry[] {
 	const entries = new Map<string, CatalogEntry>();
 	for (const nestVersion of NEST_VERSIONS) {
-		for (const nodeVersion of SUPPORTED_NODE_VERSIONS[nestVersion]) {
+		for (const nodeVersion of NODE_VERSIONS) {
 			const target = { nestVersion, nodeVersion };
 			const resolved = [
 				...(Object.keys(NPM_DEPENDENCIES) as NpmPackageKey[]).map((key) => ({ key, ...resolvePackage(key, target) })),
@@ -172,7 +172,7 @@ function targetsOf(entry: CatalogEntry): string {
 	return NEST_VERSIONS.flatMap((major) => {
 		const targets = entry.targets.filter((target) => target.startsWith(`${major}/`));
 		if (targets.length === 0) return [];
-		return targets.length === SUPPORTED_NODE_VERSIONS[major].length ? [`NestJS ${major}`] : targets;
+		return targets.length === NODE_VERSIONS.length ? [`NestJS ${major}`] : targets;
 	}).join(", ");
 }
 

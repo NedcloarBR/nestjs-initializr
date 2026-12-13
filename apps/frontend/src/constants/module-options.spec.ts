@@ -1,6 +1,6 @@
 import { type ChoiceContext, hasAvailableChoices, normalizeSavedModules, resolveModuleOptions } from "./module-options";
 
-const context: ChoiceContext = { docker: true, mainType: "fastify", nodeVersion: "24" };
+const context: ChoiceContext = { docker: true, mainType: "fastify" };
 const withoutDocker: ChoiceContext = { ...context, docker: false };
 
 describe("module options", () => {

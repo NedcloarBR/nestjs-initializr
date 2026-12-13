@@ -59,9 +59,7 @@
 				},
 				"nodeVersion": {
 					"20": "Sem suporte oficial desde abril de 2026. Escolha só se o seu servidor exigir.",
-					"21": "Versão sem suporte oficial. Evite em projetos novos.",
 					"22": "Versão LTS, com suporte oficial até abril de 2027.",
-					"23": "Versão sem suporte oficial. Evite em projetos novos.",
 					"24": "Versão LTS, com suporte oficial até abril de 2028. Boa escolha para projetos novos."
 				},
 				"mainType": {
@@ -75,7 +73,7 @@
 			"title": "Módulos",
 			"description": "Escolha o que o projeto já deve trazer pronto. Alguns módulos abrem opções ao serem ligados.",
 			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
-			"unsupported": "Não funciona com esta combinação: NestJS {nestVersion}, Node.js {nodeVersion} e {mainType}.",
+			"unsupported": "Não funciona com esta combinação: NestJS {nestVersion} e {mainType}.",
 			"config": {
 				"description": "Lê o .env com tipos e confere tudo ao iniciar: se faltar uma variável, a aplicação avisa qual é."
 			},
@@ -117,7 +115,6 @@
 			"optionalHint": "Pode deixar sem nenhuma.",
 			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
 			"platformMissing": "Funciona só com a plataforma {platforms}.",
-			"nodeVersionMissing": "Funciona só no Node.js {versions}.",
 			"done": "Concluir",
 			"options": {
 				"platforms": {
@@ -365,7 +362,6 @@
 		"Compatibility": {
 			"moduleFormat": "Formato trocado para CommonJS, porque o ESM só existe no NestJS 12.",
 			"mainType": "Plataforma trocada para Fastify, porque a Node só existe no NestJS 12.",
-			"nodeVersion": "Node.js trocado para {nodeVersion}, porque este NestJS não aceita a versão anterior.",
 			"testRunner": "Jest trocado por Vitest, porque ele não funciona nesta combinação.",
 			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}."
 		},

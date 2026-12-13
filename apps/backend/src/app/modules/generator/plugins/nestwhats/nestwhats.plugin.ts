@@ -22,8 +22,6 @@ import {
 	displayName: "NestWhats",
 	description: "WhatsApp bot framework running on whatsapp-web.js, Baileys or both",
 	priority: 400,
-	// NestWhats is ESM only, and Node.js 21 has no require(esm)
-	nodeVersions: ["20", "22", "23", "24"],
 	options: {
 		platforms: { multiple: true, values: NESTWHATS_PLATFORMS, default: ["whatsapp-web.js"] },
 		extensions: { multiple: true, optional: true, values: NESTWHATS_EXTENSIONS, default: [] }
