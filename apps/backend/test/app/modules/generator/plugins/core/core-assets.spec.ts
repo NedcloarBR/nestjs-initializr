@@ -15,13 +15,13 @@ describe("CorePlugin nest-cli assets", () => {
 	}
 
 	it("writes every registered asset glob into compilerOptions.assets", async () => {
-		const nestCli = await generate(["modules/i18n/locales/**/*", "common/localization/**/*"]);
+		const nestCli = await generate(["modules/i18n/locales/**/*", "modules/necord/locales/**/*"]);
 
 		expect(nestCli.compilerOptions).toEqual({
 			deleteOutDir: true,
 			assets: [
 				{ include: "modules/i18n/locales/**/*", watchAssets: true },
-				{ include: "common/localization/**/*", watchAssets: true }
+				{ include: "modules/necord/locales/**/*", watchAssets: true }
 			]
 		});
 	});

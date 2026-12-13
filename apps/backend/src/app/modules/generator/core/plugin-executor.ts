@@ -6,12 +6,14 @@ import type {
 	GeneratorContext,
 	IGeneratorPlugin,
 	PackageDependency,
+	PluginConstants,
 	PluginResult,
 	Script
 } from "../../../common/interfaces/index.js";
 import { getNestVersion } from "./compatibility.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginContainer } from "./plugin-container.js";
+import { APP_MODULE_FILE, relativeImport } from "./project-layout.js";
 
 export interface ExecutionResult {
 	files: GeneratedFile[];
@@ -59,7 +61,7 @@ export class PluginExecutor {
 			const isSelected = moduleNames.includes(meta.name);
 			if (!isSelected) return false;
 
-			return !plugin.shouldActivate || plugin.shouldActivate?.(ctx) !== false;
+			return plugin.shouldActivate?.(ctx) !== false;
 		});
 
 		const depErrors = this.validateActivePlugins(activePlugins, moduleNames, ctx);
@@ -115,23 +117,7 @@ export class PluginExecutor {
 					}
 				}
 
-				const constants = result.constants;
-				if (constants) {
-					if (constants.export) {
-						const barrelFile = ctx.files.get("src/modules/index.ts");
-						if (barrelFile && !barrelFile.content.includes(constants.export)) {
-							barrelFile.content += constants.export;
-						}
-					}
-
-					if ((constants.importIn && constants.importArray) || (constants.importIn && constants.import)) {
-						const importFile = ctx.files.get(constants.importIn);
-						const moduleToInject = constants.importArray || constants.import;
-						if (importFile && moduleToInject) {
-							importFile.content = this.injectModuleIntoDecorator(importFile.content, moduleToInject, constants.import);
-						}
-					}
-				}
+				for (const constants of [result.constants ?? []].flat()) this.injectConstants(ctx, constants);
 			} catch (error) {
 				const name = this.getPluginName(plugin);
 				this.logger.error(`  ❌ [${name}] generate failed: ${error}`);
@@ -292,30 +278,52 @@ export class PluginExecutor {
 		};
 	}
 
+	/** Adds the module to the imports of AppModule (or of `importIn`), with its import declaration */
+	private injectConstants(ctx: GeneratorContext, constants: PluginConstants): void {
+		const moduleToInject = constants.importArray ?? constants.import;
+		if (!moduleToInject) return;
+		const target = constants.importIn ?? APP_MODULE_FILE;
+		const importFile = ctx.files.get(target);
+		if (!importFile) return;
+		const specifier = constants.from ? relativeImport(target, constants.from) : constants.package;
+		const declaration = constants.import && specifier ? { name: constants.import, specifier } : undefined;
+		importFile.content = this.injectModuleIntoDecorator(importFile.content, moduleToInject, declaration);
+		for (const { name, from } of constants.uses ?? []) {
+			importFile.content = this.addNamedImport(importFile.content, name, relativeImport(target, from));
+		}
+	}
+
+	private addNamedImport(fileContent: string, name: string, specifier: string): string {
+		const project = new Project({ useInMemoryFileSystem: true });
+		const sourceFile = project.createSourceFile("temp.module.ts", fileContent, { overwrite: true });
+		const existing = sourceFile.getImportDeclaration(specifier);
+		if (!existing) sourceFile.addImportDeclaration({ moduleSpecifier: specifier, namedImports: [name] });
+		else if (!existing.getNamedImports().some((named) => named.getName() === name)) existing.addNamedImport(name);
+		return sourceFile.getFullText();
+	}
+
 	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: <>
-	private injectModuleIntoDecorator(fileContent: string, moduleName: string, importString?: string): string {
+	private injectModuleIntoDecorator(
+		fileContent: string,
+		moduleName: string,
+		declaration?: { name: string; specifier: string }
+	): string {
 		const project = new Project({
 			useInMemoryFileSystem: true
 		});
 
 		const sourceFile = project.createSourceFile("temp.module.ts", fileContent, { overwrite: true });
 
-		if (importString) {
+		if (declaration) {
 			const existingImport = sourceFile
 				.getImportDeclarations()
-				.find((d) => d.getModuleSpecifierValue() === "@/modules");
+				.find((d) => d.getModuleSpecifierValue() === declaration.specifier);
 
 			if (existingImport) {
-				const alreadyImported = existingImport.getNamedImports().some((n) => n.getName() === importString);
-
-				if (!alreadyImported) {
-					existingImport.addNamedImport(importString);
-				}
+				const alreadyImported = existingImport.getNamedImports().some((n) => n.getName() === declaration.name);
+				if (!alreadyImported) existingImport.addNamedImport(declaration.name);
 			} else {
-				sourceFile.addImportDeclaration({
-					moduleSpecifier: "@/modules",
-					namedImports: [importString]
-				});
+				sourceFile.addImportDeclaration({ moduleSpecifier: declaration.specifier, namedImports: [declaration.name] });
 			}
 		}
 

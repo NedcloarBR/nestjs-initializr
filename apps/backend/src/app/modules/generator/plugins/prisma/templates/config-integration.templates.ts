@@ -1,7 +1,7 @@
 import type { ConfigNamespace } from "../../../core/config-namespaces.js";
 
 export const databaseConfigNamespace: ConfigNamespace = {
-	name: "database",
+	name: "prisma-database",
 	validators: ["IsNotEmpty", "IsString"],
 	environment: `
   @IsString()

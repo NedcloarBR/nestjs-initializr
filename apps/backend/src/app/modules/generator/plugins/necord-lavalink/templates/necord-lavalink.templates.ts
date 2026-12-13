@@ -1,5 +1,17 @@
 import type { ConfigNamespace } from "../../../core/config-namespaces.js";
-import { COMPOSE_HARDENING, COMPOSE_LOGGING, type ComposeService } from "../../../core/docker-contributions.js";
+import {
+	COMPOSE_HARDENING,
+	COMPOSE_LOGGING,
+	type ComposeService,
+	DOCKER_DIR
+} from "../../../core/docker-contributions.js";
+import {
+	type LavalinkPlugin,
+	lavalinkPluginConfigs,
+	lavalinkPluginDependencies,
+	lavalinkPluginDownloads,
+	lavalinkPluginSources
+} from "./lavalink-plugins.templates.js";
 
 /**
  * Necord Lavalink templates - Music player integration for Discord bots
@@ -30,7 +42,7 @@ export class LavalinkListenersService {
 `.trim()
 };
 
-export const playCommandTemplate = {
+export const playCommandTemplate = (plugins: readonly LavalinkPlugin[]) => ({
 	name: "play.command.ts",
 	path: "src/modules/necord/commands/play",
 	content: `
@@ -69,7 +81,7 @@ export class PlayCommand {
     const res = await player.search(
       {
         query,
-        source: source ?? "soundcloud"
+        source: source ?? "${plugins.includes("youtube") ? "youtube" : "soundcloud"}"
       },
       interaction.user.id
     );
@@ -80,6 +92,43 @@ export class PlayCommand {
     return interaction.reply({
       content: \`Now playing \${res.tracks[0].info.title}\`
     });
+  }
+}
+`.trim()
+});
+
+export const lyricsCommandTemplate = {
+	name: "lyrics.command.ts",
+	path: "src/modules/necord/commands/lyrics",
+	content: `
+import { Injectable } from "@nestjs/common";
+import { LavalinkManager } from "lavalink-client";
+import { Context, SlashCommand, type SlashCommandContext } from "necord";
+
+/** Discord rejects messages longer than this */
+const MESSAGE_LIMIT = 2000;
+
+@Injectable()
+export class LyricsCommand {
+  public constructor(private readonly lavalinkManager: LavalinkManager) {}
+
+  @SlashCommand({
+    name: "lyrics",
+    description: "Show the lyrics of the current track"
+  })
+  public async onLyrics(@Context() [interaction]: SlashCommandContext) {
+    const player = interaction.guildId ? this.lavalinkManager.getPlayer(interaction.guildId) : undefined;
+    if (!player?.queue.current) return interaction.reply({ content: "Nothing is playing.", ephemeral: true });
+
+    await interaction.deferReply();
+    // true: ask the providers of application.yml, not the source of the track, which may have no lyrics API
+    const lyrics = await player.getCurrentLyrics(true).catch(() => null);
+    const text = lyrics?.text ?? lyrics?.lines.map((line) => line.line).join("\\n");
+    if (!text) return interaction.editReply(\`No lyrics found for \${player.queue.current.info.title}.\`);
+
+    const title = \`**\${player.queue.current.info.title}**\\n\`;
+    const body = text.length + title.length > MESSAGE_LIMIT ? \`\${text.slice(0, MESSAGE_LIMIT - title.length - 1)}…\` : text;
+    return interaction.editReply(title + body);
   }
 }
 `.trim()
@@ -111,7 +160,7 @@ export class QueryDto {
 `.trim()
 };
 
-export const sourceAutocompleteTemplate = {
+export const sourceAutocompleteTemplate = (plugins: readonly LavalinkPlugin[]) => ({
 	name: "source.autocomplete.ts",
 	path: "src/modules/necord/commands/play",
 	content: `
@@ -130,7 +179,7 @@ export class SourceAutocompleteInterceptor extends AutocompleteInterceptor {
     let choices: string[] = [];
 
     if (focused.name === "source") {
-      choices = [DefaultSources.soundcloud];
+      choices = [${["DefaultSources.soundcloud", ...lavalinkPluginSources(plugins)].join(", ")}];
     }
 
     await interaction.respond(
@@ -141,31 +190,35 @@ export class SourceAutocompleteInterceptor extends AutocompleteInterceptor {
   }
 }
 `.trim()
-};
+});
 
-export const lavalinkDockerfileTemplate = {
+export const lavalinkDockerfileTemplate = (plugins: readonly LavalinkPlugin[]) => ({
 	name: "Dockerfile",
-	path: "lavalink",
+	path: `${DOCKER_DIR}/lavalink`,
 	content: `
-ARG LAVALINK_VERSION=4.2.2
+ARG LAVALINK_VERSION=4.3.0
 
 FROM ghcr.io/lavalink-devs/lavalink:\${LAVALINK_VERSION}-alpine
 
 COPY application.yml /opt/Lavalink/application.yml
+# Jars of your own go in docker/lavalink/plugins
 COPY plugins/ /opt/Lavalink/plugins/
+${lavalinkPluginDownloads(plugins)}
 
 USER lavalink
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \\
   CMD wget -qO- --header "Authorization: $LAVALINK_SERVER_PASSWORD" http://127.0.0.1:2333/version || exit 1
-`.trim()
-};
+`
+		.trim()
+		.replace(/\n{3,}/g, "\n\n")
+});
 
 /** Hardened like the databases. Lavalink runs native audio libraries from /tmp, hence "exec" */
 export const lavalinkService: ComposeService = {
 	name: "lavalink",
 	definition: `
-    build: ./lavalink
+    build: ./${DOCKER_DIR}/lavalink
     restart: unless-stopped
     read_only: true
 ${COMPOSE_HARDENING}
@@ -181,9 +234,9 @@ ${COMPOSE_HARDENING}
 ${COMPOSE_LOGGING}`
 };
 
-export const lavalinkApplicationYmlTemplate = {
+export const lavalinkApplicationYmlTemplate = (plugins: readonly LavalinkPlugin[]) => ({
 	name: "application.yml",
-	path: "lavalink",
+	path: `${DOCKER_DIR}/lavalink`,
 	content: `
 server:
   port: 2333
@@ -192,7 +245,7 @@ server:
     enabled: false
 
 lavalink:
-  server:
+${lavalinkPluginDependencies(plugins)}  server:
     password: "\${LAVALINK_SERVER_PASSWORD}"
     sources:
       youtube: false
@@ -239,12 +292,12 @@ logging:
   level:
     root: INFO
     lavalink: INFO
-`.trim()
-};
+${lavalinkPluginConfigs(plugins)}`.trim()
+});
 
 export const pluginsGitkeepTemplate = {
 	name: ".gitkeep",
-	path: "lavalink/plugins",
+	path: `${DOCKER_DIR}/lavalink/plugins`,
 	content: ""
 };
 

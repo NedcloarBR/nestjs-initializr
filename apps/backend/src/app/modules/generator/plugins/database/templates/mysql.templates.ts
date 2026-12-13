@@ -41,14 +41,21 @@ CMD ["${command}", "--skip-name-resolve", "--local-infile=0"]
 	};
 }
 
-export function mysqlGrantsTemplate(flavor: Flavor): GeneratedFile {
+/** Runs once, on the first start of the server; `databases` are those of the modules other than Prisma */
+export function mysqlGrantsTemplate(flavor: Flavor, databases: readonly string[] = []): GeneratedFile {
+	const user = `'$${flavor.toUpperCase()}_USER'@'%'`;
+	const own = databases.flatMap((name) => [
+		`CREATE DATABASE IF NOT EXISTS \\\`${name}\\\`;`,
+		`GRANT ALL PRIVILEGES ON \\\`${name}\\\`.* TO ${user};`
+	]);
 	return {
 		name: "grants.sh",
 		path: `docker/${flavor}`,
 		content: `
-# "prisma migrate dev" creates temporary databases with this prefix
+# "prisma migrate dev" creates temporary databases with this prefix; the others belong to the other modules
 docker_process_sql <<SQL
-GRANT ALL PRIVILEGES ON \\\`prisma\\_migrate\\_shadow\\_db%\\\`.* TO '$${flavor.toUpperCase()}_USER'@'%';
+GRANT ALL PRIVILEGES ON \\\`prisma\\_migrate\\_shadow\\_db%\\\`.* TO ${user};
+${own.join("\n")}
 SQL
 `.trim()
 	};

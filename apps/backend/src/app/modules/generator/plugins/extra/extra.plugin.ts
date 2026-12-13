@@ -1,22 +1,21 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { isStandardSchema } from "../../../../constants/validators.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { compressionTemplates, corsTemplates, helmetTemplates, validationTemplates } from "./templates/index.js";
+import { compressionStep, securityStep, validationStep } from "./templates/index.js";
 
 /**
- * Extra Plugin - Generates configuration for extras (cors, helmet, compression, validation)
+ * Extra Plugin - `src/bootstrap` setup for the extras (cors, helmet, compression, validation)
  *
- * This plugin updates main.ts to include the selected extras:
- * - CORS: Enables CORS with default configuration
- * - Helmet: Adds security headers (fastify or express variant)
- * - Compression: Enables response compression (fastify or express variant)
- * - Validation: Adds global ValidationPipe with class-validator/class-transformer
+ * - CORS and Helmet: setupSecurity, shared with the CSRF protection of the authentication module
+ * - Compression: setupCompression (fastify or express variant)
+ * - Validation: setupValidation, a global ValidationPipe (class-validator) or StandardSchemaValidationPipe
  */
 @Plugin({
 	name: "extra",
 	displayName: "Extras",
 	description: "Additional configurations for CORS, Helmet, Compression and Validation",
-	priority: 100 // Low priority - runs after main.ts is created
+	priority: 100
 })
 export class ExtraPlugin extends BasePlugin {
 	shouldActivate(ctx: GeneratorContext): boolean {
@@ -25,41 +24,26 @@ export class ExtraPlugin extends BasePlugin {
 	}
 
 	protected onGenerate(): void {
-		const extras = this.ctx.metadata.extras ?? [];
-
-		if (extras.includes("helmet")) {
-			this.setupHelmet();
-		}
-
-		if (extras.includes("compression")) {
-			this.setupCompression();
-		}
-
-		if (extras.includes("validation")) {
-			this.setupValidation();
-		}
-
-		if (extras.includes("cors")) {
-			this.setupCors();
-		}
+		if (this.hasExtra("helmet") || this.hasExtra("cors")) this.setupSecurity();
+		if (this.hasExtra("compression")) this.setupCompression();
+		if (this.hasExtra("validation")) this.setupValidation();
 	}
 
-	private setupHelmet(): void {
-		const templates = helmetTemplates(this.mainType, this.withConfig, this.hasModule("scalar-api-reference"));
-
-		this.replaceInFile("src", "main.ts", templates.import.replacer, templates.import.content);
-
-		this.replaceInFile("src", "main.ts", templates.mainUpdate.replacer, templates.mainUpdate.content);
-
-		this.addPkg(this.isFastify ? "@fastify/helmet" : "helmet");
+	private setupSecurity(): void {
+		this.addBootstrapStep(
+			securityStep({
+				mainType: this.mainType,
+				helmet: this.hasExtra("helmet"),
+				cors: this.hasExtra("cors"),
+				csrf: this.hasModule("authentication"),
+				withScalar: this.hasModule("scalar-api-reference")
+			})
+		);
+		if (this.hasExtra("helmet")) this.addPkg(this.isFastify ? "@fastify/helmet" : "helmet");
 	}
 
 	private setupCompression(): void {
-		const templates = compressionTemplates(this.mainType, this.withConfig);
-
-		this.replaceInFile("src", "main.ts", templates.import.replacer, templates.import.content);
-
-		this.replaceInFile("src", "main.ts", templates.mainUpdate.replacer, templates.mainUpdate.content);
+		this.addBootstrapStep(compressionStep(this.mainType));
 
 		if (this.isFastify) {
 			this.addPkg("@fastify/compress");
@@ -70,19 +54,10 @@ export class ExtraPlugin extends BasePlugin {
 	}
 
 	private setupValidation(): void {
-		const templates = validationTemplates(this.withConfig);
-
-		this.replaceInFile("src", "main.ts", templates.import.replacer, templates.import.content);
-
-		this.replaceInFile("src", "main.ts", templates.mainUpdate.replacer, templates.mainUpdate.content);
-
+		const standardSchema = isStandardSchema(this.validator);
+		this.addBootstrapStep(validationStep(this.mainType, standardSchema));
+		if (standardSchema) return;
 		this.addPkg("class-validator");
 		this.addPkg("class-transformer");
-	}
-
-	private setupCors(): void {
-		const templates = corsTemplates(this.withConfig);
-
-		this.replaceInFile("src", "main.ts", templates.mainUpdate.replacer, templates.mainUpdate.content);
 	}
 }

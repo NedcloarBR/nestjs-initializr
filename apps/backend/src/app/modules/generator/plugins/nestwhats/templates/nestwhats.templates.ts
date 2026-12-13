@@ -1,5 +1,6 @@
 import type { NpmPackageKey } from "../../../../../constants/packages/index.js";
 import type { DockerContribution } from "../../../core/docker-contributions.js";
+import { type BaileysSessionDatabase, baileysAuthStoreFiles, baileysStoreInjection } from "./baileys-auth.templates.js";
 import { type ExtensionTemplate, extensionTemplates, type NestWhatsExtension } from "./extensions.templates.js";
 
 /**
@@ -43,12 +44,24 @@ import wwebjs from "whatsapp-web.js";`,
 	}
 };
 
+/** Database module that keeps the sessions of Baileys, when they are not kept in files */
+type SessionDatabase = BaileysSessionDatabase | undefined;
+
 const BAILEYS_RECONNECT = `,
       // Baileys never reconnects by itself, and even pairing ends with the socket closed
       reconnect: {}`;
 
-function nestwhatsModuleTemplate(platforms: readonly NestWhatsPlatform[], extensions: ExtensionTemplate[]) {
-	const selected = platforms.map((platform) => platformTemplates[platform]);
+function nestwhatsModuleTemplate(
+	platforms: readonly NestWhatsPlatform[],
+	extensions: ExtensionTemplate[],
+	sessionDatabase: SessionDatabase
+) {
+	const injection = sessionDatabase && baileysStoreInjection(sessionDatabase);
+	const selected = platforms.map((platform) =>
+		platform === "baileys" && injection
+			? { ...platformTemplates.baileys, adapter: `new BaileysAdapterFactory({ authStore: ${injection.store} })` }
+			: platformTemplates[platform]
+	);
 	const multiple = selected.length > 1;
 	const providers = ["NestWhatsService", ...extensions.flatMap(({ provider }) => provider ?? [])];
 	const reconnect = platforms.includes("baileys") ? BAILEYS_RECONNECT : "";
@@ -64,20 +77,38 @@ function nestwhatsModuleTemplate(platforms: readonly NestWhatsPlatform[], extens
       ]`
 		: `adapter: ${selected[0].adapter}`;
 
+	const imports = [
+		...selected.map(({ imports }) => imports),
+		...extensions.flatMap(({ imports }) => imports),
+		...(injection ? [injection.imports] : [])
+	];
+	const clientNames = multiple
+		? `\n      clientNames: [${selected.map(({ clientName }) => `"${clientName}"`).join(", ")}],`
+		: "";
+	// The sessions come from the database, so the options wait for its client
+	const nestwhatsModule = injection
+		? `NestWhatsModuleCore.forRootAsync({
+      ${injection.async}${clientNames}
+      useFactory: (${injection.parameter}) => ({
+      ${connection}${reconnect}
+      })
+    })`
+		: `NestWhatsModuleCore.forRoot({
+      ${connection}${reconnect}
+    })`;
+
 	return {
 		name: "nestwhats.module.ts",
 		path: "src/modules/nestwhats",
 		content: `
 import { Module } from "@nestjs/common";
 import { ${multiple ? "NestWhatsClientConfig, " : ""}NestWhatsModule as NestWhatsModuleCore } from "nestwhats";
-${[...selected.map(({ imports }) => imports), ...extensions.flatMap(({ imports }) => imports)].join("\n")}
+${imports.join("\n")}
 import { NestWhatsService } from "./nestwhats.service";
 
 @Module({
   imports: [
-    NestWhatsModuleCore.forRoot({
-      ${connection}${reconnect}
-    })${extensions.map(({ module }) => `,\n    ${module}`).join("")}
+    ${nestwhatsModule}${extensions.map(({ module }) => `,\n    ${module}`).join("")}
   ],
   providers: [${providers.join(", ")}]
 })
@@ -117,9 +148,12 @@ export class NestWhatsService {
 
 function nestwhatsDocker(
 	platforms: readonly NestWhatsPlatform[],
-	extensions: readonly NestWhatsExtension[]
+	extensions: readonly NestWhatsExtension[],
+	sessionDatabase: SessionDatabase
 ): DockerContribution {
-	const sessionFolders = platforms.map((platform) => platformTemplates[platform].sessionFolder);
+	const sessionFolders = platforms
+		.filter((platform) => !(platform === "baileys" && sessionDatabase))
+		.map((platform) => platformTemplates[platform].sessionFolder);
 	// Published on the host only: the dashboard can log accounts out
 	const ports = extensions.includes("dashboard") ? ["127.0.0.1:4000:4000"] : [];
 	if (!platforms.includes("whatsapp-web.js")) return { ports, dataFolders: [...sessionFolders, ".nestwhats"] };
@@ -147,8 +181,10 @@ function nestwhatsDocker(
 
 export function nestwhatsTemplates(
 	platforms: readonly NestWhatsPlatform[],
-	selectedExtensions: readonly NestWhatsExtension[]
+	selectedExtensions: readonly NestWhatsExtension[],
+	sessionDatabase?: SessionDatabase
 ) {
+	const database = platforms.includes("baileys") ? sessionDatabase : undefined;
 	const clientNames =
 		platforms.length > 1 ? platforms.map((platform) => platformTemplates[platform].clientName) : ["default"];
 	const extensions = extensionTemplates(selectedExtensions, clientNames);
@@ -159,8 +195,9 @@ export function nestwhatsTemplates(
 	];
 	return {
 		files: [
-			nestwhatsModuleTemplate(platforms, extensions),
+			nestwhatsModuleTemplate(platforms, extensions, database),
 			nestwhatsServiceTemplate,
+			...(database ? baileysAuthStoreFiles(database) : []),
 			...extensions.flatMap(({ files }) => files)
 		],
 		packages,
@@ -170,6 +207,6 @@ export function nestwhatsTemplates(
 			".wwebjs_cache",
 			".nestwhats"
 		],
-		docker: nestwhatsDocker(platforms, selectedExtensions)
+		docker: nestwhatsDocker(platforms, selectedExtensions, database)
 	};
 }

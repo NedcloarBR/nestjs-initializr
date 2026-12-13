@@ -10,6 +10,8 @@ export interface ConfigNamespace {
 	config: string;
 	/** Declarations the file exports before the environment class */
 	declarations?: string;
+	/** Other imports of the file, such as the constants of the module the namespace configures */
+	imports?: string[];
 }
 
 export const CONFIG_NAMESPACES_STATE = "config:namespaces";
@@ -35,6 +37,7 @@ export function configNamespaceTemplate(namespace: ConfigNamespace, source: stri
 		`import { defineConfig, type InferConfig } from "${source}";`
 	];
 	if (source === TOOLKIT_CONFIG_SOURCE) imports.reverse();
+	imports.push(...(namespace.imports ?? []));
 
 	return {
 		name: `${file}.ts`,

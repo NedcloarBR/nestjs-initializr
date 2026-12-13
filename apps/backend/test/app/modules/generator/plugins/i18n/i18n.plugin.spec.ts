@@ -47,7 +47,7 @@ describe("I18nPlugin", () => {
 			const ctx = makeContext({ modules: ["i18n"] });
 			await plugin.generate(ctx);
 
-			expect(ctx.state.get("nest-cli:assets")).toEqual(["modules/i18n/locales/**/*"]);
+			expect(ctx.state.get("nest-cli:assets")).toEqual(["assets/**/*"]);
 		});
 
 		it("adds file updates for app.service.ts", async () => {
@@ -58,26 +58,23 @@ describe("I18nPlugin", () => {
 			expect(updates.length).toBeGreaterThan(0);
 		});
 
-		it("sets constants with I18nWrapperModule as import", async () => {
+		it("registers I18nModule straight in AppModule, with the options of src/config", async () => {
 			const ctx = makeContext({ modules: ["i18n"] });
 			const result = await plugin.generate(ctx);
 
-			expect(result.constants?.import).toBe("I18nWrapperModule");
-			expect(result.constants?.importArray).toBe("I18nWrapperModule");
+			expect(result.constants).toEqual({
+				import: "I18nModule",
+				package: "nestjs-i18n",
+				importArray: "I18nModule.forRoot(i18nOptions)",
+				uses: [{ name: "i18nOptions", from: "src/config/i18n.options" }]
+			});
 		});
 
-		it("sets constants export pointing to the i18n module", async () => {
-			const ctx = makeContext({ modules: ["i18n"] });
-			const result = await plugin.generate(ctx);
+		it("edits the AppService of src/app", async () => {
+			const result = await plugin.generate(makeContext({ modules: ["i18n"] }));
 
-			expect(result.constants?.export).toContain("I18nWrapperModule");
-		});
-
-		it("sets constants importIn pointing to app.module.ts", async () => {
-			const ctx = makeContext({ modules: ["i18n"] });
-			const result = await plugin.generate(ctx);
-
-			expect(result.constants?.importIn).toBe("src/app.module.ts");
+			const paths = result.fileUpdates.filter((u) => u.fileName === "app.service.ts").map((u) => u.filePath);
+			expect(new Set(paths)).toEqual(new Set(["src/app"]));
 		});
 	});
 
@@ -111,7 +108,7 @@ describe("I18nPlugin", () => {
 			const ctx = makeContext({ modules: ["config", "i18n"] });
 			const result = await plugin.generate(ctx);
 
-			const module = result.files.find((f) => f.name === "i18n.module.ts")!.content;
+			const module = result.files.find((f) => f.name === "i18n.options.ts")!.content;
 			expect(module).not.toContain("useClass");
 			expect(module).toContain("useFactory: (config: I18nConfig, app: AppConfig) => ({");
 			expect(module).toContain("inject: [i18nConfig.KEY, appConfig.KEY]");
@@ -133,7 +130,7 @@ describe("I18nPlugin", () => {
 
 		it("registers only the chosen resolvers, importing nothing else", async () => {
 			const { files } = await generate({ resolvers: ["accept-language"] });
-			const module = files.find((f) => f.name === "i18n.module.ts")!.content;
+			const module = files.find((f) => f.name === "i18n.options.ts")!.content;
 			expect(module).toContain("resolvers: [AcceptLanguageResolver]");
 			expect(module).not.toMatch(/QueryResolver|HeaderResolver/);
 		});

@@ -1,15 +1,12 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { CONFIG_MAIN_PREFIX_LINE } from "../config/templates/main.template.js";
-import { ToolkitImportTemplate, ToolkitRegisterTemplate } from "./templates/index.js";
+import { toolkitStep } from "./templates/index.js";
 
 /**
  * Toolkit Plugin - @nedcloarbr/nestjs-toolkit integration
  *
- * This plugin:
- * - Adds nestjs-toolkit dependency
- * - Updates main.ts to import and call registerHelpers
+ * Calls registerHelpers in main.ts before the app is created
  */
 @Plugin({
 	name: "toolkit",
@@ -24,16 +21,6 @@ export class ToolkitPlugin extends BasePlugin {
 
 	protected onGenerate(): void {
 		this.addPkg("@nedcloarbr/nestjs-toolkit");
-
-		this.replaceInFile(
-			"src",
-			"main.ts",
-			'import { AppModule } from "./app.module";',
-			`import { AppModule } from "./app.module";\n${ToolkitImportTemplate}`
-		);
-
-		const globalPrefixLine = this.withConfig ? CONFIG_MAIN_PREFIX_LINE : 'const globalPrefix = "api";';
-
-		this.replaceInFile("src", "main.ts", globalPrefixLine, `${ToolkitRegisterTemplate}\n\t${globalPrefixLine}`);
+		this.addBootstrapStep(toolkitStep);
 	}
 }

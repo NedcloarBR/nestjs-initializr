@@ -12,7 +12,7 @@ import {
  * Necord Localization Plugin - i18n support for Discord bots
  *
  * This plugin adds:
- * - JSONLocale.loader.ts for loading translations from JSON files
+ * - json-locale.loader.ts for loading translations from JSON files
  * - Example ping translation file
  * - Updates necord.module.ts with NecordLocalizationModule
  * - Updates necord.command.ts with localization decorators
@@ -82,7 +82,7 @@ export class NecordLocalizationPlugin extends BasePlugin {
 
 	private setupConfigIntegration(): void {
 		this.createFile(jsonLocaleLoaderTemplate.name, jsonLocaleLoaderTemplate.path, jsonLocaleLoaderTemplate.content);
-		this.addAsset("common/localization/**/*");
+		this.useAssets();
 
 		this.appendToFile("", ".env", 'DISCORD_FALLBACK_LOCALE="en-US"');
 	}

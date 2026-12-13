@@ -20,24 +20,23 @@ describe("Prisma databases", () => {
 
 		expect(errors).toEqual([]);
 		expect(file("prisma/schema.prisma")).toContain(`provider = "${provider}"`);
-		expect(file("src/modules/database/prisma/prisma.service.ts")).toContain(`new ${adapter}(`);
+		expect(file("src/database/prisma/prisma.service.ts")).toContain(`new ${adapter}(`);
 		expect(packages).toContain(pkg);
 	});
 
-	it.each([
-		"mysql",
-		"mariadb",
-		"sqlserver"
-	])("starts %s hardened and reachable from the host only", async (database) => {
-		const { file } = await generate(database, true);
-		const compose = file("docker-compose.yml");
+	it.each(["mysql", "mariadb", "sqlserver"])(
+		"starts %s hardened and reachable from the host only",
+		async (database) => {
+			const { file } = await generate(database, true);
+			const compose = file("docker-compose.yml");
 
-		expect(compose).not.toContain("\t");
-		expect(compose).toContain("condition: service_healthy");
-		expect(compose).toContain("no-new-privileges:true");
-		expect(compose.split(new RegExp(`^ {2}${database}:$`, "m"))[1]).toContain("read_only: true");
-		for (const port of compose.match(/- "[^"]*:\d+"/g) ?? []) expect(port).toMatch(/127\.0\.0\.1|4404|PORT/);
-	});
+			expect(compose).not.toContain("\t");
+			expect(compose).toContain("condition: service_healthy");
+			expect(compose).toContain("no-new-privileges:true");
+			expect(compose.split(new RegExp(`^ {2}${database}:$`, "m"))[1]).toContain("read_only: true");
+			for (const port of compose.match(/- "[^"]*:\d+"/g) ?? []) expect(port).toMatch(/127\.0\.0\.1|4404|PORT/);
+		}
+	);
 
 	it("keeps SQLite in a file, without Docker", async () => {
 		const { errors, file, paths } = await generate("sqlite", false);
@@ -49,15 +48,15 @@ describe("Prisma databases", () => {
 
 	it("applies the migrations of SQLite when the container starts, since the file is in its volume", async () => {
 		const { file } = await generate("sqlite", true);
-		expect(file("Dockerfile")).toContain("prisma migrate deploy && exec node dist/main");
+		expect(file("docker/app/Dockerfile")).toContain("prisma migrate deploy && exec node dist/main");
 		expect(file("docker-compose.yml")).toContain("app-data:/usr/src/app/data");
 	});
 
 	it("injects the database config when the config module is selected", async () => {
 		const { file } = await generate("sqlite", false, true);
-		const service = file("src/modules/database/prisma/prisma.service.ts");
+		const service = file("src/database/prisma/prisma.service.ts");
 
-		expect(service).toContain("@Inject(databaseConfig.KEY) config: DatabaseConfig");
+		expect(service).toContain("@Inject(prismaDatabaseConfig.KEY) config: PrismaDatabaseConfig");
 		expect(service).toContain("config.url");
 		expect(service).not.toContain("process.env");
 	});

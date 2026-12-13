@@ -13,6 +13,43 @@ export const MODULE_NAMES = [
 	"scalar-api-reference",
 	"toolkit",
 	"nestjs-prisma",
-	"prisma-standalone"
+	"prisma-standalone",
+	"health",
+	"throttler",
+	"cls",
+	"repl",
+	"schedule",
+	"http-client",
+	"typeorm",
+	"sequelize",
+	"mongoose",
+	"cache",
+	"bullmq",
+	"event-emitter",
+	"cqrs",
+	"websockets",
+	"serve-static",
+	"microservices",
+	"elasticsearch",
+	"mail",
+	"storage",
+	"authentication",
+	"authorization",
+	"locks",
+	"resilience",
+	"idempotency",
+	"outbox",
+	"workflows",
+	"webhooks",
+	"drizzle",
+	"mcp",
+	"ai",
+	"observe",
+	"sentry",
+	"opentelemetry"
 ] as const;
+
+/** Accepted from saved configurations, which had the logger as a module: see core/logger-selection.ts */
+export const LEGACY_MODULE_NAMES = ["pino"] as const;
+
 export type ModuleName = (typeof MODULE_NAMES)[number];

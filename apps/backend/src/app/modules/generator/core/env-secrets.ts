@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-const PLACEHOLDER = /\{\{secret:([\w-]+)\}\}/g;
+const PLACEHOLDER = /\{\{secret:[\w-]+\}\}/g;
 
 /** `.env` value for a secret that is random in every project; the same name gives the same value */
 export function randomSecret(name: string): string {
@@ -21,9 +21,9 @@ function generateSecret(): string {
 export function resolveSecrets(content: string): { env: string; example: string } {
 	const secrets = new Map<string, string>();
 
-	const env = content.replace(PLACEHOLDER, (_match, name: string) => {
-		const secret = secrets.get(name) ?? generateSecret();
-		secrets.set(name, secret);
+	const env = content.replace(PLACEHOLDER, (placeholder) => {
+		const secret = secrets.get(placeholder) ?? generateSecret();
+		secrets.set(placeholder, secret);
 		return secret;
 	});
 	return { env, example: content.replace(PLACEHOLDER, "") };

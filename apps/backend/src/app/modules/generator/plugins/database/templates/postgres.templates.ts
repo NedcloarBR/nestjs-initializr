@@ -9,12 +9,13 @@ export const postgresDockerfileTemplate = {
 	name: "Dockerfile",
 	path: "docker/postgres",
 	content: `
-ARG POSTGRES_VERSION=17.11
+ARG POSTGRES_VERSION=17.12
 ARG POSTGRES_ALPINE_VERSION=3.24
 
 FROM postgres:\${POSTGRES_VERSION}-alpine\${POSTGRES_ALPINE_VERSION}
 
 COPY postgresql.conf /etc/postgresql/postgresql.conf
+COPY databases.sql /docker-entrypoint-initdb.d/databases.sql
 
 ENV POSTGRES_INITDB_ARGS="--auth-host=scram-sha-256 --auth-local=scram-sha-256"
 
@@ -71,3 +72,15 @@ ${COMPOSE_HARDENING}
     pids_limit: 200
 ${COMPOSE_LOGGING}`
 };
+
+/** Databases of the modules other than Prisma, created on the first start of the server */
+export function postgresDatabasesTemplate(names: readonly string[]) {
+	return {
+		name: "databases.sql",
+		path: "docker/postgres",
+		content: [
+			"-- Databases of the modules other than Prisma, created on the first start of the server",
+			...names.map((name) => `CREATE DATABASE ${name};`)
+		].join("\n")
+	};
+}

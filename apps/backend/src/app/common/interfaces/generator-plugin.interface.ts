@@ -8,7 +8,8 @@ export interface PluginResult {
 	packages: PackageDependency[];
 	scripts: Script[];
 	fileUpdates: FileUpdate[];
-	constants?: PluginConstants;
+	/** One module to inject, or several */
+	constants?: PluginConstants | PluginConstants[];
 }
 
 export interface GeneratedFile {
@@ -36,13 +37,20 @@ export interface FileUpdate {
 	content: string;
 }
 
+/** A module the executor adds to the `imports` of another one, AppModule by default */
 export interface PluginConstants {
-	token?: string;
+	/** Class imported */
 	import?: string;
-	export?: string;
+	/** File that declares it, from the project root without the extension: `src/modules/mail/mail.module` */
+	from?: string;
+	/** Package that exports it, when the module comes straight from a dependency: `@nestjs/cqrs` */
+	package?: string;
+	/** Entry of `imports`, when it is not the bare class (`X.forRoot()`) */
 	importArray?: string;
-	inject?: string;
+	/** File whose `@Module()` receives it */
 	importIn?: string;
+	/** Other names `importArray` uses, such as its options: `{ name: "i18nOptions", from: "src/config/i18n.options" }` */
+	uses?: { name: string; from: string }[];
 }
 
 /**

@@ -1,8 +1,9 @@
 import type { StaticTemplate } from "../../../../../../types/index.js";
+import { APP_MODULE_DIR } from "../../../core/project-layout.js";
 
 export const appModuleTemplate: StaticTemplate = {
 	name: "app.module.ts",
-	path: "src",
+	path: APP_MODULE_DIR,
 	content: `
 import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
@@ -19,7 +20,7 @@ export class AppModule {}
 
 export const appControllerTemplate: StaticTemplate = {
 	name: "app.controller.ts",
-	path: "src",
+	path: APP_MODULE_DIR,
 	content: `
 import { Controller, Get } from "@nestjs/common";
 import { AppService } from "./app.service";
@@ -38,7 +39,7 @@ export class AppController {
 
 export const appServiceTemplate: StaticTemplate = {
 	name: "app.service.ts",
-	path: "src",
+	path: APP_MODULE_DIR,
 	content: `
 import { Injectable } from "@nestjs/common";
 
@@ -51,19 +52,4 @@ export class AppService {
 `.trim()
 };
 
-export const serviceConstants: StaticTemplate = {
-	name: "services.ts",
-	path: "src/constants",
-	content: `
-export const Services = Object.freeze({
-  //? Add service tokens here
-});
-`.trim()
-};
-
-export const appTemplates: StaticTemplate[] = [
-	appModuleTemplate,
-	appControllerTemplate,
-	appServiceTemplate,
-	serviceConstants
-];
+export const appTemplates: StaticTemplate[] = [appModuleTemplate, appControllerTemplate, appServiceTemplate];

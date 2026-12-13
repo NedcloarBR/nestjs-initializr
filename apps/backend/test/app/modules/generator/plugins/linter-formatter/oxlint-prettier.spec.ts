@@ -10,7 +10,7 @@ describe("LinterFormatterPlugin oxlint + prettier", () => {
 	it("generates the NestJS 12 starter setup: type-aware oxlint and prettier", async () => {
 		const result = await new LinterFormatterPlugin().generate(makeContext({ linterFormatter: "oxlint-prettier" }));
 
-		expect(result.files.map((f) => f.name).sort()).toEqual([".oxlintrc.json", ".prettierrc"]);
+		expect(result.files.map((f) => f.name).sort()).toEqual([".oxlintrc.json", ".prettierignore", ".prettierrc"]);
 		const oxlintrc = JSON.parse(result.files.find((f) => f.name === ".oxlintrc.json")!.content);
 		expect(oxlintrc.rules["typescript/no-floating-promises"]).toBe("error");
 		expect(result.packages.map((p) => p.name).sort()).toEqual(["oxlint", "oxlint-tsgolint", "prettier"]);

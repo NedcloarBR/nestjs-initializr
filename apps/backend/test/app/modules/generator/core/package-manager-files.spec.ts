@@ -21,6 +21,13 @@ describe("getPackageManagerFiles()", () => {
 		expect(config).toMatchObject({ name: ".yarnrc.yml", content: "nodeLinker: node-modules\n" });
 	});
 
+	it("ships the Yarn release in .yarn/releases and points yarnPath at it", () => {
+		const [config, release] = getPackageManagerFiles("yarn", [], { version: "4.19.0", content: "// yarn" });
+
+		expect(config.content).toBe("nodeLinker: node-modules\n\nyarnPath: .yarn/releases/yarn-4.19.0.cjs\n");
+		expect(release).toEqual({ name: "yarn-4.19.0.cjs", path: ".yarn/releases", content: "// yarn" });
+	});
+
 	it("approves the same build scripts for Yarn, which skips them all since 4.14", () => {
 		const { dependenciesMeta } = getPackageJsonBuildApprovals("yarn") as { dependenciesMeta: object };
 
@@ -55,6 +62,18 @@ describe("transitive overrides", () => {
 
 		expect(sqlite("20")).toContainEqual(sqliteOverride);
 		expect(sqlite("22")).not.toContainEqual(sqliteOverride);
+	});
+
+	it("let serve-static 5 use the @fastify/static that the NestJS 11 Fastify adapter requires", () => {
+		const overridden = (dependencies: string[], nestVersion: "11" | "12") =>
+			getPackageOverrides(dependencies, { nestVersion, nodeVersion: "24" }).some(
+				({ name, parent }) => name === "@fastify/static" && parent === "@nestjs/serve-static"
+			);
+
+		expect(overridden(["@nestjs/serve-static", "@fastify/static"], "11")).toBe(true);
+		expect(overridden(["@nestjs/serve-static"], "11")).toBe(false);
+		expect(overridden(["@fastify/static"], "11")).toBe(false);
+		expect(overridden(["@nestjs/serve-static", "@fastify/static"], "12")).toBe(false);
 	});
 
 	it("are written in each package manager's format", () => {

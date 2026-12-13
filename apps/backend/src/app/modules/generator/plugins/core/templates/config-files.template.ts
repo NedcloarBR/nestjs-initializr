@@ -7,6 +7,7 @@ export interface ConfigFilesOptions {
 	testRunner?: "jest" | "vitest";
 	/** The config types of the toolkit use a symbol it does not export, so declarations of them cannot be emitted */
 	declaration: boolean;
+	strictNullChecks?: boolean;
 }
 
 export const nestCliTemplate: StaticTemplate = {
@@ -33,7 +34,9 @@ dist
 coverage
 *.log
 *.tsbuildinfo
-.yarn
+# Yarn: the release stays in the repository, so everyone runs the same version
+.yarn/*
+!.yarn/releases
 .DS_Store
 
 .env
@@ -48,7 +51,9 @@ export const tsconfigTemplate: StaticTemplate = {
 	content: `
 {
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
     "declaration": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
@@ -63,9 +68,9 @@ export const tsconfigTemplate: StaticTemplate = {
     "incremental": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "baseUrl": "./src",
+    "rootDir": ".",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./src/*"]
     }
   }
 }
@@ -99,7 +104,12 @@ export const tsconfigBuildTemplate: StaticTemplate = {
  * and defaults `types` to `[]`, `strict` to `true` and `rootDir` to the tsconfig directory.
  * `module: nodenext` emits CommonJS or ESM depending on package.json "type".
  */
-function nest12TsconfigTemplate({ moduleFormat, testRunner, declaration }: ConfigFilesOptions): StaticTemplate {
+function nest12TsconfigTemplate({
+	moduleFormat,
+	testRunner,
+	declaration,
+	strictNullChecks
+}: ConfigFilesOptions): StaticTemplate {
 	const types = [
 		"node",
 		...(testRunner === "jest" ? ["jest"] : []),
@@ -119,11 +129,15 @@ function nest12TsconfigTemplate({ moduleFormat, testRunner, declaration }: Confi
 		allowSyntheticDefaultImports: true,
 		target: "ES2023",
 		sourceMap: true,
+		// TypeScript 7, which oxlint type-checks with, refuses to infer it; tsconfig.build.json narrows it to src
+		rootDir: ".",
 		outDir: "./dist",
 		incremental: true,
 		forceConsistentCasingInFileNames: true,
 		skipLibCheck: true,
 		strict: false,
+		// ArkType infers nothing without it
+		...(strictNullChecks && { strictNullChecks: true }),
 		types,
 		...(moduleFormat === "cjs" && { paths: { "@/*": ["./src/*"] } })
 	};

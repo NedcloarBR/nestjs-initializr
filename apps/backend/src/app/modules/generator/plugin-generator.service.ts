@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { ZipArchive } from "archiver";
 import { createContext, type GeneratedFile, type PackageDependency, type Script } from "../../common/index.js";
+import { DEFAULT_ARCHITECTURE } from "../../constants/architectures.js";
 import type { LinterFormatter } from "../../constants/linter-formatters.js";
 import { ESM_ONLY_PACKAGES, resolveNodeEngine } from "../../constants/nest-versions.js";
 import {
@@ -19,13 +21,22 @@ import { resolveSecrets } from "./core/env-secrets.js";
 import { transformToEsm } from "./core/esm-transformer.js";
 // biome-ignore lint/style/useImportType: Cannot use 'import type' in Dependency Injection
 import { PluginExecutor } from "./core/index.js";
+import { normalizeLogger } from "./core/logger-selection.js";
 import { enableOptionPlugins, validateChoiceRequirements, validateModuleOptions } from "./core/module-options.js";
 import {
 	getPackageJsonBuildApprovals,
 	getPackageJsonOverrides,
 	getPackageManagerFiles
 } from "./core/package-manager-files.js";
+import { getYarnRelease, YARN_RELEASE_STATE } from "./core/yarn-release.js";
+
 import type { MetadataDTO } from "./dtos/metadata.dto.js";
+
+/** Biome is resolved from the backend's dependencies, so it does not depend on the PATH of the process */
+const BIOME_BIN = createRequire(import.meta.url).resolve("@biomejs/biome/bin/biome");
+
+/** Exit code of Biome when it ran and some problem is left */
+const BIOME_FINDINGS = 1;
 
 /**
  * Main generator service using the plugin system
@@ -33,18 +44,6 @@ import type { MetadataDTO } from "./dtos/metadata.dto.js";
  * Plugins are auto-registered via @Plugin decorator
  * The plugins to execute are determined by metadata.modules from the frontend
  */
-/**
- * Prettier-based projects get Biome's Prettier-compatible output in their style
- * (Prettier defaults plus the generated .prettierrc), so their first `lint` does not flag every file.
- */
-const PRETTIER_STYLE_ARGS = [
-	"--indent-style=space",
-	"--indent-width=2",
-	"--line-width=80",
-	"--javascript-formatter-quote-style=single",
-	"--trailing-commas=all"
-];
-
 @Injectable()
 export class PluginGeneratorService {
 	private readonly logger = new Logger(PluginGeneratorService.name);
@@ -54,9 +53,11 @@ export class PluginGeneratorService {
 	/**
 	 * Generate a project based on user's metadata
 	 *
-	 * @param selection - Contains user selections from frontend (modules, extras, etc.)
+	 * @param request - Contains user selections from frontend (modules, extras, etc.)
 	 */
-	public async generate(selection: MetadataDTO, debugCleanup = false): Promise<fs.ReadStream | string> {
+	public async generate(request: MetadataDTO, debugCleanup = false): Promise<fs.ReadStream | string> {
+		// Projects are arranged as feature modules unless the request picks another architecture
+		const selection = { ...normalizeLogger(request), architecture: request.architecture ?? DEFAULT_ARCHITECTURE };
 		const selectionErrors = [...validateCompatibility(selection), ...validateModuleOptions(selection.moduleOptions)];
 		if (selectionErrors.length > 0) {
 			throw new BadRequestException(selectionErrors);
@@ -70,16 +71,12 @@ export class PluginGeneratorService {
 		const metadata = enableOptionPlugins(selection);
 		const id = this.createId();
 		const ctx = createContext(id, metadata);
+		const yarnRelease = metadata.packageManager === "yarn" ? await getYarnRelease() : undefined;
+		if (yarnRelease) ctx.state.set(YARN_RELEASE_STATE, yarnRelease.version);
 		const basePath = this.getPath(id);
 
 		const selectedModules = metadata.modules ?? [];
 		this.logger.log(`Generating project with modules: ${selectedModules.join(", ") || "none"}`);
-
-		if (selectedModules.length > 0) {
-			fs.mkdirSync(path.join(basePath, "src/modules"), { recursive: true });
-			fs.writeFileSync(path.join(basePath, "index.ts"), "");
-			ctx.files.set("src/modules/index.ts", { path: "src/modules", name: "index.ts", content: "" });
-		}
 
 		const result = await this.executor.execute(ctx, selectedModules);
 
@@ -109,13 +106,20 @@ export class PluginGeneratorService {
 		);
 		const files = [
 			...(getModuleFormat(metadata) === "esm" ? transformToEsm(result.files) : result.files),
-			...getPackageManagerFiles(metadata.packageManager, overrides)
+			...getPackageManagerFiles(metadata.packageManager, overrides, yarnRelease)
 		];
 
 		try {
 			this.writeFilesToDisk(basePath, files);
 
-			await this.generatePackageJson(basePath, metadata, result.packages, result.scripts, overrides);
+			await this.generatePackageJson(
+				basePath,
+				metadata,
+				result.packages,
+				result.scripts,
+				overrides,
+				yarnRelease?.version
+			);
 
 			if (!debugCleanup) await this.lintAndFormat(id, metadata.linterFormatter);
 		} catch (error) {
@@ -140,7 +144,8 @@ export class PluginGeneratorService {
 			const filePath = path.join(dirPath, file.name);
 
 			fs.mkdirSync(dirPath, { recursive: true });
-			fs.writeFileSync(filePath, file.content, "utf-8");
+			const endsLine = file.content === "" || file.content.endsWith("\n") || file.path.startsWith(".yarn");
+			fs.writeFileSync(filePath, endsLine ? file.content : `${file.content}\n`, "utf-8");
 		}
 	}
 
@@ -162,7 +167,8 @@ export class PluginGeneratorService {
 		metadata: MetadataDTO,
 		packages: PackageDependency[],
 		scripts: Script[],
-		overrides: PackageOverride[]
+		overrides: PackageOverride[],
+		yarnVersion?: string
 	): Promise<void> {
 		const nestVersion = getNestVersion(metadata);
 		const target = { nestVersion, nodeVersion: metadata.packageJson.nodeVersion };
@@ -186,7 +192,10 @@ export class PluginGeneratorService {
 			description: metadata.packageJson.description ?? "",
 			private: true,
 			...(getModuleFormat(metadata) === "esm" && { type: "module" }),
-			packageManager: this.resolvePackageManager(metadata.packageManager),
+			packageManager:
+				metadata.packageManager === "yarn" && yarnVersion
+					? `yarn@${yarnVersion}`
+					: this.resolvePackageManager(metadata.packageManager),
 			scripts: Object.fromEntries(scripts.map((script) => [script.name, script.command])),
 			dependencies: this.sortObject(dependencies),
 			devDependencies: this.sortObject(devDependencies),
@@ -317,31 +326,34 @@ export class PluginGeneratorService {
 
 	private async lintAndFormat(id: string, linterFormatter?: LinterFormatter): Promise<void> {
 		const dirPath = this.getPath(id);
-		const configPath = path.join(APP_ROOT, "assets", "biome.config.json");
+		// Prettier-based projects get Biome's Prettier-compatible output in their style (Prettier defaults plus the
+		// generated .prettierrc), so their first `lint` does not flag every file
+		const usesPrettier = linterFormatter === "eslint-prettier" || linterFormatter === "oxlint-prettier";
+		const configPath = path.join(APP_ROOT, "assets", usesPrettier ? "biome.prettier.json" : "biome.config.json");
 
 		const biomeModuleFile = this.getPath(id, "biome.json");
 		const biomeTempModuleFile = this.getPath(id, "biome.json.disabled");
 
 		if (fs.existsSync(biomeModuleFile)) fs.renameSync(biomeModuleFile, biomeTempModuleFile);
 
-		const runBiomeCommand = (args: string[]): Promise<void> =>
+		const runBiomeCommand = (args: string[], { tolerateFindings = false } = {}): Promise<void> =>
 			new Promise((resolve, reject) => {
-				const process = spawn("biome", [...args, "--config-path", configPath], { cwd: dirPath });
+				const biome = spawn(process.execPath, [BIOME_BIN, ...args, "--config-path", configPath], { cwd: dirPath });
 
-				process.stdout?.on("data", (data) => {
+				biome.stdout?.on("data", (data) => {
 					this.logger.log(`[biome ${args[0]} stdout]: ${data.toString().trim()}`);
 				});
 
-				process.stderr?.on("data", (data) => {
+				biome.stderr?.on("data", (data) => {
 					this.logger.error(`[biome ${args[0]} stderr]: ${data.toString().trim()}`);
 				});
 
-				process.on("error", (err) => {
+				biome.on("error", (err) => {
 					reject(new Error(`Biome execute error ${args[0]}: ${err.message}`));
 				});
 
-				process.on("close", (code) => {
-					if (code === 0) {
+				biome.on("close", (code) => {
+					if (code === 0 || (tolerateFindings && code === BIOME_FINDINGS)) {
 						resolve();
 						return;
 					}
@@ -350,9 +362,10 @@ export class PluginGeneratorService {
 				});
 			});
 
-		await runBiomeCommand(["lint", "--write"]);
-		const usesPrettier = linterFormatter === "eslint-prettier" || linterFormatter === "oxlint-prettier";
-		await runBiomeCommand(["format", "--write", ...(usesPrettier ? PRETTIER_STYLE_ARGS : [])]);
+		// check, not lint: also sorts the imports, which plugins add to files like AppModule in any order
+		// A finding it can't fix is for the templates' tests to catch, not a reason to refuse the project
+		await runBiomeCommand(["check", "--write", "--formatter-enabled=false"], { tolerateFindings: true });
+		await runBiomeCommand(["format", "--write"]);
 
 		if (fs.existsSync(biomeTempModuleFile)) {
 			fs.renameSync(biomeTempModuleFile, biomeModuleFile);
@@ -361,7 +374,7 @@ export class PluginGeneratorService {
 
 	private resolvePackageManager(packageManager: string): string | undefined {
 		const versions: Record<string, string> = {
-			pnpm: "pnpm@12.25.0",
+			pnpm: "pnpm@12.30.1",
 			yarn: "yarn@4.19.0",
 			// npm 10.9's arborist crashes ("edgesOut") on the peer overrides some module combinations need
 			npm: "npm@11.21.3"

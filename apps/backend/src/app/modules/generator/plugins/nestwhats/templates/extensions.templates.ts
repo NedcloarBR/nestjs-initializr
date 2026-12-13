@@ -1,5 +1,6 @@
 import type { NpmPackageKey } from "../../../../../constants/packages/index.js";
 import { randomSecret } from "../../../core/env-secrets.js";
+import { ASSETS_DIR } from "../../../core/project-layout.js";
 
 export const NESTWHATS_EXTENSIONS = ["dashboard", "webhook", "locale"] as const;
 export type NestWhatsExtension = (typeof NESTWHATS_EXTENSIONS)[number];
@@ -41,7 +42,7 @@ function requireEnv(name: string): string {
 `;
 
 	return {
-		name: "nestwhats.config.ts",
+		name: "nestwhats.options.ts",
 		path: PATH,
 		content: `
 import { existsSync } from "node:fs";
@@ -50,7 +51,7 @@ import { loadEnvFile } from "node:process";
 // These values are read while the modules are being imported, before anything else loads the .env file
 if (existsSync(".env")) loadEnvFile(".env");
 ${hasDashboard ? requireEnv : ""}
-export const nestWhatsConfig = {
+export const nestWhatsOptions = {
   ${entries.join(",\n  ")}
 };
 `.trim()
@@ -82,16 +83,16 @@ function webhookTemplate(clientNames: readonly string[], hasDashboard: boolean) 
 import { Injectable${bind.imports} } from "@nestjs/common";
 import { ${hasDashboard ? "" : "NestWhatsWebhookService, "}Webhook } from "@nestwhats/webhook";
 import { Context, On, type ContextOf } from "nestwhats";
-import { nestWhatsConfig } from "./nestwhats.config";
+import { nestWhatsOptions } from "./nestwhats.options";
 
 @Injectable()
 export class NestWhatsWebhook${bind.implements} {${bind.constructor}
   ${hasDashboard ? "// Receives nothing until it is bound to a client in the dashboard\n  " : ""}@Webhook()
   @On("messageUpsert")
   public async onMessage(@Context() [client, message]: ContextOf<"messageUpsert">) {
-    if (!nestWhatsConfig.webhookUrl) return;
+    if (!nestWhatsOptions.webhookUrl) return;
 
-    const response = await fetch(nestWhatsConfig.webhookUrl, {
+    const response = await fetch(nestWhatsOptions.webhookUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ client: client.name, chatId: message.chatId, body: message.body })
@@ -103,16 +104,38 @@ export class NestWhatsWebhook${bind.implements} {${bind.constructor}
 	};
 }
 
+/** File of each language in src/assets/i18n, next to the translations of the other modules */
+const LOCALE_FILE = "whatsapp.json";
+
+const translations = {
+	"en-US": { "ping.response": "Pong! Your language is {{ locale }}." },
+	"pt-BR": { "ping.response": "Pong! Seu idioma é {{ locale }}." }
+};
+
 const localesTemplate = {
 	name: "nestwhats.locales.ts",
 	path: PATH,
 	content: `
-export const locales = {
-  "en-US": { "ping.response": "Pong! Your language is {{ locale }}." },
-  "pt-BR": { "ping.response": "Pong! Seu idioma é {{ locale }}." }
-};
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ASSETS_DIR } from "@/common/assets";
+
+const I18N_DIR = join(ASSETS_DIR, "i18n");
+
+/** src/assets/i18n/<locale>/${LOCALE_FILE} of every language, read once when the module is loaded */
+export const locales: Record<string, Record<string, string>> = Object.fromEntries(
+  readdirSync(I18N_DIR)
+    .filter((locale) => existsSync(join(I18N_DIR, locale, "${LOCALE_FILE}")))
+    .map((locale) => [locale, JSON.parse(readFileSync(join(I18N_DIR, locale, "${LOCALE_FILE}"), "utf8"))])
+);
 `.trim()
 };
+
+const translationFiles = Object.entries(translations).map(([locale, messages]) => ({
+	name: LOCALE_FILE,
+	path: `${ASSETS_DIR}/i18n/${locale}`,
+	content: JSON.stringify(messages, null, 2)
+}));
 
 const commandTemplate = {
 	name: "nestwhats.command.ts",
@@ -136,7 +159,7 @@ export class NestWhatsCommand {
 `.trim()
 };
 
-const configImport = 'import { nestWhatsConfig } from "./nestwhats.config";';
+const configImport = 'import { nestWhatsOptions } from "./nestwhats.options";';
 
 export function extensionTemplates(
 	extensions: readonly NestWhatsExtension[],
@@ -150,8 +173,8 @@ export function extensionTemplates(
 			packages: ["@nestwhats/dashboard"],
 			imports: ['import { NestWhatsDashboardModule } from "@nestwhats/dashboard";', configImport],
 			module: hasWebhook
-				? "NestWhatsDashboardModule.forRoot({ ...nestWhatsConfig.dashboard, webhook: true })"
-				: "NestWhatsDashboardModule.forRoot(nestWhatsConfig.dashboard)",
+				? "NestWhatsDashboardModule.forRoot({ ...nestWhatsOptions.dashboard, webhook: true })"
+				: "NestWhatsDashboardModule.forRoot(nestWhatsOptions.dashboard)",
 			env: ["NESTWHATS_DASHBOARD_PORT=4000", `NESTWHATS_DASHBOARD_PASSWORD=${randomSecret("nestwhats-dashboard")}`],
 			files: [configTemplate(extensions)]
 		},
@@ -179,7 +202,7 @@ export function extensionTemplates(
     })`,
 			provider: "NestWhatsCommand",
 			env: [],
-			files: [localesTemplate, commandTemplate]
+			files: [localesTemplate, commandTemplate, ...translationFiles]
 		}
 	};
 

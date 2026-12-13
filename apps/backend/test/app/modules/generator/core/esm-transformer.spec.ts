@@ -37,11 +37,15 @@ describe("transformToEsm()", () => {
 	it("rewrites @/ aliases to relative paths", () => {
 		const files = transformToEsm([
 			...project,
-			file("src/modules/config", "config.module.ts", 'import { Services } from "@/constants/services";')
+			file(
+				"src/modules/config",
+				"config.module.ts",
+				'import { PRISMA_SERVICE } from "@/database/prisma/prisma.constants";'
+			)
 		]);
 
 		expect(contentOf(files, "src/modules/config", "config.module.ts")).toBe(
-			'import { Services } from "../../constants/services.js";'
+			'import { PRISMA_SERVICE } from "../../database/prisma/prisma.constants.js";'
 		);
 	});
 
@@ -73,11 +77,11 @@ describe("transformToEsm()", () => {
 
 	it("appends .js to targets generated outside the plugin system (e.g. Prisma client)", () => {
 		const files = transformToEsm([
-			file("src/modules/database", "prisma.service.ts", 'import { PrismaClient } from "@/generated/prisma/client";')
+			file("src/modules/database", "prisma.service.ts", 'import { PrismaClient } from "@/__generated__/prisma/client";')
 		]);
 
 		expect(contentOf(files, "src/modules/database", "prisma.service.ts")).toBe(
-			'import { PrismaClient } from "../../generated/prisma/client.js";'
+			'import { PrismaClient } from "../../__generated__/prisma/client.js";'
 		);
 	});
 

@@ -17,7 +17,7 @@ async function dockerTemplatesFor(packageManager: "npm" | "yarn" | "pnpm") {
 
 	return {
 		compose: content("", "docker-compose.yml"),
-		dockerfile: content("", "Dockerfile"),
+		dockerfile: content("docker/app", "Dockerfile"),
 		postgresDockerfile: content("docker/postgres", "Dockerfile"),
 		env: content("", ".env")
 	};
@@ -46,16 +46,15 @@ describe("Prisma with PostgreSQL in Docker", () => {
 		expect(compose).toContain("@postgres:5432/");
 	});
 
-	it.each([
-		"npm",
-		"yarn",
-		"pnpm"
-	] as const)("copies the schema before the %s install generates the client", async (pm) => {
-		const { dockerfile } = await dockerTemplatesFor(pm);
-		const schema = dockerfile.indexOf("COPY prisma ./prisma");
-		expect(schema).toBeGreaterThan(-1);
-		expect(dockerfile.indexOf("RUN DATABASE_URL=unused")).toBeGreaterThan(schema);
-	});
+	it.each(["npm", "yarn", "pnpm"] as const)(
+		"copies the schema before the %s install generates the client",
+		async (pm) => {
+			const { dockerfile } = await dockerTemplatesFor(pm);
+			const schema = dockerfile.indexOf("COPY prisma ./prisma");
+			expect(schema).toBeGreaterThan(-1);
+			expect(dockerfile.search(/RUN --mount=type=cache,target=\S+ DATABASE_URL=unused/)).toBeGreaterThan(schema);
+		}
+	);
 
 	it("uses the same random password in the URL and in the container", async () => {
 		const { env } = await dockerTemplatesFor("npm");

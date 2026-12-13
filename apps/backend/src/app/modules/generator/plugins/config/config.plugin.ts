@@ -1,13 +1,15 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
+import { isStandardSchema } from "../../../../constants/validators.js";
 import { BasePlugin } from "../../core/base-plugin.js";
 import { CONFIG_NAMESPACES_STATE, LOCAL_CONFIG_SOURCE } from "../../core/config-namespaces.js";
+import { APP_MODULE_DIR } from "../../core/project-layout.js";
 import {
 	appConfigNamespace,
 	configAppModuleUpdates,
 	configIndexTemplate,
-	configMainTemplate,
 	defineConfigTemplate,
+	defineStandardConfigTemplate,
 	dotenvTemplate
 } from "./templates/index.js";
 
@@ -18,7 +20,7 @@ import {
  * - src/config/app.config.ts, the first namespace; other plugins add theirs with `addConfigNamespace()`
  * - src/config/index.ts, which registers every namespace
  * - src/config/define-config.ts, when the project does not use the helpers of the toolkit
- * - ConfigModule.forRoot() in app.module.ts and the config-aware main.ts
+ * - ConfigModule.forRoot() in AppModule; main.ts reads the port and the prefix from it
  * - .env file
  */
 @Plugin({
@@ -34,22 +36,23 @@ export class ConfigPlugin extends BasePlugin {
 
 	protected onGenerate(): void {
 		this.addConfigNamespace(appConfigNamespace);
+		const standardSchema = isStandardSchema(this.validator);
 		if (this.configSource === LOCAL_CONFIG_SOURCE) {
-			this.createFile(defineConfigTemplate.name, defineConfigTemplate.path, defineConfigTemplate.content);
+			const template = standardSchema ? defineStandardConfigTemplate : defineConfigTemplate;
+			this.createFile(template.name, template.path, template.content);
 		}
 
 		this.appendToFile(dotenvTemplate.path, dotenvTemplate.name, dotenvTemplate.content);
 
-		const mainTemplate = configMainTemplate(this.mainType);
-		this.createFile(mainTemplate.name, mainTemplate.path, mainTemplate.content);
-
 		this.addPkg("@nestjs/config");
-		this.addPkg("class-validator");
-		this.addPkg("class-transformer");
+		if (!standardSchema) {
+			this.addPkg("class-validator");
+			this.addPkg("class-transformer");
+		}
 
 		const { import: imports, module } = configAppModuleUpdates;
-		this.replaceInFile("src", "app.module.ts", imports.replacer, imports.content);
-		this.setConstants({ importArray: module, importIn: "src/app.module.ts" });
+		this.replaceInFile(APP_MODULE_DIR, "app.module.ts", imports.replacer, imports.content);
+		this.setConstants({ importArray: module });
 	}
 
 	/** The index lists the namespaces of every plugin, so it is only written after all of them ran */

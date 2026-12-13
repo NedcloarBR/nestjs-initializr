@@ -1,11 +1,17 @@
+import { ASSETS_DIR } from "../../../core/project-layout.js";
+
 /**
  * Necord Localization templates - i18n for Discord bots
  */
 
+/** Commands of the bot are translated in src/assets/i18n/<locale>/discord, next to the other translations */
+const DISCORD_FOLDER = "discord";
+
 export const jsonLocaleLoaderTemplate = {
-	name: "JSONLocale.loader.ts",
+	name: "json-locale.loader.ts",
 	path: "src/modules/necord",
 	content: `
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -14,15 +20,22 @@ interface TranslationData {
   [key: string]: string | TranslationData;
 }
 
-/** Loads <root>/<locale>/<namespace>/<file>.json into { [locale]: { [namespace]: { [file]: json } } } */
+/**
+ * Loads <root>/<locale>/<folder>/<namespace>/<file>.json into { [locale]: { [namespace]: { [file]: json } } }.
+ * The other files of <root>/<locale> belong to other modules, such as the i18n of the API
+ */
 export class JSONLocaleLoader {
-  public constructor(private readonly root: string) {}
+  public constructor(
+    private readonly root: string,
+    private readonly folder: string
+  ) {}
 
   public async loadTranslations(): Promise<Record<string, TranslationData>> {
     const locales: Record<string, TranslationData> = {};
 
     for (const locale of await readdir(this.root)) {
-      const localePath = path.join(this.root, locale);
+      const localePath = path.join(this.root, locale, this.folder);
+      if (!existsSync(localePath)) continue;
       const namespaces: TranslationData = {};
 
       for (const namespace of await readdir(localePath)) {
@@ -49,7 +62,7 @@ export class JSONLocaleLoader {
 
 export const pingTranslationTemplate = {
 	name: "ping.json",
-	path: "src/common/localization/necord/en-US/commands",
+	path: `${ASSETS_DIR}/i18n/en-US/${DISCORD_FOLDER}/commands`,
 	content: `
 {
   "name": "Ping",
@@ -65,7 +78,7 @@ export function necordLocalizationModuleUpdates(withConfigModule: boolean) {
 			content: `import { NecordModule } from "necord";
 import { GuildResolver, NecordLocalizationModule, NestedLocalizationAdapter } from "@necord/localization";${
 				withConfigModule
-					? '\nimport path from "node:path";\nimport { JSONLocaleLoader } from "./JSONLocale.loader";'
+					? '\nimport path from "node:path";\nimport { ASSETS_DIR } from "@/common/assets";\nimport { JSONLocaleLoader } from "./json-locale.loader";'
 					: ""
 			}`
 		},
@@ -78,7 +91,7 @@ import { GuildResolver, NecordLocalizationModule, NestedLocalizationAdapter } fr
         resolvers: GuildResolver,
         adapter: new NestedLocalizationAdapter({
           fallbackLocale: config.fallbackLocale,
-          locales: await new JSONLocaleLoader(path.resolve(__dirname, "../../common/localization/necord")).loadTranslations()
+          locales: await new JSONLocaleLoader(path.join(ASSETS_DIR, "i18n"), "${DISCORD_FOLDER}").loadTranslations()
         })
       })
     })`

@@ -1,39 +1,34 @@
 import "reflect-metadata";
 import type { MetadataDTO } from "../../../../../../src/app/modules/generator/dtos/metadata.dto.js";
-import { configMainTemplate } from "../../../../../../src/app/modules/generator/plugins/config/templates/main.template.js";
-import { mainTemplate } from "../../../../../../src/app/modules/generator/plugins/core/templates/main.template.js";
 import { ScalarApiReferencePlugin } from "../../../../../../src/app/modules/generator/plugins/scalar-api-reference/scalar-api-reference.plugin.js";
-import { SwaggerPlugin } from "../../../../../../src/app/modules/generator/plugins/swagger/swagger.plugin.js";
 import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("SwaggerPlugin", () => {
-	const generate = async (metadata: Partial<MetadataDTO>) => {
-		const result = await new SwaggerPlugin().generate(makeContext({ modules: ["swagger"], ...metadata }));
+	const generate = async ({ modules = ["swagger"], ...metadata }: Partial<MetadataDTO>) => {
+		const { packages, file } = await generateProject({ modules, ...metadata });
 		return {
-			packages: result.packages.map((p) => p.name),
-			setup: result.files.find((f) => f.name === "swagger.ts")!.content,
-			updates: result.fileUpdates
+			packages,
+			setup: file("src/bootstrap/swagger.ts"),
+			main: file("src/main.ts")
 		};
 	};
 
 	it("adds @fastify/static only on fastify", async () => {
-		expect((await generate({ mainType: "fastify" })).packages).toEqual(["@nestjs/swagger", "@fastify/static"]);
-		expect((await generate({ mainType: "express" })).packages).toEqual(["@nestjs/swagger"]);
+		expect((await generate({ mainType: "fastify" })).packages).toEqual(
+			expect.arrayContaining(["@nestjs/swagger", "@fastify/static"])
+		);
+		expect((await generate({ mainType: "express" })).packages).not.toContain("@fastify/static");
 	});
 
 	it.each([
-		["core", false, mainTemplate],
-		["config", true, configMainTemplate]
-	] as const)("finds its anchors in the %s main.ts", async (_name, withConfig, template) => {
-		const { updates } = await generate({
-			mainType: "express",
-			modules: withConfig ? ["config", "swagger"] : ["swagger"]
-		});
+		["without", ["swagger"]],
+		["with", ["config", "swagger"]]
+	])("sets up the documents from src/bootstrap %s the config module", async (_name, modules) => {
+		const { setup, main } = await generate({ mainType: "express", modules });
 
-		for (const update of updates) {
-			expect(template("express").content).toContain(update.searchPattern);
-		}
+		expect(setup).toContain("export function setupSwagger(");
+		expect(main).toContain("setupSwagger(app, globalPrefix, port);");
 	});
 
 	it("serves Scalar only when scalar-api-reference is selected", async () => {
@@ -44,7 +39,7 @@ describe("SwaggerPlugin", () => {
 	it("documents the language header only when i18n reads the language from it", async () => {
 		const setupFor = async (resolvers: string[]) => {
 			const moduleOptions = { i18n: { resolvers, fallbackLanguage: "pt-BR" } };
-			return (await generateProject({ modules: ["swagger", "i18n"], moduleOptions })).file("src/lib/swagger.ts");
+			return (await generateProject({ modules: ["swagger", "i18n"], moduleOptions })).file("src/bootstrap/swagger.ts");
 		};
 
 		expect(await setupFor(["header"])).toContain('name: "x-lang"');

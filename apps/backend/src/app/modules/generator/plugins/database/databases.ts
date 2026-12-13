@@ -7,14 +7,19 @@ import { mysqlComposeTemplate, mysqlDockerfileTemplate, mysqlGrantsTemplate } fr
 import {
 	postgresComposeTemplate,
 	postgresConfigTemplate,
+	postgresDatabasesTemplate,
 	postgresDockerfileTemplate
 } from "./templates/postgres.templates.js";
-import { sqlServerComposeTemplate } from "./templates/sqlserver.templates.js";
+import {
+	sqlServerComposeTemplate,
+	sqlServerDockerfileTemplate,
+	sqlServerStartTemplate
+} from "./templates/sqlserver.templates.js";
 
-export const PRISMA_DATABASES = ["postgres", "mysql", "mariadb", "sqlserver", "sqlite"] as const;
-export type PrismaDatabase = (typeof PRISMA_DATABASES)[number];
+export const SQL_DATABASES = ["postgres", "mysql", "mariadb", "sqlserver", "sqlite"] as const;
+export type SqlDatabase = (typeof SQL_DATABASES)[number];
 
-export interface PrismaDatabaseConfig {
+export interface SqlDatabaseConfig {
 	/** `provider` of the datasource in schema.prisma */
 	provider: string;
 	requires: ChoiceRequirements;
@@ -41,7 +46,7 @@ const postgresPassword = randomSecret("postgres");
 const sqlServerPassword = randomSecret("sqlserver");
 
 /** MySQL and MariaDB share the wire protocol, the adapter and the way their images are configured */
-function mysqlDatabase(flavor: "mysql" | "mariadb"): PrismaDatabaseConfig {
+function mysqlDatabase(flavor: "mysql" | "mariadb"): SqlDatabaseConfig {
 	const prefix = flavor.toUpperCase();
 	const password = randomSecret(flavor);
 	// MySQL 8.4 sends its RSA key to clients that connect without TLS, which the driver has to accept
@@ -69,7 +74,7 @@ function mysqlDatabase(flavor: "mysql" | "mariadb"): PrismaDatabaseConfig {
 	};
 }
 
-export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
+export const sqlDatabases: Record<SqlDatabase, SqlDatabaseConfig> = {
 	postgres: {
 		provider: "postgresql",
 		requires: { docker: true },
@@ -91,14 +96,15 @@ export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
 			service: postgresComposeTemplate,
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: docker compose fills these in
 			url: "postgresql://${POSTGRES_USERNAME}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DATABASE}",
-			files: [postgresDockerfileTemplate, postgresConfigTemplate]
+			files: [postgresDockerfileTemplate, postgresConfigTemplate, postgresDatabasesTemplate([])]
 		}
 	},
 	mysql: mysqlDatabase("mysql"),
 	mariadb: mysqlDatabase("mariadb"),
 	sqlserver: {
 		provider: "sqlserver",
-		requires: { docker: true },
+		// tedious, its driver, has no release for Node.js 20 without known vulnerabilities (CVE-2026-150442)
+		requires: { docker: true, nodeVersions: ["22", "24"] },
 		packages: ["@prisma/adapter-mssql"],
 		devPackages: [],
 		adapter: { name: "PrismaMssql", package: "@prisma/adapter-mssql", options: (url) => url },
@@ -112,7 +118,7 @@ export const prismaDatabases: Record<PrismaDatabase, PrismaDatabaseConfig> = {
 			service: sqlServerComposeTemplate,
 			// biome-ignore lint/suspicious/noTemplateCurlyInString: docker compose fills these in
 			url: "sqlserver://sqlserver:1433;database=${SQLSERVER_DATABASE};user=sa;password=${SQLSERVER_PASSWORD};encrypt=true;trustServerCertificate=true",
-			files: []
+			files: [sqlServerDockerfileTemplate, sqlServerStartTemplate]
 		}
 	},
 	sqlite: {

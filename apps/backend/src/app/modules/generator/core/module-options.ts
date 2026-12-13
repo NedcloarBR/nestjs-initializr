@@ -4,8 +4,10 @@ import {
 	type ModuleOption,
 	pluginRegistry
 } from "../../../common/decorators/index.js";
+import { LOGGER_PLUGIN } from "../../../constants/loggers.js";
 import type { ModuleName } from "../../../constants/modules.js";
 import type { MetadataDTO, ModuleOptionsMetadata, ModuleOptionValue } from "../dtos/metadata.dto.js";
+import { isSelected } from "./logger-selection.js";
 
 function validateValue(label: string, option: ModuleOption, value: ModuleOptionValue): string[] {
 	const values = option.values.join(", ");
@@ -45,25 +47,49 @@ interface SelectedChoices {
 	choices: string[];
 }
 
-/** Choices of every option of the selected modules, with the defaults filled in */
-function selectedChoices({ modules = [], moduleOptions }: MetadataDTO): SelectedChoices[] {
-	return modules.flatMap((moduleName) => {
-		const PluginClass = pluginRegistry.get(moduleName);
-		const options = (PluginClass && getPluginMetadata(PluginClass)?.options) ?? {};
-		return Object.entries(options).map(([name, option]) => ({
+function declaredOptions(moduleName: string): Record<string, ModuleOption> {
+	const PluginClass = pluginRegistry.get(moduleName);
+	return (PluginClass && getPluginMetadata(PluginClass)?.options) ?? {};
+}
+
+/** Choices of every option of the selected modules and of the logger, with the defaults filled in */
+function selectedChoices({ modules = [], logger, moduleOptions }: MetadataDTO): SelectedChoices[] {
+	return [...modules, ...(logger ? [LOGGER_PLUGIN] : [])].flatMap((moduleName) =>
+		Object.entries(declaredOptions(moduleName)).map(([name, option]) => ({
 			moduleName,
 			name,
 			option,
 			choices: [moduleOptions?.[moduleName]?.[name] ?? option.default].flat()
-		}));
-	});
+		}))
+	);
+}
+
+/** Whether a module is selected with one of the given values in its option */
+function hasOptionValue({ module, name, values }: NonNullable<ChoiceRequirements["option"]>, metadata: MetadataDTO) {
+	if (!isSelected(metadata, module)) return false;
+	const chosen = metadata.moduleOptions?.[module]?.[name] ?? declaredOptions(module)[name]?.default ?? [];
+	return [chosen].flat().some((value) => values.includes(value));
 }
 
 function missingRequirements(requirements: ChoiceRequirements, metadata: MetadataDTO): string[] {
-	const { docker, platforms } = requirements;
+	const { docker, platforms, nodeVersions, modules, loggers, option } = requirements;
 	const missing: string[] = [];
 	if (docker && !metadata.docker) missing.push("Docker");
 	if (platforms && !platforms.includes(metadata.mainType)) missing.push(`the ${platforms.join(" or ")} platform`);
+	if (nodeVersions && !nodeVersions.includes(metadata.packageJson.nodeVersion)) {
+		missing.push(`Node.js ${nodeVersions.join(" or ")}`);
+	}
+	if (modules && !modules.some((name) => metadata.modules?.includes(name))) {
+		missing.push(`the ${modules.join(" or ")} module`);
+	}
+	if (loggers && !(metadata.logger && loggers.includes(metadata.logger))) {
+		missing.push(`the ${loggers.join(" or ")} logger`);
+	}
+	if (option && !hasOptionValue(option, metadata)) {
+		missing.push(
+			`the ${option.module}${option.module === LOGGER_PLUGIN ? "" : " module"} with ${option.name} ${option.values.join(" or ")}`
+		);
+	}
 	return missing;
 }
 

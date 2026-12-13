@@ -58,4 +58,18 @@ describe("validateCompatibility()", () => {
 
 		expect(errors.some((e) => e.includes("GraphQL"))).toBe(true);
 	});
+
+	it("rejects pino on Node.js 20, which no release of nestjs-pino for NestJS 12 supports", () => {
+		expect(validateCompatibility(metadata({ logger: "pino" }, "20"))).toHaveLength(1);
+		expect(validateCompatibility(metadata({ logger: "pino" }))).toEqual([]);
+		expect(validateCompatibility(metadata({ logger: "winston" }, "20"))).toEqual([]);
+	});
+
+	it("accepts Standard Schema validators only on NestJS 12", () => {
+		expect(validateCompatibility(metadata({ nestVersion: "11", validator: "zod" }))).toEqual([
+			"The zod validator requires NestJS 12, use class-validator"
+		]);
+		expect(validateCompatibility(metadata({ nestVersion: "12", validator: "arktype" }))).toEqual([]);
+		expect(validateCompatibility(metadata({ nestVersion: "11", validator: "class-validator" }))).toEqual([]);
+	});
 });

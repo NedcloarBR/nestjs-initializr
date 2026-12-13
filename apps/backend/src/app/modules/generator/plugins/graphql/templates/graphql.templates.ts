@@ -1,10 +1,12 @@
+import { APP_MODULE_DIR } from "../../../core/project-layout.js";
+
 /**
  * GraphQL templates - Generates GraphQL module with Apollo Server or Mercurius
  */
 
 export const graphqlResolverTemplate = {
 	name: "app.resolver.ts",
-	path: "src",
+	path: APP_MODULE_DIR,
 	content: `
 import { Query, Resolver } from "@nestjs/graphql";
 import { AppService } from "./app.service";
@@ -52,7 +54,7 @@ import { AppResolver } from "./app.resolver";`
 		module: `GraphQLModule.forRoot<${name}Config>({
       driver: ${name},${options}
       // In production the schema stays in memory: the container is read-only
-      autoSchemaFile: process.env.NODE_ENV === "production" || path.resolve(process.cwd(), "src/schema.gql")
+      autoSchemaFile: process.env.NODE_ENV === "production" || path.resolve(process.cwd(), "src/__generated__/schema.gql")
     })`
 	};
 }

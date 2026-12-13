@@ -1,7 +1,12 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { biomeTemplate, eslintPrettierTemplate, oxlintPrettierTemplate } from "./templates/index.js";
+import {
+	biomeTemplate,
+	eslintPrettierTemplate,
+	oxlintPrettierTemplate,
+	prettierIgnoreTemplate
+} from "./templates/index.js";
 
 /**
  * Linter/Formatter Plugin - Generates linting and formatting configuration
@@ -61,6 +66,8 @@ export class LinterFormatterPlugin extends BasePlugin {
 			)
 		);
 
+		this.createFile(prettierIgnoreTemplate.name, prettierIgnoreTemplate.path, prettierIgnoreTemplate.content);
+
 		this.addDevPkg("@eslint/eslintrc");
 		this.addDevPkg("@eslint/js");
 		this.addDevPkg("eslint");
@@ -78,6 +85,8 @@ export class LinterFormatterPlugin extends BasePlugin {
 		const { oxlintrc, prettierrc, scripts } = oxlintPrettierTemplate;
 		this.createFile(oxlintrc.name, oxlintrc.path, oxlintrc.content);
 		this.createFile(prettierrc.name, prettierrc.path, prettierrc.content);
+
+		this.createFile(prettierIgnoreTemplate.name, prettierIgnoreTemplate.path, prettierIgnoreTemplate.content);
 
 		this.addDevPkg("oxlint");
 		this.addDevPkg("oxlint-tsgolint");
