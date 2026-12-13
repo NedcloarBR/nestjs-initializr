@@ -1,8 +1,9 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useController, useFormContext } from "react-hook-form";
 import {
 	findMissingRequirements,
 	getOptionChoices,
+	listChoices,
 	type ModuleOption,
 	type ModuleOptionChoice,
 	type ModuleOptionValues
@@ -39,6 +40,7 @@ function ChoiceIcon({ icon }: { icon: NonNullable<ModuleOptionChoice["icon"]> })
 
 export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChange }: Props) {
 	const t = useTranslations("Generator.ModuleOptions");
+	const languageNames = new Intl.DisplayNames([useLocale()], { type: "language" });
 	const { control } = useFormContext();
 	const { field } = useController({ name: "moduleOptions", control });
 	const context = useChoiceContext();
@@ -78,6 +80,9 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 				</DialogHeader>
 
 				{options.map((option) => {
+					const choices = listChoices(module, option, values, context);
+					// Nothing to decide when the other option leaves a single choice
+					if (option.within && choices.length === 1) return null;
 					const chosen = getOptionChoices(module, option, values, context);
 					const isCompact = option.choices.every(({ icon }) => !icon);
 					return (
@@ -87,8 +92,8 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 								<p className="text-muted-foreground text-xs">{t(option.optional ? "optionalHint" : "multipleHint")}</p>
 							)}
 							<div className={isCompact ? "grid gap-2 sm:grid-cols-2" : "space-y-2"}>
-								{option.choices.map((choice) => {
-									const { value, label, icon } = choice;
+								{choices.map((choice) => {
+									const { value, label, icon, flag } = choice;
 									const id = `${module}-${option.name}-${value}`;
 									const isChosen = chosen.includes(value);
 									const missing = describeMissing(choice);
@@ -110,8 +115,14 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 												onChange={() => choose(option, value)}
 											/>
 											{icon && <ChoiceIcon icon={icon} />}
+											{flag && <span aria-hidden className={`fi fi-${flag} shrink-0 rounded-sm text-xl`} />}
 											<span className="min-w-0 space-y-1">
 												<span className="block break-words font-medium text-sm">{label}</span>
+												{flag && (
+													<span className="block font-normal text-muted-foreground text-xs">
+														{languageNames.of(value)}
+													</span>
+												)}
 												{t.has(descriptionKey) && (
 													<span className="block font-normal text-muted-foreground text-xs">{t(descriptionKey)}</span>
 												)}

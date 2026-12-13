@@ -20,6 +20,15 @@ describe("module options", () => {
 		expect(resolveModuleOptions(["prisma-standalone"], saved, context)).toEqual(saved);
 	});
 
+	it("only accepts one of the chosen languages as the default language", () => {
+		const resolve = (i18n: Record<string, string | string[]>) =>
+			resolveModuleOptions(["i18n"], { i18n }, context)?.i18n.fallbackLanguage;
+
+		expect(resolve({ languages: ["en-US", "pt-BR"], fallbackLanguage: "pt-BR" })).toBe("pt-BR");
+		expect(resolve({ languages: ["en-US", "fr-FR"], fallbackLanguage: "pt-BR" })).toBe("en-US");
+		expect(resolve({ languages: ["fr-FR"], fallbackLanguage: "pt-BR" })).toBe("fr-FR");
+	});
+
 	it("keeps an optional list empty", () => {
 		const saved = { necord: { extensions: [], intents: [] } };
 

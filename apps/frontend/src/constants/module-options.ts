@@ -7,6 +7,8 @@ export interface ModuleOptionChoice {
 	label: string;
 	/** A file under `public/icons`, or a generic icon; options without any icon are listed in a compact grid */
 	icon?: { name: string; subfolder: string; iconType: "svg" | "png" } | LucideIcon;
+	/** Country code of the flag, for choices that are languages; their name is also shown in the language of the page */
+	flag?: string;
 	requiresDocker?: boolean;
 	platforms?: readonly MainType[];
 	nodeVersions?: readonly string[];
@@ -29,6 +31,8 @@ export interface ModuleOption {
 	optional?: boolean;
 	choices: ModuleOptionChoice[];
 	default: string[];
+	/** Only what is chosen in this other option of the module can be chosen here */
+	within?: string;
 }
 
 /** Choices sent to the backend: a list for `multiple` options, a single value otherwise */
@@ -59,14 +63,14 @@ const prismaOptions: ModuleOption[] = [
 ];
 
 const languages: ModuleOptionChoice[] = [
-	{ value: "en-US", label: "English" },
-	{ value: "pt-BR", label: "Português (Brasil)" },
-	{ value: "es-ES", label: "Español" },
-	{ value: "fr-FR", label: "Français" },
-	{ value: "de-DE", label: "Deutsch" },
-	{ value: "it-IT", label: "Italiano" },
-	{ value: "ja-JP", label: "日本語" },
-	{ value: "zh-CN", label: "中文" }
+	{ value: "en-US", label: "English", flag: "us" },
+	{ value: "pt-BR", label: "Português (Brasil)", flag: "br" },
+	{ value: "es-ES", label: "Español", flag: "es" },
+	{ value: "fr-FR", label: "Français", flag: "fr" },
+	{ value: "de-DE", label: "Deutsch", flag: "de" },
+	{ value: "it-IT", label: "Italiano", flag: "it" },
+	{ value: "ja-JP", label: "日本語", flag: "jp" },
+	{ value: "zh-CN", label: "中文", flag: "cn" }
 ];
 
 export const moduleOptions: Partial<Record<ModuleName, ModuleOption[]>> = {
@@ -126,7 +130,7 @@ export const moduleOptions: Partial<Record<ModuleName, ModuleOption[]>> = {
 	],
 	i18n: [
 		{ name: "languages", multiple: true, choices: languages, default: ["en-US"] },
-		{ name: "fallbackLanguage", multiple: false, choices: languages, default: ["en-US"] },
+		{ name: "fallbackLanguage", multiple: false, choices: languages, default: ["en-US"], within: "languages" },
 		{
 			name: "resolvers",
 			multiple: true,
@@ -232,6 +236,19 @@ export function findMissingRequirements(choice: ModuleOptionChoice, context: Cho
 	return missing;
 }
 
+/** Choices to offer in an option: all of them, or only those chosen in the option it depends on */
+export function listChoices(
+	module: string,
+	option: ModuleOption,
+	values: ModuleOptionValues | undefined,
+	context: ChoiceContext
+): ModuleOptionChoice[] {
+	const source = moduleOptions[module as ModuleName]?.find(({ name }) => name === option.within);
+	if (!source) return option.choices;
+	const chosen = getOptionChoices(module, source, values, context);
+	return option.choices.filter(({ value }) => chosen.includes(value));
+}
+
 /**
  * Current choices of an option that the project supports. Options that need a choice fall back to the default,
  * then to the first choice available (e.g. SQLite while Docker is off).
@@ -242,7 +259,7 @@ export function getOptionChoices(
 	values: ModuleOptionValues | undefined,
 	context: ChoiceContext
 ): string[] {
-	const available = option.choices
+	const available = listChoices(module, option, values, context)
 		.filter((choice) => findMissingRequirements(choice, context).length === 0)
 		.map(({ value }) => value);
 	const saved = values?.[module]?.[option.name];
