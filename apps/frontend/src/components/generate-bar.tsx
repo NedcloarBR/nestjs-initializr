@@ -19,13 +19,15 @@ interface Props {
 
 interface ActionProps {
 	label: string;
+	/** What the action does, shown on hover */
+	hint: string;
 	icon: ReactNode;
 	disabled: boolean;
 	onClick: () => void;
 }
 
 /** Only the icon fits on small screens, where the tooltip and the accessible name keep the meaning */
-function SecondaryAction({ label, icon, disabled, onClick }: ActionProps) {
+function SecondaryAction({ label, hint, icon, disabled, onClick }: ActionProps) {
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
@@ -41,7 +43,7 @@ function SecondaryAction({ label, icon, disabled, onClick }: ActionProps) {
 					<span className="hidden xl:inline">{label}</span>
 				</Button>
 			</TooltipTrigger>
-			<TooltipContent>{label}</TooltipContent>
+			<TooltipContent>{hint}</TooltipContent>
 		</Tooltip>
 	);
 }
@@ -73,16 +75,32 @@ export function GenerateBar({ pending, onPreview, onShare, onSaveConfig, onDebug
 				</div>
 
 				<div className="flex flex-1 items-center justify-end gap-2">
-					{onDebug && <SecondaryAction label="Debug" icon={<Bug aria-hidden />} disabled={isBusy} onClick={onDebug} />}
-					<SecondaryAction label={t("share")} icon={<Link2 aria-hidden />} disabled={isBusy} onClick={onShare} />
+					{onDebug && (
+						<SecondaryAction
+							label="Debug"
+							hint="Debug"
+							icon={<Bug aria-hidden />}
+							disabled={isBusy}
+							onClick={onDebug}
+						/>
+					)}
+					<SecondaryAction
+						label={t("share")}
+						hint={t("shareHint")}
+						icon={<Link2 aria-hidden />}
+						disabled={isBusy}
+						onClick={onShare}
+					/>
 					<SecondaryAction
 						label={t("config")}
+						hint={t("configHint")}
 						icon={pending === "config" ? <Spinner /> : <Save aria-hidden />}
 						disabled={isBusy}
 						onClick={onSaveConfig}
 					/>
 					<SecondaryAction
 						label={t("preview")}
+						hint={t("previewHint")}
 						icon={pending === "preview" ? <Spinner /> : <Eye aria-hidden />}
 						disabled={isBusy}
 						onClick={onPreview}

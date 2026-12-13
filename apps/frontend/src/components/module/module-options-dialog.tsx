@@ -88,9 +88,10 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 					return (
 						<fieldset key={option.name} className="space-y-2">
 							<legend className="font-medium text-sm">{t(`options.${option.name}.label`)}</legend>
-							{option.multiple && (
-								<p className="text-muted-foreground text-xs">{t(option.optional ? "optionalHint" : "multipleHint")}</p>
-							)}
+							<p className="text-muted-foreground text-xs leading-relaxed">
+								{t(`options.${option.name}.help`)}
+								{option.multiple && ` ${t(option.optional ? "optionalHint" : "multipleHint")}`}
+							</p>
 							<div className={isCompact ? "grid gap-2 sm:grid-cols-2" : "space-y-2"}>
 								{choices.map((choice) => {
 									const { value, label, icon, flag } = choice;

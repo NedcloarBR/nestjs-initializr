@@ -20,7 +20,7 @@
 			"projectName": {
 				"min": "O nome do projeto é obrigatório",
 				"max": "O nome do projeto deve ter menos de 214 caracteres",
-				"regex": "Nome do projeto inválido",
+				"regex": "Use o formato de nome do npm: letras minúsculas, números e hífen, como meu-projeto ou @org/meu-projeto",
 				"default": "@organizacao/nome-do-projeto"
 			},
 			"projectDescription": {
@@ -29,143 +29,205 @@
 		},
 		"Error": {
 			"Generate": "Não foi possível gerar. Confira a conexão e tente de novo.",
-			"rejected": "O gerador recusou esta combinação.",
+			"rejected": "O gerador não aceita esta combinação:",
 			"invalidForm": "Confira os campos destacados antes de continuar.",
 			"rateLimited": "Muitas gerações em pouco tempo. Espere um minuto e tente de novo."
 		},
 		"Metadata": {
 			"title": "Projeto",
-			"meta_description": "Nome, versões e plataforma",
+			"meta_description": "Nome, versões e servidor HTTP do projeto gerado",
 			"name": "Nome",
 			"description": "Descrição",
 			"nodeVersion": "Versão do Node.js",
 			"mainType": "Plataforma HTTP",
-			"packageManager": "Gerenciador de Pacotes",
+			"packageManager": "Gerenciador de pacotes",
 			"nestVersion": "Versão do NestJS",
-			"moduleFormat": "Formato de Módulo",
+			"moduleFormat": "Formato dos módulos",
 			"moduleFormats": {
 				"cjs": "CommonJS",
 				"esm": "ESM"
 			},
-			"requiresNest12": "Disponível apenas no NestJS 12"
+			"requiresNest12": "Só existe no NestJS 12. Troque a versão do NestJS para usar.",
+			"hints": {
+				"nestVersion": {
+					"12": "A versão atual. Permite ESM, a plataforma Node e os módulos mais novos.",
+					"11": "A versão anterior. Use se alguma biblioteca do projeto ainda não aceita a 12."
+				},
+				"moduleFormat": {
+					"cjs": "Formato tradicional do Node.js (require). É o mais compatível com bibliotecas antigas.",
+					"esm": "Padrão atual do JavaScript (import nativo). Algumas bibliotecas novas só funcionam nele."
+				},
+				"nodeVersion": {
+					"20": "Sem suporte oficial desde abril de 2026. Escolha só se o seu servidor exigir.",
+					"21": "Versão sem suporte oficial. Evite em projetos novos.",
+					"22": "Versão LTS, com suporte oficial até abril de 2027.",
+					"23": "Versão sem suporte oficial. Evite em projetos novos.",
+					"24": "Versão LTS, com suporte oficial até abril de 2028. Boa escolha para projetos novos."
+				},
+				"mainType": {
+					"fastify": "Servidor rápido e com muitos plugins. Boa escolha para APIs novas.",
+					"express": "O mais conhecido, com a maior quantidade de middlewares e exemplos prontos.",
+					"node": "Usa direto o servidor HTTP do Node.js, sem framework. É o mais leve, mas tem menos plugins."
+				}
+			}
 		},
 		"Modules": {
 			"title": "Módulos",
-			"description": "Ligue o que o projeto vai usar",
-			"dockerMissing": "Requer o Docker, que está desligado.",
-			"unsupported": "Não disponível no NestJS {nestVersion} com Node.js {nodeVersion} e {mainType}.",
+			"description": "Escolha o que o projeto já deve trazer pronto. Alguns módulos abrem opções ao serem ligados.",
+			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
+			"unsupported": "Não funciona com esta combinação: NestJS {nestVersion}, Node.js {nodeVersion} e {mainType}.",
 			"config": {
-				"description": "Configuração tipada em src/config, com as variáveis de ambiente validadas ao iniciar. Com o toolkit no NestJS 12, usa o defineConfig dele."
+				"description": "Lê o .env com tipos e confere tudo ao iniciar: se faltar uma variável, a aplicação avisa qual é."
 			},
 			"swagger": {
-				"description": "Documentação OpenAPI da API, com interface, JSON e YAML."
+				"description": "Gera uma página em que você vê e testa as rotas da API, além do documento em JSON e YAML."
 			},
 			"necord": {
-				"description": "Bots de Discord com discord.js, comandos e eventos em decorators."
+				"description": "Cria bots de Discord usando decorators do NestJS para comandos e eventos."
 			},
 			"nestwhats": {
-				"description": "Bots de WhatsApp com decorators, sobre whatsapp-web.js, Baileys ou os dois."
+				"description": "Cria bots de WhatsApp usando decorators do NestJS para responder mensagens."
 			},
 			"graphql": {
-				"description": "API GraphQL code first com @nestjs/graphql e um resolver de exemplo."
+				"description": "Adiciona uma API GraphQL em que o schema é gerado das suas classes, com um resolver de exemplo."
 			},
 			"husky": {
-				"description": "Hooks do Git com lint-staged e commitlint."
+				"description": "Roda verificações automáticas no Git, como o linter antes do commit e o padrão da mensagem."
 			},
 			"i18n": {
-				"description": "Traduções com nestjs-i18n, com o idioma detectado em cada requisição."
+				"description": "Responde no idioma de quem chama a API, com as traduções em arquivos JSON."
 			},
 			"toolkit": {
-				"description": "Helpers, interceptors e CLI do @nedcloarbr/nestjs-toolkit."
+				"description": "Funções, interceptors e comandos prontos do pacote @nedcloarbr/nestjs-toolkit."
 			},
 			"nestjs-prisma": {
-				"description": "Prisma pela biblioteca nestjs-prisma, com o banco que você escolher."
+				"description": "Acesso ao banco com o Prisma usando o módulo pronto da biblioteca nestjs-prisma."
 			},
 			"prisma-standalone": {
-				"description": "Prisma no padrão da documentação do NestJS, com o banco que você escolher."
+				"description": "Acesso ao banco com o Prisma em um módulo seu, como na documentação do NestJS."
 			},
-			"linterMissing": "Escolha antes um linter: o lint-staged roda ele nos commits.",
-			"conflictsWith": "Não funciona junto com {modules}."
+			"linterMissing": "Precisa de um linter. Escolha um em Linter e formatação.",
+			"conflictsWith": "Não funciona junto com {modules}. Desligue um para usar o outro."
 		},
 		"ModuleOptions": {
 			"title": "Opções do {module}",
-			"description": "Você pode mudar essas opções depois pelo botão no card do módulo.",
+			"description": "Para mudar depois, use o botão de ajustes no card do módulo.",
 			"configure": "Configurar {module}",
-			"multipleHint": "Escolha uma ou mais.",
-			"optionalHint": "Opcional.",
-			"dockerMissing": "Requer o Docker, que está desligado.",
-			"platformMissing": "Só em {platforms}.",
-			"nodeVersionMissing": "Só no Node.js {versions}.",
+			"multipleHint": "Escolha pelo menos uma.",
+			"optionalHint": "Pode deixar sem nenhuma.",
+			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
+			"platformMissing": "Funciona só com a plataforma {platforms}.",
+			"nodeVersionMissing": "Funciona só no Node.js {versions}.",
 			"done": "Concluir",
 			"options": {
 				"platforms": {
-					"label": "Plataforma do WhatsApp",
+					"label": "Como conectar ao WhatsApp",
+					"help": "Biblioteca que faz a conexão. Com as duas, o projeto sai com um cliente para cada.",
 					"choices": {
-						"whatsapp-web-js": "Controla o WhatsApp Web em um navegador, via Puppeteer.",
-						"baileys": "Conecta direto por WebSocket, sem navegador."
+						"whatsapp-web-js": "Abre o WhatsApp Web em um navegador invisível. Mais completo, mas usa mais memória.",
+						"baileys": "Conecta direto aos servidores do WhatsApp, sem navegador. Mais leve."
 					}
 				},
 				"extensions": {
 					"label": "Extensões",
 					"choices": {
-						"localization": "Traduz os comandos do bot, com um exemplo de /ping.",
-						"pagination": "Mensagens paginadas com botões de navegação.",
-						"lavalink": "Reproduz música com um servidor Lavalink no Docker.",
-						"dashboard": "Painel web para ver o QR code e o estado dos clientes, protegido por senha.",
-						"webhook": "Encaminha eventos do WhatsApp para uma URL externa.",
-						"locale": "Responde no idioma do contato, detectado pelo DDI.",
-						"scalar-api-reference": "Referência da API moderna em /docs/reference, gerada do documento do Swagger."
-					}
+						"localization": "Traduz nomes e descrições dos comandos. Vem com um /ping de exemplo.",
+						"pagination": "Mensagens com várias páginas e botões para navegar.",
+						"lavalink": "Toca música nos canais de voz, com o servidor Lavalink no Docker.",
+						"dashboard": "Página para ler o QR code e acompanhar os clientes, protegida por senha.",
+						"webhook": "Envia os eventos do WhatsApp para uma URL sua.",
+						"locale": "Responde no idioma do contato, descoberto pelo código do país do telefone.",
+						"scalar-api-reference": "Outra página de documentação, mais moderna, em /docs/reference."
+					},
+					"help": "Recursos a mais para este módulo."
 				},
 				"database": {
-					"label": "Banco de dados"
+					"label": "Banco de dados",
+					"help": "O projeto sai com a conexão pronta. Os bancos com Docker também sobem pelo docker-compose.",
+					"choices": {
+						"postgres": "O mais usado com Prisma. Boa escolha se estiver em dúvida.",
+						"mysql": "Muito comum em hospedagens e sistemas existentes.",
+						"mariadb": "Alternativa livre e compatível com o MySQL.",
+						"sqlserver": "Banco da Microsoft. O container usa cerca de 2 GB de memória.",
+						"sqlite": "Um arquivo dentro do projeto, sem servidor. Bom para testes e projetos pequenos."
+					}
 				},
 				"auth": {
-					"label": "Esquemas de autenticação",
+					"label": "Autenticação na documentação",
+					"help": "Mostra o botão Authorize no Swagger, para testar rotas protegidas. Não cria o login da API.",
 					"choices": {
-						"bearer": "Token no header Authorization.",
+						"bearer": "Token enviado no header Authorization.",
 						"basic": "Usuário e senha.",
-						"api-key": "Chave no header x-api-key."
+						"api-key": "Chave enviada no header x-api-key."
 					}
 				},
 				"driver": {
 					"label": "Servidor GraphQL",
+					"help": "Biblioteca que executa as consultas.",
 					"choices": {
-						"apollo": "Apollo Server, no Fastify ou no Express.",
-						"mercurius": "Mais rápido, feito para o Fastify."
+						"apollo": "O mais usado, funciona no Fastify e no Express.",
+						"mercurius": "Feito para o Fastify e mais rápido."
 					}
 				},
 				"intents": {
 					"label": "Intents do Discord",
+					"help": "Eventos que o Discord envia ao bot. As privilegiadas também precisam ser ligadas no Developer Portal do Discord.",
 					"choices": {
-						"GuildMembers": "Privilegiada",
-						"GuildPresences": "Privilegiada",
-						"MessageContent": "Privilegiada"
+						"Guilds": "Servidores, canais e cargos. Quase todo bot precisa.",
+						"GuildMembers": "Entrada, saída e mudança de membros. Privilegiada.",
+						"GuildModeration": "Banimentos e registro de auditoria.",
+						"GuildExpressions": "Emojis, figurinhas e sons.",
+						"GuildIntegrations": "Integrações do servidor.",
+						"GuildWebhooks": "Webhooks dos canais.",
+						"GuildInvites": "Convites criados e apagados.",
+						"GuildVoiceStates": "Quem entra e sai dos canais de voz. Necessária para música.",
+						"GuildPresences": "Status e atividade dos membros. Privilegiada.",
+						"GuildMessages": "Mensagens nos servidores.",
+						"GuildMessageReactions": "Reações nos servidores.",
+						"GuildMessageTyping": "Quem está digitando nos servidores.",
+						"GuildMessagePolls": "Votos em enquetes nos servidores.",
+						"DirectMessages": "Mensagens diretas ao bot.",
+						"DirectMessageReactions": "Reações nas mensagens diretas.",
+						"DirectMessageTyping": "Quem está digitando nas mensagens diretas.",
+						"DirectMessagePolls": "Votos em enquetes nas mensagens diretas.",
+						"MessageContent": "Permite ler o texto das mensagens. Privilegiada.",
+						"GuildScheduledEvents": "Eventos agendados do servidor.",
+						"AutoModerationConfiguration": "Mudanças nas regras do AutoMod.",
+						"AutoModerationExecution": "Ações que o AutoMod executa."
 					}
 				},
 				"hooks": {
-					"label": "Hooks do Git",
+					"label": "Quando verificar",
+					"help": "Momento do Git em que cada verificação roda. Se ela falhar, o Git cancela a ação.",
 					"choices": {
-						"pre-commit": "Roda o linter nos arquivos do commit.",
-						"commit-msg": "Confere a mensagem do commit.",
-						"pre-push": "Compila e testa o projeto."
+						"pre-commit": "Antes do commit: corrige e confere os arquivos alterados com o linter.",
+						"commit-msg": "Ao escrever o commit: confere se a mensagem segue a convenção.",
+						"pre-push": "Antes do push: compila o projeto e roda os testes."
 					}
 				},
 				"convention": {
-					"label": "Convenção de commits"
+					"label": "Convenção das mensagens de commit",
+					"help": "Regra usada pelo commitlint no hook commit-msg.",
+					"choices": {
+						"angular": "Padrão tipo(escopo): mensagem, com tipos como feat, fix e docs.",
+						"conventional": "As regras oficiais do Conventional Commits, parecidas com as do Angular."
+					}
 				},
 				"languages": {
-					"label": "Idiomas"
+					"label": "Idiomas",
+					"help": "Cada idioma ganha um arquivo de tradução de exemplo."
 				},
 				"fallbackLanguage": {
-					"label": "Idioma padrão"
+					"label": "Idioma padrão",
+					"help": "Usado quando a requisição não diz o idioma ou pede um que não existe."
 				},
 				"resolvers": {
-					"label": "De onde vem o idioma",
+					"label": "Como descobrir o idioma",
+					"help": "De onde a API lê o idioma em cada requisição. Com mais de um, vale o primeiro encontrado, nesta ordem.",
 					"choices": {
-						"query": "Parâmetro na URL.",
-						"accept-language": "Header padrão do navegador.",
-						"header": "Header próprio."
+						"query": "Na URL, como /api?lang=pt-BR.",
+						"accept-language": "O idioma que o navegador envia sozinho.",
+						"header": "Um header que o seu frontend envia, como x-lang: pt-BR."
 					}
 				}
 			}
@@ -175,49 +237,50 @@
 			"extras": {
 				"cors": {
 					"title": "CORS",
-					"description": "Libera chamadas de outros domínios (origin: *)."
+					"description": "Permite que sites de outros domínios chamem a API. Vem liberado para todos; restrinja em produção."
 				},
 				"helmet": {
 					"title": "Helmet",
-					"description": "Adiciona headers de segurança às respostas."
+					"description": "Envia headers HTTP que protegem contra ataques comuns no navegador."
 				},
 				"validation": {
 					"title": "Validação",
-					"description": "ValidationPipe global com class-validator."
+					"description": "Valida os dados recebidos com as regras dos seus DTOs e recusa campos desconhecidos."
 				},
 				"compression": {
 					"title": "Compressão",
-					"description": "Comprime as respostas HTTP."
+					"description": "Comprime as respostas para gastar menos rede."
 				}
-			}
+			},
+			"help": "Configurações prontas que são adicionadas ao main.ts."
 		},
 		"LinterFormatter": {
 			"biome": {
-				"title": "BiomeJS",
-				"description": "Lint e formatação em uma só ferramenta, com @nedcloarbr/biome-config."
+				"title": "Biome",
+				"description": "Confere e formata o código com uma só ferramenta, muito rápida. Usa as regras do @nedcloarbr/biome-config."
 			},
 			"eslint-prettier": {
-				"title": "Eslint + Prettier",
-				"description": "O padrão do starter do NestJS 11."
+				"title": "ESLint + Prettier",
+				"description": "ESLint confere e Prettier formata. É a dupla mais conhecida e o padrão do NestJS 11."
 			},
 			"oxlint-prettier": {
 				"title": "Oxlint + Prettier",
-				"description": "O padrão do starter do NestJS 12, com regras que usam os tipos."
+				"description": "Como o ESLint + Prettier, mas com um linter bem mais rápido. É o padrão do NestJS 12."
 			}
 		},
 		"TestRunner": {
 			"jest": {
 				"title": "Jest",
-				"description": "O padrão do NestJS 11, com cobertura e testes e2e."
+				"description": "O mais conhecido, com muitos exemplos. É o padrão do NestJS 11. Inclui testes unitários e e2e."
 			},
 			"vitest": {
 				"title": "Vitest",
-				"description": "O padrão do NestJS 12: mais rápido e com suporte a ESM."
+				"description": "Mais rápido e funciona com ESM. É o padrão do NestJS 12. Inclui testes unitários e e2e."
 			},
-			"jestUnsupportedOnNest12": "No NestJS 12 o Jest requer CommonJS e Node.js 24+. Use o Vitest."
+			"jestUnsupportedOnNest12": "No NestJS 12, o Jest só funciona com CommonJS e Node.js 24. Mude essas opções ou use o Vitest."
 		},
 		"Docker": {
-			"description": "Dockerfile e docker-compose da aplicação e dos serviços que ela usa."
+			"description": "Cria o Dockerfile e o docker-compose para rodar a aplicação e os bancos com um comando."
 		},
 		"Submit": {
 			"project": "Gerar projeto",
@@ -229,11 +292,14 @@
 			"done": "{name} baixado",
 			"nextSteps": "Extraia o arquivo e rode: {command}",
 			"shared": "Link copiado. Quem abrir verá estas mesmas escolhas.",
-			"shareFailed": "O navegador não permitiu copiar o link."
+			"shareFailed": "O navegador não permitiu copiar o link.",
+			"previewHint": "Mostra os arquivos do projeto sem baixar",
+			"configHint": "Baixa suas escolhas em um .json para carregar depois",
+			"shareHint": "Copia um link que abre o site com estas escolhas"
 		},
 		"ActionsTooltip": {
-			"loadConfig": "Carregar configuração de um arquivo",
-			"resetConfig": "Redefinir configuração"
+			"loadConfig": "Carregar escolhas de um arquivo .json salvo",
+			"resetConfig": "Voltar tudo ao padrão"
 		},
 		"Filter": {
 			"searchByTerm": "Buscar módulos",
@@ -254,19 +320,20 @@
 			"noneSelected": "Nenhum módulo selecionado ainda."
 		},
 		"ExtraPackages": {
-			"title": "Pacotes Extras",
-			"description": "Adicione pacotes npm extras",
+			"title": "Pacotes extras",
+			"description": "Qualquer pacote do npm que não esteja na lista de módulos",
 			"noPackages": "Nenhum pacote extra adicionado",
-			"info": "Clique em \"Adicionar\" para adicionar pacotes npm.",
+			"info": "Eles entram no package.json, sem código pronto. Você configura depois.",
 			"add": "Adicionar",
 			"remove": "Remover",
 			"version": "Versão:",
-			"viewOnNPM": "Ver no NPM",
+			"viewOnNPM": "Ver no npm",
 			"Dependency": {
-				"dev": "Dependência de Desenvolvimento",
-				"prod": "Dependência de Produção"
+				"dev": "Desenvolvimento",
+				"prod": "Produção"
 			},
-			"search": "Pesquisar pacotes por..."
+			"search": "Nome do pacote, como zod",
+			"searchDescription": "Busque no npm e adicione ao package.json. A chave em cada pacote escolhe entre produção e desenvolvimento."
 		},
 		"Vulnerabilities": {
 			"found": "{count, plural, one {# vulnerabilidade conhecida} other {# vulnerabilidades conhecidas}} (mais grave: {severity})",
@@ -291,20 +358,20 @@
 		},
 		"Saved": {
 			"loaded": "Configuração carregada.",
-			"invalid": "Esta configuração não é válida.",
-			"reset": "Escolhas redefinidas.",
+			"invalid": "Este arquivo ou link não tem uma configuração válida do NestJS Initializr.",
+			"reset": "Tudo voltou ao padrão.",
 			"undo": "Desfazer"
 		},
 		"Compatibility": {
-			"moduleFormat": "Formato mudou para CommonJS: ESM só existe no NestJS 12.",
-			"mainType": "Plataforma mudou para Fastify: a anterior não existe nesta versão do NestJS.",
-			"nodeVersion": "Node.js mudou para {nodeVersion}: a versão anterior não é aceita por este NestJS.",
-			"testRunner": "Jest trocado por Vitest: ele não funciona nesta combinação.",
-			"modules": "Removido por incompatibilidade: {modules}."
+			"moduleFormat": "Formato trocado para CommonJS, porque o ESM só existe no NestJS 12.",
+			"mainType": "Plataforma trocada para Fastify, porque a Node só existe no NestJS 12.",
+			"nodeVersion": "Node.js trocado para {nodeVersion}, porque este NestJS não aceita a versão anterior.",
+			"testRunner": "Jest trocado por Vitest, porque ele não funciona nesta combinação.",
+			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}."
 		},
 		"Preview": {
 			"title": "Arquivos do projeto",
-			"description": "{count, plural, one {# arquivo será gerado} other {# arquivos serão gerados}}. As senhas do .env mudam a cada geração.",
+			"description": "{count, plural, one {# arquivo será gerado} other {# arquivos serão gerados}}. As senhas do .env são aleatórias e mudam a cada geração.",
 			"files": "Arquivos",
 			"copy": "Copiar conteúdo",
 			"download": "Baixar projeto"

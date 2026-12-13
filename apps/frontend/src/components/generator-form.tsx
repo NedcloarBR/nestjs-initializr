@@ -144,6 +144,10 @@ export function GeneratorForm() {
 		control: form.control,
 		name: ["nestVersion", "modules", "docker", "linterFormatter", "testRunner"]
 	});
+	const [moduleFormat = "cjs", nodeVersion = "22", mainType = "fastify"] = useWatch({
+		control: form.control,
+		name: ["moduleFormat", "nodeVersion", "mainType"]
+	});
 	const selectedCount = modules.length + [docker, linterFormatter, testRunner].filter(Boolean).length;
 
 	useEffect(() => {
@@ -277,11 +281,13 @@ export function GeneratorForm() {
 							<OptionPills
 								name="nestVersion"
 								label={t("Metadata.nestVersion")}
+								hint={t(`Metadata.hints.nestVersion.${nestVersion}`)}
 								options={nestVersions.map((value) => ({ value, label: `v${value}` }))}
 							/>
 							<OptionPills
 								name="moduleFormat"
 								label={t("Metadata.moduleFormat")}
+								hint={t(`Metadata.hints.moduleFormat.${moduleFormat}`)}
 								options={moduleFormats.map((value) => ({
 									value,
 									label: t(`Metadata.moduleFormats.${value}`),
@@ -291,11 +297,13 @@ export function GeneratorForm() {
 							<OptionPills
 								name="nodeVersion"
 								label={t("Metadata.nodeVersion")}
+								hint={t(`Metadata.hints.nodeVersion.${nodeVersion}`)}
 								options={supportedNodeVersions[nestVersion].map((value) => ({ value, label: value }))}
 							/>
 							<OptionPills
 								name="mainType"
 								label={t("Metadata.mainType")}
+								hint={t(`Metadata.hints.mainType.${mainType}`)}
 								options={mainTypes.map((value) => ({
 									value,
 									label: mainTypeLabels[value],
@@ -313,7 +321,8 @@ export function GeneratorForm() {
 							/>
 							<fieldset className="space-y-2">
 								<legend className="font-medium text-sm">{t("Extra.title")}</legend>
-								<div className="grid grid-cols-2 gap-2">
+								<p className="text-muted-foreground text-xs">{t("Extra.help")}</p>
+								<div className="space-y-2">
 									{extraFields(t).map((extra) => (
 										<ExtraField key={extra.name} {...extra} />
 									))}

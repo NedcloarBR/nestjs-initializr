@@ -37,12 +37,13 @@ export function ExtraPackageModal({ packages, isOpen, onOpenChange, fetchPackage
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Extra Package</DialogTitle>
-					<DialogDescription>Select extra packages to include in your project.</DialogDescription>
+					<DialogTitle>{t("title")}</DialogTitle>
+					<DialogDescription>{t("searchDescription")}</DialogDescription>
 					<Input
 						value={value ?? ""}
 						onChange={(e) => setValue(e.target.value ? e.target.value : null)}
 						placeholder={t("search")}
+						aria-label={t("search")}
 					/>
 				</DialogHeader>
 				<ScrollArea className="h-80">

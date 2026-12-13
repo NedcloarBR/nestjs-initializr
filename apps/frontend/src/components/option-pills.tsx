@@ -14,10 +14,12 @@ interface Props {
 	name: string;
 	label: string;
 	options: Option[];
+	/** Explains the current choice */
+	hint?: string;
 }
 
 /** Single choice field shown as a row of buttons */
-export function OptionPills({ name, label, options }: Props) {
+export function OptionPills({ name, label, options, hint }: Props) {
 	const { control } = useFormContext();
 	const { field } = useController({ name, control });
 
@@ -51,6 +53,11 @@ export function OptionPills({ name, label, options }: Props) {
 					);
 				})}
 			</RadioGroup>
+			{hint && (
+				<p aria-live="polite" className="text-muted-foreground text-xs leading-relaxed">
+					{hint}
+				</p>
+			)}
 		</fieldset>
 	);
 }
