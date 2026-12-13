@@ -15,7 +15,7 @@ export function formToConfig(values: GeneratorFormDataType): ConfigStructure {
 		},
 		packageManager: values.packageManager,
 		modules: values.modules,
-		moduleOptions: resolveModuleOptions(values.modules, values.moduleOptions),
+		moduleOptions: resolveModuleOptions(values.modules, values.moduleOptions, values),
 		extras: values.extras,
 		linterFormatter: values.linterFormatter,
 		docker: values.docker,

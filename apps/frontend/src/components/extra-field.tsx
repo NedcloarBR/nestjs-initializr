@@ -1,7 +1,7 @@
-import { Info } from "lucide-react";
+import { Check } from "lucide-react";
 import { useController, useFormContext } from "react-hook-form";
-import { FormControl, Label, Switch } from "./ui";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui";
 
 interface Props {
 	name: string;
@@ -24,19 +24,21 @@ export function ExtraField({ name, title, description }: Props) {
 	}
 
 	return (
-		<Label htmlFor={name} className="ml-2 pt-2">
-			<FormControl>
-				<Switch className="cursor-pointer" checked={isSelected} onCheckedChange={toggleExtra} />
-			</FormControl>
-			{title}
-			<Tooltip>
-				<TooltipTrigger className="cursor-help">
-					<Info className="size-4" />
-				</TooltipTrigger>
-				<TooltipContent>
-					<p>{description}</p>
-				</TooltipContent>
-			</Tooltip>
-		</Label>
+		<Tooltip>
+			<TooltipTrigger asChild>
+				<button
+					type="button"
+					aria-pressed={isSelected}
+					onClick={toggleExtra}
+					className={cn(
+						"flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 font-medium text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+						isSelected ? "border-primary bg-primary/10 text-primary" : "border-border"
+					)}>
+					{isSelected && <Check aria-hidden className="size-4" />}
+					{title}
+				</button>
+			</TooltipTrigger>
+			<TooltipContent>{description}</TooltipContent>
+		</Tooltip>
 	);
 }

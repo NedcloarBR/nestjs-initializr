@@ -56,7 +56,7 @@ export function ChangeLanguage() {
 			<DropdownMenuTrigger asChild={true}>
 				<Button type="button" variant="ghost" className="flex cursor-pointer focus:outline-none">
 					{currentLang}
-					<span className="sr-only">{}</span>
+					<span className="sr-only">{t("change")}</span>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="center">{DropdownLanguages()}</DropdownMenuContent>

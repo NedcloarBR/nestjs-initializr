@@ -43,7 +43,7 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
 						<TooltipProvider>
 							<main className="m-0 h-screen p-0 font-medium">
 								{children}
-								<Toaster />
+								<Toaster position="top-center" />
 							</main>
 						</TooltipProvider>
 					</NextIntlClientProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowBigRightIcon, HistoryIcon, Trash2Icon } from "lucide-react";
+import { HistoryIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -11,14 +11,10 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
-	DialogTrigger,
-	ScrollArea,
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger
+	DialogTrigger
 } from "@/components/ui";
 import type { ConfigStructure } from "@/types/config";
-import { clearRecentHistory as clearHistory, getRecentHistory } from "@/utils/history";
+import { clearRecentHistory, getRecentHistory } from "@/utils/history";
 
 interface Props {
 	loadData: (data: ConfigStructure) => void;
@@ -26,77 +22,64 @@ interface Props {
 
 export function RecentHistory({ loadData }: Props) {
 	const t = useTranslations("RecentHistory");
+	const [isOpen, setIsOpen] = useState(false);
 	const [recentHistory, setRecentHistory] = useState<ConfigStructure[]>([]);
 
-	const hasRecentHistory = recentHistory.length > 0;
+	function handleOpenChange(isOpening: boolean) {
+		if (isOpening) setRecentHistory(getRecentHistory().reverse());
+		setIsOpen(isOpening);
+	}
 
-	const handleGetRecentHistory = () => {
-		const history = getRecentHistory();
-		setRecentHistory(history);
-	};
-
-	const handleClearHistory = () => {
-		clearHistory();
+	function handleClear() {
+		clearRecentHistory();
 		setRecentHistory([]);
-	};
+	}
+
+	function handleLoad(item: ConfigStructure) {
+		loadData(item);
+		setIsOpen(false);
+	}
 
 	return (
-		<Dialog>
-			<Tooltip>
-				<TooltipTrigger className="cursor-help" asChild>
-					<DialogTrigger asChild>
-						<Button
-							className="cursor-pointer bg-transparent"
-							size="sm"
-							variant="outline"
-							onClick={handleGetRecentHistory}>
-							<HistoryIcon />
-						</Button>
-					</DialogTrigger>
-				</TooltipTrigger>
-				<TooltipContent>{t("tooltip")}</TooltipContent>
-			</Tooltip>
-			<DialogContent className="sm:max-w-[425px]">
+		<Dialog open={isOpen} onOpenChange={handleOpenChange}>
+			<DialogTrigger asChild>
+				<Button type="button" className="cursor-pointer" size="sm" variant="ghost">
+					<HistoryIcon aria-hidden />
+					{t("title")}
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>{t("title")}</DialogTitle>
 					<DialogDescription>{t("description")}</DialogDescription>
 				</DialogHeader>
-				{hasRecentHistory ? (
-					<ScrollArea className="max-h-[400px]">
-						{recentHistory.map((item, index) => (
-							// biome-ignore lint/suspicious/noArrayIndexKey: <>
-							<div key={index} className="mb-2 flex rounded-md border p-2">
-								<div>
-									<p className="font-semibold text-lg">{item.packageJson?.name}</p>
-									<p className="text-gray-600 text-sm">{item.packageJson?.description}</p>
-								</div>
-								<Button
+				{recentHistory.length > 0 ? (
+					<ul className="max-h-[50dvh] space-y-2 overflow-y-auto">
+						{recentHistory.map((item) => (
+							<li key={JSON.stringify(item)}>
+								<button
 									type="button"
-									variant="outline"
-									onClick={() => loadData(item)}
-									className="mt-2 mr-2 cursor-pointer">
-									<ArrowBigRightIcon />
-								</Button>
-							</div>
+									onClick={() => handleLoad(item)}
+									className="w-full cursor-pointer rounded-lg border border-border p-3 text-left outline-none transition-colors hover:border-primary/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
+									<span className="block break-words font-semibold text-sm">{item.packageJson.name}</span>
+									<span className="block text-muted-foreground text-xs">
+										{[`NestJS ${item.nestVersion ?? "11"}`, item.mainType, ...item.modules].join(" · ")}
+									</span>
+								</button>
+							</li>
 						))}
-					</ScrollArea>
+					</ul>
 				) : (
-					<p className="text-gray-600">{t("empty")}</p>
+					<p className="text-muted-foreground text-sm">{t("empty")}</p>
 				)}
-				<DialogFooter>
-					<Tooltip>
-						<TooltipTrigger className="cursor-help" asChild>
-							<Button
-								className="cursor-pointer bg-transparent"
-								size="sm"
-								variant="outline"
-								onClick={handleClearHistory}>
-								<Trash2Icon />
-							</Button>
-						</TooltipTrigger>
-						<TooltipContent>{t("clear")}</TooltipContent>
-					</Tooltip>
-				</DialogFooter>
+				{recentHistory.length > 0 && (
+					<DialogFooter>
+						<Button type="button" className="cursor-pointer" size="sm" variant="outline" onClick={handleClear}>
+							<Trash2Icon aria-hidden />
+							{t("clear")}
+						</Button>
+					</DialogFooter>
+				)}
 			</DialogContent>
 		</Dialog>
 	);

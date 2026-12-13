@@ -1,12 +1,12 @@
 "use client";
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { Bug, PackagePlus, RefreshCcw, Rocket, Save, Settings2, Sparkles, Upload } from "lucide-react";
+import { PackagePlus, RefreshCcw, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ChangeEvent, useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import type { z } from "zod";
-import { generate, loadConfig } from "@/actions";
+import { type ChangeEvent, type ComponentProps, useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
+import { GenerateError, generate, preview } from "@/actions";
 import { getDebugSession } from "@/actions/debug";
 import {
 	defaultNestVersion,
@@ -19,27 +19,25 @@ import {
 	packageManagers,
 	supportedNodeVersions
 } from "@/constants";
-import { normalizeSavedModules } from "@/constants/module-options";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
+import { useSavedForm } from "@/hooks/use-saved-form";
+import { formToConfig } from "@/lib/form-to-config";
+import { createShareLink } from "@/lib/share-link";
 import { checkVulnerabilities, type PackageVulnerabilityReport, vulnerableOnly } from "@/lib/vulnerabilities";
-import type { ConfigStructure } from "@/types/config";
-import type { GeneratorFormDataType } from "@/types/form";
-import type { ModuleCategory } from "@/types/module";
+import type { GeneratorFormDataType, GeneratorFormInputType } from "@/types/form";
 import { DebugModal } from "./debug/debug-modal";
 import { ExtraField } from "./extra-field";
 import { ExtraPackage } from "./extra-package";
+import { GenerateBar, type PendingAction } from "./generate-bar";
 import { Module } from "./module";
+import type { ModuleFilter } from "./module/module-category-filter";
+import { OptionPills } from "./option-pills";
+import { ProjectPreview } from "./project-preview";
 import { RecentHistory } from "./recent-history";
 import {
 	Button,
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
 	Form,
 	FormControl,
 	FormField,
@@ -47,44 +45,64 @@ import {
 	FormLabel,
 	FormMessage,
 	Input,
-	Label,
-	RadioGroup,
-	RadioGroupItem,
-	ScrollArea,
-	Separator,
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger
 } from "./ui";
 import { VulnerabilityDialog } from "./vulnerability-dialog";
 
-function configToFormData(data: ConfigStructure) {
-	return {
-		nestVersion: data.nestVersion ?? "11",
-		moduleFormat: data.moduleFormat ?? "cjs",
-		mainType: data.mainType,
-		projectName: data.packageJson.name,
-		projectDescription: data.packageJson.description,
-		nodeVersion: data.packageJson.nodeVersion,
-		packageManager: data.packageManager,
-		...normalizeSavedModules(data.modules, data.moduleOptions),
-		extras: data.extras,
-		linterFormatter: data.linterFormatter,
-		docker: data.docker,
-		testRunner: data.testRunner,
-		// Saved configs only keep name, version and dev; the form also needs the links
-		extraPackages: (data.extraPackages ?? []).map((pkg) => ({
-			...pkg,
-			links: { npm: `https://www.npmjs.com/package/${pkg.name}` }
-		}))
-	};
+const debugEnabled = process.env.NEXT_PUBLIC_DEBUG_ENABLED === "true";
+
+function Panel({ className = "", ...props }: ComponentProps<"section">) {
+	return (
+		<section
+			className={`flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[calc(100dvh-11.25rem)] lg:min-h-[32rem] ${className}`}
+			{...props}
+		/>
+	);
+}
+
+function PanelHeader({
+	title,
+	description,
+	children
+}: {
+	title: string;
+	description: string;
+	children?: React.ReactNode;
+}) {
+	return (
+		<div className="flex items-start justify-between gap-2">
+			<div className="space-y-1">
+				<h2 className="font-semibold text-xl tracking-tight">{title}</h2>
+				<p className="text-muted-foreground text-sm">{description}</p>
+			</div>
+			{children && <div className="flex shrink-0 gap-1">{children}</div>}
+		</div>
+	);
+}
+
+function IconAction({ label, icon, onClick }: { label: string; icon: React.ReactNode; onClick: () => void }) {
+	return (
+		<Tooltip>
+			<TooltipTrigger asChild>
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					className="cursor-pointer"
+					aria-label={label}
+					onClick={onClick}>
+					{icon}
+				</Button>
+			</TooltipTrigger>
+			<TooltipContent>{label}</TooltipContent>
+		</Tooltip>
+	);
 }
 
 export function GeneratorForm() {
-	const debugEnabled = process.env.NEXT_PUBLIC_DEBUG_ENABLED === "true";
-
 	const t = useTranslations("Generator");
-	const formSchema = generatorFormSchema(t);
 	const defaultValues: GeneratorFormDataType = {
 		projectName: t("FormSchema.projectName.default"),
 		projectDescription: t("FormSchema.projectDescription.default"),
@@ -101,50 +119,32 @@ export function GeneratorForm() {
 		testRunner: null,
 		extraPackages: []
 	};
-	const form = useForm<z.input<typeof formSchema>, unknown, z.output<typeof formSchema>>({
-		resolver: standardSchemaResolver(formSchema),
+	const form = useForm<GeneratorFormInputType, unknown, GeneratorFormDataType>({
+		resolver: standardSchemaResolver(generatorFormSchema(t)),
 		defaultValues
 	});
+	const loadConfig = useSavedForm(form);
+	useCompatibilityGuard(form);
 
-	const [selectedCategory, setSelectedCategory] = useState<ModuleCategory | null>(null);
-
-	const [searchTerm, setSearchTerm] = useState<string | null>(null);
+	const fileInput = useRef<HTMLInputElement>(null);
+	const [filter, setFilter] = useState<ModuleFilter>(null);
+	const [searchTerm, setSearchTerm] = useState("");
+	const [pending, setPending] = useState<PendingAction>(null);
+	const [previewFiles, setPreviewFiles] = useState<Record<string, string> | null>(null);
 
 	const [isOpenExtraPackageModal, setIsOpenExtraPackageModal] = useState(false);
 	const { packages, fetchPackages, loading: packagesLoading } = useExtraPackages();
-	const [debugId, setDebugId] = useState<string | null>(null);
-	const [debugIsOpen, setDebugIsOpen] = useState(false);
-	const [dataToDebug, setDataToDebug] = useState<GeneratorFormDataType>(defaultValues);
+	const [debugSession, setDebugSession] = useState<{ id: string; values: GeneratorFormDataType } | null>(null);
 	const [pendingGeneration, setPendingGeneration] = useState<{
 		values: GeneratorFormDataType;
 		reports: PackageVulnerabilityReport[];
 	} | null>(null);
 
-	const generateProject = async (values: GeneratorFormDataType) => {
-		const reports =
-			values.extraPackages.length > 0 ? vulnerableOnly(await checkVulnerabilities(values.extraPackages)) : [];
-		if (reports.length > 0) {
-			setPendingGeneration({ values, reports });
-			return;
-		}
-		await generate(values, "project");
-	};
-
-	const generatePending = async (upgrade: boolean) => {
-		if (!pendingGeneration) return;
-		const { values, reports } = pendingGeneration;
-		setPendingGeneration(null);
-		if (!upgrade) {
-			await generate(values, "project");
-			return;
-		}
-		const fixes = new Map(reports.map((report) => [report.name, report.recommendedVersion]));
-		const extraPackages = values.extraPackages.map((pkg) => ({ ...pkg, version: fixes.get(pkg.name) ?? pkg.version }));
-		form.setValue("extraPackages", extraPackages);
-		await generate({ ...values, extraPackages }, "project");
-	};
-	const nestVersion = form.watch("nestVersion") ?? defaultNestVersion;
-	useCompatibilityGuard(form);
+	const [nestVersion = defaultNestVersion, modules = [], docker, linterFormatter, testRunner] = useWatch({
+		control: form.control,
+		name: ["nestVersion", "modules", "docker", "linterFormatter", "testRunner"]
+	});
+	const selectedCount = modules.length + [docker, linterFormatter, testRunner].filter(Boolean).length;
 
 	useEffect(() => {
 		if (isOpenExtraPackageModal && packages.length === 0) {
@@ -152,439 +152,259 @@ export function GeneratorForm() {
 		}
 	}, [isOpenExtraPackageModal, packages.length, fetchPackages]);
 
-	function clearFilters() {
-		setSelectedCategory(null);
-		setSearchTerm(null);
-	}
-
-	function handleConfig(event: ChangeEvent<HTMLInputElement>) {
-		loadConfig(event, t, (data) => {
-			form.reset(configToFormData(data));
-		});
-	}
-
-	function handleReset() {
-		form.reset(defaultValues);
-		const fileInput = document.getElementById("fileUpload") as HTMLInputElement;
-		if (fileInput) {
-			fileInput.value = "";
+	async function run(action: Exclude<PendingAction, null>, task: () => Promise<void>) {
+		setPending(action);
+		try {
+			await task();
+		} catch (error) {
+			if (!(error instanceof GenerateError)) console.error(error);
+			const { details, isRateLimited } = error instanceof GenerateError ? error : new GenerateError();
+			if (isRateLimited) {
+				toast.error(t("Error.rateLimited"));
+				return;
+			}
+			toast.error(details.length > 0 ? t("Error.rejected") : t("Error.Generate"), { description: details.join(" ") });
+		} finally {
+			setPending(null);
 		}
 	}
 
-	async function getDebugId(values: z.infer<ReturnType<typeof generatorFormSchema>>) {
-		setDataToDebug(values);
-		const debugId = await getDebugSession();
-
-		if (!debugId) return;
-
-		setDebugId(debugId);
-		setDebugIsOpen(true);
+	async function download(values: GeneratorFormDataType) {
+		const name = await generate(values, "project");
+		const { packageManager } = values;
+		toast.success(t("Submit.done", { name }), {
+			description: t("Submit.nextSteps", { command: `${packageManager} install` })
+		});
 	}
 
+	const generateProject = (values: GeneratorFormDataType) =>
+		run("project", async () => {
+			const reports =
+				values.extraPackages.length > 0 ? vulnerableOnly(await checkVulnerabilities(values.extraPackages)) : [];
+			if (reports.length > 0) {
+				setPendingGeneration({ values, reports });
+				return;
+			}
+			await download(values);
+		});
+
+	function generatePending(upgrade: boolean) {
+		if (!pendingGeneration) return;
+		const { values, reports } = pendingGeneration;
+		setPendingGeneration(null);
+		const fixes = new Map(upgrade ? reports.map((report) => [report.name, report.recommendedVersion]) : []);
+		const extraPackages = values.extraPackages.map((pkg) => ({ ...pkg, version: fixes.get(pkg.name) ?? pkg.version }));
+		form.setValue("extraPackages", extraPackages);
+		void run("project", () => download({ ...values, extraPackages }));
+	}
+
+	const saveConfig = (values: GeneratorFormDataType) =>
+		run("config", async () => {
+			toast.success(t("Submit.done", { name: await generate(values, "config") }));
+		});
+
+	const openPreview = (values: GeneratorFormDataType) =>
+		run("preview", async () => setPreviewFiles(await preview(values)));
+
+	async function share(values: GeneratorFormDataType) {
+		try {
+			await navigator.clipboard.writeText(createShareLink(formToConfig(values), window.location.href));
+			toast.success(t("Submit.shared"));
+		} catch {
+			toast.error(t("Submit.shareFailed"));
+		}
+	}
+
+	async function debug(values: GeneratorFormDataType) {
+		const id = await getDebugSession();
+		if (id) setDebugSession({ id, values });
+	}
+
+	async function handleConfigFile(event: ChangeEvent<HTMLInputElement>) {
+		const { files } = event.target;
+		const content = await files?.[0]?.text();
+		event.target.value = "";
+		if (content !== undefined) loadConfig(() => JSON.parse(content));
+	}
+
+	function handleReset() {
+		const previous = form.getValues();
+		form.reset(defaultValues);
+		toast(t("Saved.reset"), { action: { label: t("Saved.undo"), onClick: () => form.reset(previous) } });
+	}
+
+	function showInvalidField() {
+		toast.error(t("Error.invalidForm"));
+	}
+
+	const nestRequirement = (isAvailable: boolean) => (isAvailable ? undefined : t("Metadata.requiresNest12"));
+
 	return (
-		<section id="generator-form" className="mx-auto w-full max-w-[2560px] px-3 py-6 md:px-4 lg:px-6 2xl:px-10">
-			<Form {...form}>
-				<form className="space-y-6">
-					<div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
-						{/* Metadata */}
-						<div className="lg:col-span-4">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
-								<div className="space-y-1">
-									<h2 className="font-semibold text-xl tracking-tight">{t("Metadata.title")}</h2>
-									<p className="text-muted-foreground text-sm">{t("Metadata.meta_description")}</p>
+		<Form {...form}>
+			<form noValidate onSubmit={form.handleSubmit(generateProject, showInvalidField)}>
+				<div
+					id="generator-form"
+					className="mx-auto grid w-full max-w-[2560px] grid-cols-1 gap-4 px-3 py-4 md:px-4 lg:grid-cols-12 lg:px-6 2xl:px-10">
+					<Panel className="lg:col-span-4 xl:col-span-3">
+						<PanelHeader title={t("Metadata.title")} description={t("Metadata.meta_description")} />
+
+						<div className="-mx-1 min-h-0 flex-1 space-y-5 overflow-y-auto px-1 pb-1">
+							<FormField
+								name="projectName"
+								control={form.control}
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>{t("Metadata.name")}</FormLabel>
+										<FormControl>
+											<Input {...field} placeholder={t("FormSchema.projectName.default")} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								name="projectDescription"
+								control={form.control}
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>{t("Metadata.description")}</FormLabel>
+										<FormControl>
+											<Input {...field} placeholder={t("Metadata.description")} />
+										</FormControl>
+									</FormItem>
+								)}
+							/>
+							<OptionPills
+								name="nestVersion"
+								label={t("Metadata.nestVersion")}
+								options={nestVersions.map((value) => ({ value, label: `v${value}` }))}
+							/>
+							<OptionPills
+								name="moduleFormat"
+								label={t("Metadata.moduleFormat")}
+								options={moduleFormats.map((value) => ({
+									value,
+									label: t(`Metadata.moduleFormats.${value}`),
+									disabledReason: nestRequirement(value !== "esm" || nestVersion === "12")
+								}))}
+							/>
+							<OptionPills
+								name="nodeVersion"
+								label={t("Metadata.nodeVersion")}
+								options={supportedNodeVersions[nestVersion].map((value) => ({ value, label: value }))}
+							/>
+							<OptionPills
+								name="mainType"
+								label={t("Metadata.mainType")}
+								options={mainTypes.map((value) => ({
+									value,
+									label: mainTypeLabels[value],
+									disabledReason: nestRequirement(mainTypeNestVersions[value].includes(nestVersion))
+								}))}
+							/>
+							<OptionPills
+								name="packageManager"
+								label={t("Metadata.packageManager")}
+								options={packageManagers.map((value) => ({
+									value,
+									label: value,
+									icon: { name: value, subfolder: "packageManagers" }
+								}))}
+							/>
+							<fieldset className="space-y-2">
+								<legend className="font-medium text-sm">{t("Extra.title")}</legend>
+								<div className="grid grid-cols-2 gap-2">
+									{extraFields(t).map((extra) => (
+										<ExtraField key={extra.name} {...extra} />
+									))}
 								</div>
-
-								<div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border/50 bg-muted/50 p-3">
-									<div className="space-y-4 pr-4">
-										<FormField
-											name="projectName"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.name")}</FormLabel>
-													<FormControl>
-														<Input {...field} className="w-full" placeholder="@organization/project-name" />
-													</FormControl>
-													<FormMessage />
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="projectDescription"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.description")}</FormLabel>
-													<FormControl>
-														<Input {...field} className="w-full" placeholder="Project description" />
-													</FormControl>
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="nestVersion"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.nestVersion")}</FormLabel>
-													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
-														{nestVersions.map((version) => (
-															<FormControl key={version}>
-																<Label
-																	htmlFor={`nest-${version}`}
-																	className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all hover:bg-accent ${
-																		field.value === version
-																			? "border-primary bg-primary/5 text-primary"
-																			: "border-border"
-																	}`}>
-																	<RadioGroupItem className="sr-only" value={version} id={`nest-${version}`} />
-																	<span className="font-medium text-sm">v{version}</span>
-																</Label>
-															</FormControl>
-														))}
-													</RadioGroup>
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="moduleFormat"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.moduleFormat")}</FormLabel>
-													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
-														{moduleFormats.map((format) => {
-															const disabled = format === "esm" && nestVersion !== "12";
-															return (
-																<FormControl key={format}>
-																	<Tooltip>
-																		<TooltipTrigger asChild>
-																			<Label
-																				htmlFor={`format-${format}`}
-																				className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all ${
-																					disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent"
-																				} ${
-																					field.value === format
-																						? "border-primary bg-primary/5 text-primary"
-																						: "border-border"
-																				}`}>
-																				<RadioGroupItem
-																					className="sr-only"
-																					value={format}
-																					id={`format-${format}`}
-																					disabled={disabled}
-																				/>
-																				<span className="font-medium text-sm">
-																					{t(`Metadata.moduleFormats.${format}`)}
-																				</span>
-																			</Label>
-																		</TooltipTrigger>
-																		{disabled && <TooltipContent>{t("Metadata.requiresNest12")}</TooltipContent>}
-																	</Tooltip>
-																</FormControl>
-															);
-														})}
-													</RadioGroup>
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="nodeVersion"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.nodeVersion")}</FormLabel>
-													<RadioGroup
-														onValueChange={field.onChange}
-														value={field.value}
-														className="flex flex-wrap gap-2">
-														{supportedNodeVersions[nestVersion].map((version) => (
-															<div key={version} className="flex items-center">
-																<FormControl>
-																	<Label
-																		htmlFor={version}
-																		className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 transition-all hover:bg-accent ${
-																			field.value === version
-																				? "border-primary bg-primary/5 text-primary"
-																				: "border-border"
-																		}`}>
-																		<RadioGroupItem className="sr-only" value={version} id={version} />
-																		<span className="font-medium text-sm">{version}</span>
-																	</Label>
-																</FormControl>
-															</div>
-														))}
-													</RadioGroup>
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="mainType"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.mainType")}</FormLabel>
-													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
-														{mainTypes.map((type) => {
-															const disabled = !mainTypeNestVersions[type].includes(nestVersion);
-															return (
-																<FormControl key={type}>
-																	<Tooltip>
-																		<TooltipTrigger asChild>
-																			<Label
-																				htmlFor={type}
-																				className={`flex flex-1 items-center justify-center gap-2 rounded-lg border px-3 py-2 transition-all ${
-																					disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent"
-																				} ${
-																					field.value === type
-																						? "border-primary bg-primary/5 text-primary"
-																						: "border-border"
-																				}`}>
-																				<RadioGroupItem
-																					className="sr-only"
-																					value={type}
-																					id={type}
-																					disabled={disabled}
-																				/>
-																				<span className="font-medium text-sm">{mainTypeLabels[type]}</span>
-																			</Label>
-																		</TooltipTrigger>
-																		{disabled && <TooltipContent>{t("Metadata.requiresNest12")}</TooltipContent>}
-																	</Tooltip>
-																</FormControl>
-															);
-														})}
-													</RadioGroup>
-												</FormItem>
-											)}
-										/>
-
-										<FormField
-											name="packageManager"
-											control={form.control}
-											render={({ field }) => (
-												<FormItem className="space-y-2">
-													<FormLabel className="font-medium text-sm">{t("Metadata.packageManager")}</FormLabel>
-													<RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-2">
-														{packageManagers.map((manager) => (
-															<FormControl key={manager}>
-																<Label
-																	htmlFor={manager}
-																	className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border p-2 transition-all hover:bg-accent ${
-																		field.value === manager ? "border-primary bg-primary/5" : "border-border"
-																	}`}>
-																	<RadioGroupItem className="sr-only" value={manager} id={manager} />
-																	{/** biome-ignore lint/performance/noImgElement: <> */}
-																	<img
-																		src={`/icons/packageManagers/${manager}.svg`}
-																		alt={`${manager} icon`}
-																		className="h-5 w-5"
-																	/>
-																</Label>
-															</FormControl>
-														))}
-													</RadioGroup>
-												</FormItem>
-											)}
-										/>
-
-										<Separator />
-
-										<div className="flex flex-wrap gap-2">
-											<Dialog>
-												<DialogTrigger asChild>
-													<Button variant="outline" size="sm" className="cursor-pointer bg-transparent">
-														<Settings2 className="mr-1.5 h-4 w-4" />
-														{t("Extra.trigger")}
-													</Button>
-												</DialogTrigger>
-												<DialogContent className="flex">
-													<DialogHeader>
-														<DialogTitle>{t("Extra.title")}</DialogTitle>
-														<DialogDescription className="pt-4">
-															{extraFields(t).map((extra) => (
-																<ExtraField
-																	key={extra.name}
-																	name={extra.name}
-																	title={extra.title}
-																	description={extra.description}
-																/>
-															))}
-														</DialogDescription>
-													</DialogHeader>
-												</DialogContent>
-											</Dialog>
-
-											<Tooltip>
-												<TooltipTrigger className="cursor-help" asChild>
-													<Button
-														type="button"
-														variant="outline"
-														size="sm"
-														className="cursor-pointer bg-transparent"
-														onClick={() => document.getElementById("fileUpload")?.click()}>
-														<Upload className="h-4 w-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>{t("ActionsTooltip.loadConfig")}</TooltipContent>
-												<Input className="hidden" id="fileUpload" type="file" accept=".json" onChange={handleConfig} />
-											</Tooltip>
-
-											<Tooltip>
-												<TooltipTrigger className="cursor-help" asChild>
-													<Button
-														type="button"
-														variant="outline"
-														size="sm"
-														onClick={handleReset}
-														className="cursor-pointer bg-transparent">
-														<RefreshCcw className="h-4 w-4" />
-													</Button>
-												</TooltipTrigger>
-												<TooltipContent>{t("ActionsTooltip.resetConfig")}</TooltipContent>
-											</Tooltip>
-
-											<RecentHistory loadData={(data) => form.reset(configToFormData(data))} />
-										</div>
-									</div>
-								</div>
-							</div>
+							</fieldset>
 						</div>
 
-						{/* Modules */}
-						<div className="lg:col-span-5">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
-								<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-									<div className="space-y-1">
-										<h2 className="font-semibold text-xl tracking-tight">{t("Modules.title")}</h2>
-										<p className="text-muted-foreground text-sm">{t("Modules.description")}</p>
-									</div>
-								</div>
-
-								<div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-									<Module.TermFilter value={searchTerm} onChange={setSearchTerm} />
-									<Module.CategoryFilter value={selectedCategory} onSelect={setSelectedCategory} />
-									{(selectedCategory || searchTerm) && (
-										<Button
-											variant="outline"
-											size="sm"
-											className="cursor-pointer bg-transparent"
-											type="button"
-											onClick={() => clearFilters()}>
-											<Sparkles className="mr-1.5 h-4 w-4" />
-											{t("Filter.clearFilter")}
-										</Button>
-									)}
-								</div>
-
-								<div className="flex-1 overflow-hidden rounded-lg border border-border/50 bg-muted/50 p-4">
-									<ScrollArea className="h-full">
-										<div className="pr-4">
-											<Module.List category={selectedCategory} term={searchTerm} />
-										</div>
-									</ScrollArea>
-								</div>
-							</div>
+						<div className="flex items-center justify-between border-border border-t pt-3">
+							<RecentHistory loadData={(data) => loadConfig(() => data)} />
+							<IconAction
+								label={t("ActionsTooltip.loadConfig")}
+								icon={<Upload />}
+								onClick={() => fileInput.current?.click()}
+							/>
+							<IconAction label={t("ActionsTooltip.resetConfig")} icon={<RefreshCcw />} onClick={handleReset} />
+							<input
+								ref={fileInput}
+								className="hidden"
+								id="fileUpload"
+								type="file"
+								accept=".json"
+								onChange={handleConfigFile}
+							/>
 						</div>
+					</Panel>
 
-						{/* Extra Packages */}
-						<div className="lg:col-span-3">
-							<div className="flex h-[700px] flex-col space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[max(700px,calc(100dvh-19rem))]">
-								<div className="flex items-center justify-between">
-									<div className="space-y-1">
-										<h2 className="font-semibold text-xl tracking-tight">{t("ExtraPackages.title")}</h2>
-										<p className="text-muted-foreground text-sm">{t("ExtraPackages.description")}</p>
-									</div>
-								</div>
-
-								<Button
-									variant="outline"
-									size="sm"
-									className="w-full cursor-pointer bg-transparent"
-									type="button"
-									onClick={() => setIsOpenExtraPackageModal((prev) => !prev)}>
-									<PackagePlus className="mr-1.5 h-4 w-4" />
-									{t("ExtraPackages.add")}
-								</Button>
-
-								<div className="flex-1 overflow-hidden rounded-lg border border-border/50 bg-muted/50 p-3">
-									<ScrollArea className="h-full">
-										<div>
-											<ExtraPackage.List />
-										</div>
-									</ScrollArea>
-								</div>
-							</div>
+					<Panel className="lg:col-span-8 xl:col-span-6">
+						<PanelHeader title={t("Modules.title")} description={t("Modules.description")} />
+						<Module.TermFilter value={searchTerm} onChange={setSearchTerm} />
+						<Module.CategoryFilter value={filter} selectedCount={selectedCount} onSelect={setFilter} />
+						<div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+							<Module.List filter={filter} term={searchTerm} />
 						</div>
-					</div>
+					</Panel>
 
-					{/* Modals */}
-					<ExtraPackage.Modal
-						packages={packages}
-						loading={packagesLoading}
-						isOpen={isOpenExtraPackageModal}
-						onOpenChange={() => setIsOpenExtraPackageModal((prev) => !prev)}
-						fetchPackages={fetchPackages}
-					/>
-
-					<DebugModal
-						debugId={debugId ?? ""}
-						isOpen={debugIsOpen}
-						onOpenChange={() => setDebugIsOpen((prev) => !prev)}
-						dataToDebug={dataToDebug}
-					/>
-
-					<VulnerabilityDialog
-						reports={pendingGeneration?.reports ?? []}
-						onOpenChange={(open) => !open && setPendingGeneration(null)}
-						onUpgradeAndGenerate={() => generatePending(true)}
-						onGenerateAnyway={() => generatePending(false)}
-					/>
-
-					{/* Submit */}
-					<div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-						<div className="flex flex-col items-center justify-center space-y-2">
-							<div className="space-y-2 text-center">
-								<h2 className="font-semibold text-2xl tracking-tight">{t("Submit.title")}</h2>
-								<p className="text-muted-foreground text-sm">{t("Submit.description")}</p>
-							</div>
-							<div className="flex flex-col gap-3 sm:flex-row">
-								<Button
-									onClick={form.handleSubmit(generateProject)}
-									variant="outline"
-									className="cursor-pointer"
-									size="lg">
-									<Rocket className="mr-2 h-5 w-5" />
-									{t("Submit.project")}
-								</Button>
-								<Button
-									onClick={form.handleSubmit((values) => generate(values, "config"))}
-									variant="outline"
-									className="cursor-pointer"
-									size="lg">
-									<Save className="mr-2 h-5 w-5" />
-									{t("Submit.config")}
-								</Button>
-							</div>
-							{debugEnabled && (
-								<Button
-									onClick={form.handleSubmit((values) => getDebugId(values))}
-									variant="outline"
-									className="cursor-pointer"
-									size="lg">
-									<Bug className="mr-2 h-5 w-5" />
-									Debug
-								</Button>
-							)}
+					<Panel className="lg:col-span-12 lg:h-auto lg:min-h-0 xl:col-span-3 xl:h-[calc(100dvh-11.25rem)] xl:min-h-[32rem]">
+						<PanelHeader title={t("ExtraPackages.title")} description={t("ExtraPackages.description")} />
+						<Button
+							variant="outline"
+							size="sm"
+							className="w-full cursor-pointer bg-transparent"
+							type="button"
+							onClick={() => setIsOpenExtraPackageModal(true)}>
+							<PackagePlus aria-hidden />
+							{t("ExtraPackages.add")}
+						</Button>
+						<div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+							<ExtraPackage.List />
 						</div>
-					</div>
-				</form>
-			</Form>
-		</section>
+					</Panel>
+				</div>
+
+				<GenerateBar
+					pending={pending}
+					onPreview={form.handleSubmit(openPreview, showInvalidField)}
+					onShare={form.handleSubmit(share, showInvalidField)}
+					onSaveConfig={form.handleSubmit(saveConfig, showInvalidField)}
+					onDebug={debugEnabled ? form.handleSubmit(debug, showInvalidField) : undefined}
+				/>
+			</form>
+
+			<ExtraPackage.Modal
+				packages={packages}
+				loading={packagesLoading}
+				isOpen={isOpenExtraPackageModal}
+				onOpenChange={() => setIsOpenExtraPackageModal((prev) => !prev)}
+				fetchPackages={fetchPackages}
+			/>
+
+			<ProjectPreview
+				files={previewFiles}
+				onClose={() => setPreviewFiles(null)}
+				onGenerate={() => {
+					setPreviewFiles(null);
+					void form.handleSubmit(generateProject, showInvalidField)();
+				}}
+			/>
+
+			<DebugModal
+				debugId={debugSession?.id ?? ""}
+				isOpen={debugSession !== null}
+				onOpenChange={() => setDebugSession(null)}
+				dataToDebug={debugSession?.values ?? defaultValues}
+			/>
+
+			<VulnerabilityDialog
+				reports={pendingGeneration?.reports ?? []}
+				onOpenChange={(open) => !open && setPendingGeneration(null)}
+				onUpgradeAndGenerate={() => generatePending(true)}
+				onGenerateAnyway={() => generatePending(false)}
+			/>
+		</Form>
 	);
 }
