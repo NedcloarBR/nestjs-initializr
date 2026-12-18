@@ -100,7 +100,7 @@
 		"@testing-library/react": "16.3.3",
 		"@types/archiver": "^8.0.0",
 		"@types/file-saver": "^2.0.7",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"@types/react": "19.2.2",
 		"@types/react-dom": "19.2.2",
 		"@types/semver": "^7.7.1",
