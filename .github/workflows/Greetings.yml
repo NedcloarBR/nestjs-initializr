@@ -20,7 +20,7 @@ jobs:
       # actions/first-interaction@v3 greets every pull request of an author who never opened an issue
       # (it ORs the issue and PR checks, and its PR check ignores the author), so the check lives here
       - name: Greet first-time contributors
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ISSUE_MESSAGE: |
             Hi @{author} 👋
@@ -71,14 +71,14 @@ jobs:
 
       - name: Add triage label to new issues
         if: github.event_name == 'issues'
-        uses: actions-ecosystem/action-add-labels@v1
+        uses: actions-ecosystem/action-add-labels@bd52874380e3909a1ac983768df6976535ece7f8 # v1.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           labels: triage
 
       - name: Add needs-review label to new PRs
         if: github.event_name == 'pull_request'
-        uses: actions-ecosystem/action-add-labels@v1
+        uses: actions-ecosystem/action-add-labels@bd52874380e3909a1ac983768df6976535ece7f8 # v1.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           labels: needs-review
