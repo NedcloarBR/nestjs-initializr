@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: ./apps/backend/Dockerfile
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     container_name: nestjs-initializr.backend
     environment:
       PORT: 9901
@@ -18,6 +20,8 @@ services:
       dockerfile: ./apps/frontend/Dockerfile
       args:
         - BACKEND_INTERNAL_URL=http://backend:9901
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     container_name: nestjs-initializr.frontend
     ports:
       - "3000:3000"

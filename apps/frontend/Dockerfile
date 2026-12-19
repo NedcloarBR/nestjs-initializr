@@ -40,5 +40,7 @@ COPY --from=builder /app/apps/frontend/.next/static ./apps/frontend/.next/static
 
 EXPOSE 3000
 
+USER node
+
 CMD ["node", "apps/frontend/server.js"]
 

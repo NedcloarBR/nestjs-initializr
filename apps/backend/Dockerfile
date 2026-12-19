@@ -43,4 +43,6 @@ COPY --from=builder /app/apps/backend/dist ./
 
 EXPOSE 9901
 
+USER node
+
 CMD ["node", "main.js"]
