@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
@@ -54,9 +55,8 @@ export class PluginGeneratorService {
 	 * Generate a project based on user's metadata
 	 *
 	 * @param selection - Contains user selections from frontend (modules, extras, etc.)
-	 * @param id - Unique generation ID
 	 */
-	public async generate(selection: MetadataDTO, id: string, debugCleanup = false): Promise<fs.ReadStream | string> {
+	public async generate(selection: MetadataDTO, debugCleanup = false): Promise<fs.ReadStream | string> {
 		const selectionErrors = [...validateCompatibility(selection), ...validateModuleOptions(selection.moduleOptions)];
 		if (selectionErrors.length > 0) {
 			throw new BadRequestException(selectionErrors);
@@ -68,6 +68,7 @@ export class PluginGeneratorService {
 		}
 
 		const metadata = enableOptionPlugins(selection);
+		const id = this.createId();
 		const ctx = createContext(id, metadata);
 		const basePath = this.getPath(id);
 
@@ -111,11 +112,16 @@ export class PluginGeneratorService {
 			...getPackageManagerFiles(metadata.packageManager, overrides)
 		];
 
-		this.writeFilesToDisk(basePath, files);
+		try {
+			this.writeFilesToDisk(basePath, files);
 
-		await this.generatePackageJson(basePath, metadata, result.packages, result.scripts, overrides);
+			await this.generatePackageJson(basePath, metadata, result.packages, result.scripts, overrides);
 
-		if (!debugCleanup) await this.lintAndFormat(id, metadata.linterFormatter);
+			if (!debugCleanup) await this.lintAndFormat(id, metadata.linterFormatter);
+		} catch (error) {
+			fs.rmSync(basePath, { recursive: true, force: true });
+			throw error;
+		}
 
 		this.scheduleCleanup(id, debugCleanup);
 
@@ -253,6 +259,11 @@ export class PluginGeneratorService {
 		return fs.createReadStream(zipPath);
 	}
 
+	/** Names the directory that is written and later deleted: never take it from the request */
+	private createId(): string {
+		return randomUUID();
+	}
+
 	private getPath(id: string, filePath?: string): string {
 		return path.join(GENERATED_ROOT, id, filePath ?? "");
 	}
@@ -261,9 +272,9 @@ export class PluginGeneratorService {
 	 * Generate a configuration file that can be used to recreate the project
 	 *
 	 * @param metadata - Contains user selections from frontend
-	 * @param id - Unique generation ID
 	 */
-	public async generateConfigFile(metadata: MetadataDTO, id: string): Promise<fs.ReadStream> {
+	public async generateConfigFile(metadata: MetadataDTO): Promise<fs.ReadStream> {
+		const id = this.createId();
 		const basePath = this.getPath(id);
 		fs.mkdirSync(basePath, { recursive: true });
 
@@ -313,8 +324,8 @@ export class PluginGeneratorService {
 
 		if (fs.existsSync(biomeModuleFile)) fs.renameSync(biomeModuleFile, biomeTempModuleFile);
 
-		const runBiomeCommand = (args: string[]): Promise<void> => {
-			return new Promise((resolve, reject) => {
+		const runBiomeCommand = (args: string[]): Promise<void> =>
+			new Promise((resolve, reject) => {
 				const process = spawn("biome", [...args, "--config-path", configPath], { cwd: dirPath });
 
 				process.stdout?.on("data", (data) => {
@@ -338,7 +349,6 @@ export class PluginGeneratorService {
 					reject(new Error(`Biome ${args[0]} exit code: ${code}`));
 				});
 			});
-		};
 
 		await runBiomeCommand(["lint", "--write"]);
 		const usesPrettier = linterFormatter === "eslint-prettier" || linterFormatter === "oxlint-prettier";

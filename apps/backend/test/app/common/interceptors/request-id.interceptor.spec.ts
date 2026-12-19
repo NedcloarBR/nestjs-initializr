@@ -47,6 +47,15 @@ describe("RequestIdInterceptor", () => {
 		expect(request.requestId).toBe("existing-id");
 	});
 
+	it.each(["../../etc", "a/b", "line\nbreak", "x".repeat(65)])("replaces %j, which is not a plain id", (header) => {
+		const { context, request, reply } = makeContext(header);
+
+		interceptor.intercept(context as never, next as never);
+
+		expect(request.requestId).toMatch(/^[\da-f-]{36}$/);
+		expect(reply._headers["x-request-id"]).toBe(request.requestId);
+	});
+
 	it("generates a UUID and assigns it to requestId when header is absent", () => {
 		const { context, request } = makeContext();
 

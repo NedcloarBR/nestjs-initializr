@@ -19,7 +19,7 @@ export class DebugController {
 	public startDebug(@Req() req: FastifyRequest, @Body() metadata: MetadataDTO) {
 		const sessionId = req.headers["x-debug-session-id"] as string;
 
-		this.debugService.debugAndStreamProject(metadata, req.requestId, sessionId);
+		this.debugService.debugAndStreamProject(metadata, sessionId);
 
 		return { started: true };
 	}
