@@ -6,8 +6,8 @@ interface TransitiveOverride {
 	version: string;
 	/** Package that holds the vulnerable version; the override only applies to what it installs */
 	parent: string;
-	/** Plugin dependency that brings the parent in; every project has it when omitted */
-	requires?: string;
+	/** Plugin dependencies that bring the parent in, all of them needed; every project has it when omitted */
+	requires?: string | string[];
 	/** NestJS majors that need it; all when omitted */
 	nestVersions?: NestVersion[];
 	/** Node.js versions that need it; all when omitted */
@@ -18,7 +18,7 @@ export type PackageOverride = Pick<TransitiveOverride, "name" | "version" | "par
 
 /**
  * Fixes for versions other packages pin, within the same major: vulnerable releases, or ones without binaries
- * for a supported Node.js.
+ * for a supported Node.js. Also a peer range its parent stopped updating.
  * Remove an entry once its parent accepts the fixed version.
  */
 const TRANSITIVE_OVERRIDES: TransitiveOverride[] = [
@@ -41,6 +41,14 @@ const TRANSITIVE_OVERRIDES: TransitiveOverride[] = [
 		parent: "@prisma/adapter-better-sqlite3",
 		requires: "@prisma/adapter-better-sqlite3",
 		nodeVersions: ["20"]
+	},
+	// Version 5 accepts up to 9, but @nestjs/platform-fastify 11 requires 10, which it runs on
+	{
+		name: "@fastify/static",
+		version: "^10.1.12",
+		parent: "@nestjs/serve-static",
+		requires: ["@nestjs/serve-static", "@fastify/static"],
+		nestVersions: ["11"]
 	}
 ];
 
@@ -50,7 +58,7 @@ export function getPackageOverrides(
 ): PackageOverride[] {
 	return TRANSITIVE_OVERRIDES.filter(
 		({ requires, nestVersions = NEST_VERSIONS, nodeVersions = NODE_VERSIONS }) =>
-			(!requires || dependencies.includes(requires)) &&
+			[requires ?? []].flat().every((name) => dependencies.includes(name)) &&
 			nestVersions.includes(nestVersion) &&
 			nodeVersions.includes(nodeVersion)
 	).map(({ name, version, parent }) => ({ name, version, parent }));

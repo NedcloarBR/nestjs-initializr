@@ -22,7 +22,7 @@ const REQUIRE_ESM_NODE_ENGINES: Partial<Record<NodeVersion, string>> = {
 export const JEST_MIN_NODE_FOR_NEST_12: NodeVersion = "24";
 
 /** Module packages published as ESM only, which raise the Node.js minimum of NestJS 11 projects too */
-export const ESM_ONLY_PACKAGES: ReadonlySet<string> = new Set(["nestwhats"]);
+export const ESM_ONLY_PACKAGES: ReadonlySet<string> = new Set(["nestwhats", "@nestjs/drizzle", "@nestjs/observe"]);
 
 /** Every NestJS 12 package is ESM only, so it always needs require(esm) */
 export function resolveNodeEngine(nestVersion: NestVersion, nodeVersion: NodeVersion, needsRequireEsm = false): string {
