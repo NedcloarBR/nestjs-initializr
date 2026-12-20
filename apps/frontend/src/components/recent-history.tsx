@@ -60,9 +60,9 @@ export function RecentHistory({ loadData }: Props) {
 								<button
 									type="button"
 									onClick={() => handleLoad(item)}
-									className="w-full cursor-pointer rounded-lg border border-border p-3 text-left outline-none transition-colors hover:border-primary/60 focus-visible:ring-[3px] focus-visible:ring-ring/50">
-									<span className="block break-words font-semibold text-sm">{item.packageJson.name}</span>
-									<span className="block text-muted-foreground text-xs">
+									className="border-border hover:border-primary/60 focus-visible:ring-ring/50 w-full cursor-pointer rounded-lg border p-3 text-left transition-colors outline-none focus-visible:ring-[3px]">
+									<span className="block text-sm font-semibold break-words">{item.packageJson.name}</span>
+									<span className="text-muted-foreground block text-xs">
 										{[`NestJS ${item.nestVersion ?? "11"}`, item.mainType, ...item.modules].join(" · ")}
 									</span>
 								</button>

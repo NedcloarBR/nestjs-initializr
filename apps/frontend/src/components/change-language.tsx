@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactElement } from "react";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui";
 
 export function ChangeLanguage() {
@@ -32,25 +31,6 @@ export function ChangeLanguage() {
 		if (locale === lang.code) return <span key={`key_${lang.code}`} className={`fi fi-${lang.flag} size-6`} />;
 	});
 
-	function DropdownLanguages() {
-		const arr: ReactElement[] = [];
-		for (const element of Languages) {
-			arr.push(
-				<DropdownMenuItem
-					key={`key_${element.code}`}
-					onClick={() => changeLanguageHandler(element.code)}
-					className="cursor-pointer">
-					<div className="flex items-center gap-1">
-						<span className={`fi fi-${element.flag}`} />
-						<div>{element.name}</div>
-					</div>
-				</DropdownMenuItem>
-			);
-		}
-
-		return arr;
-	}
-
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild={true}>
@@ -59,7 +39,19 @@ export function ChangeLanguage() {
 					<span className="sr-only">{t("change")}</span>
 				</Button>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent align="center">{DropdownLanguages()}</DropdownMenuContent>
+			<DropdownMenuContent align="center">
+				{Languages.map((element) => (
+					<DropdownMenuItem
+						key={`key_${element.code}`}
+						onClick={() => changeLanguageHandler(element.code)}
+						className="cursor-pointer">
+						<div className="flex items-center gap-1">
+							<span className={`fi fi-${element.flag}`} />
+							<div>{element.name}</div>
+						</div>
+					</DropdownMenuItem>
+				))}
+			</DropdownMenuContent>
 		</DropdownMenu>
 	);
 }
