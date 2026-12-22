@@ -83,6 +83,19 @@ describe("official modules", () => {
 		expect(packages).toContain(client);
 	});
 
+	it("keeps Kafka read-only, with tmpfs where its image writes when it starts", async () => {
+		const { file } = await generateProject({
+			modules: ["microservices"],
+			docker: true,
+			moduleOptions: { microservices: { transport: "kafka" } }
+		});
+		const kafka = file("docker-compose.yml").split("  kafka:\n    image:")[1];
+
+		expect(kafka).toContain("read_only: true");
+		expect(kafka).toContain("- /opt/kafka/config:uid=1000,gid=1000");
+		expect(kafka).toContain("- /opt/kafka/logs:uid=1000,gid=1000");
+	});
+
 	it("writes the password file of Mosquitto when it starts, from .env", async () => {
 		const { file } = await generateProject({
 			modules: ["microservices"],

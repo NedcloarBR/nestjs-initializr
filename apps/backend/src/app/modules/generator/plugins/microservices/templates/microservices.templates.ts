@@ -87,7 +87,7 @@ ${COMPOSE_LOGGING}`
 
 /**
  * One node in KRaft mode, with two listeners: the other containers reach it by its service name, the host as
- * localhost. The image writes its configuration when it starts, so the container is not read-only
+ * localhost. The image writes its configuration and the logs of the JVM when it starts, so those folders are tmpfs
  */
 export const kafkaService: ComposeService = {
 	name: "kafka",
@@ -96,6 +96,7 @@ export const kafkaService: ComposeService = {
     image: apache/kafka:4.4.0
     restart: unless-stopped
 ${COMPOSE_HARDENING}
+    read_only: true
     ports:
       - "127.0.0.1:\${${ENV.kafkaPort}:-${SERVICE_PORTS.kafka}}:${SERVICE_PORTS.kafka}"
     environment:
@@ -113,6 +114,10 @@ ${COMPOSE_HARDENING}
       KAFKA_LOG_DIRS: /var/lib/kafka/data
     volumes:
       - kafka-data:/var/lib/kafka/data
+    tmpfs:
+      - /tmp
+      - /opt/kafka/config:uid=1000,gid=1000
+      - /opt/kafka/logs:uid=1000,gid=1000
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:${SERVICE_PORTS.kafka} > /dev/null"]
       interval: 10s
