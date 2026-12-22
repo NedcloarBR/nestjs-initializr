@@ -33,8 +33,10 @@ RUN yarn install
 
 FROM base AS runner
 
+# Security fixes of Alpine land before the node image is published again.
 # The app runs with node only; the bundled npm ships its own vulnerable dependencies
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 ENV NODE_ENV=production
 
