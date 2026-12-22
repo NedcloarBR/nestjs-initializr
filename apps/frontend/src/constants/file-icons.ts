@@ -1,0 +1,93 @@
+/**
+ * File icons of Material Icon Theme 5.41.0 with its NestJS icon pack (MIT, `public/icons/files/LICENSE`), copied to
+ * `public/icons/files`. A file is matched by its whole name first, then by its longest known extension
+ * (`users.controller.ts` → `controller.ts` → `ts`), as the theme does in the editor.
+ */
+export const FILE_NAMES: Record<string, string> = {
+	".commitlintrc.json": "commitlint",
+	".editorconfig": "editorconfig",
+	".env.example": "tune",
+	".env.test": "tune",
+	".gitattributes": "git",
+	".gitignore": "git",
+	".lintstagedrc.json": "lintstaged",
+	".npmrc": "npm",
+	".nvmrc": "nodejs",
+	".oxlintrc.json": "oxc",
+	".prettierignore": "prettier",
+	".prettierrc": "prettier",
+	".yarnrc.yml": "yarn",
+	"biome.json": "biome",
+	"biome.jsonc": "biome",
+	"commit-msg": "console",
+	"commitlint.config.js": "commitlint",
+	"docker-compose.dev.yml": "docker",
+	"docker-compose.yml": "docker",
+	dockerfile: "docker",
+	"drizzle.config.ts": "drizzle",
+	"eslint.config.mjs": "eslint",
+	"jest.config.ts": "jest",
+	license: "license",
+	"nest-cli.json": "nest",
+	"package-lock.json": "nodejs",
+	"package.json": "nodejs",
+	"pnpm-lock.yaml": "pnpm",
+	"pnpm-workspace.yaml": "pnpm",
+	"pre-commit": "console",
+	"prisma.config.ts": "prisma",
+	"readme.md": "readme",
+	"tsconfig.build.json": "tsconfig",
+	"tsconfig.json": "tsconfig",
+	"vitest.config.mts": "vitest",
+	"vitest.config.ts": "vitest",
+	"yarn.lock": "yarn"
+};
+
+export const FILE_EXTENSIONS: Record<string, string> = {
+	cjs: "javascript",
+	conf: "settings",
+	"controller.ts": "nest-controller",
+	"d.ts": "typescript-def",
+	"decorator.ts": "nest-decorator",
+	dockerignore: "docker",
+	"e2e-spec.ts": "test-ts",
+	ejs: "ejs",
+	env: "tune",
+	"filter.ts": "nest-filter",
+	"gateway.ts": "nest-gateway",
+	gql: "graphql",
+	graphql: "graphql",
+	"guard.ts": "nest-guard",
+	hbs: "handlebars",
+	html: "html",
+	"interceptor.ts": "nest-interceptor",
+	js: "javascript",
+	json: "json",
+	"middleware.ts": "nest-middleware",
+	mjml: "mjml",
+	mjs: "javascript",
+	"module.ts": "nest-module",
+	"pipe.ts": "nest-pipe",
+	png: "image",
+	prisma: "prisma",
+	pug: "pug",
+	"resolver.ts": "nest-resolver",
+	"routes.ts": "routing",
+	"service.ts": "nest-service",
+	sh: "console",
+	"spec.ts": "test-ts",
+	sql: "database",
+	svg: "svg",
+	"test.ts": "test-ts",
+	toml: "toml",
+	ts: "typescript",
+	txt: "document",
+	yaml: "yaml",
+	yml: "yaml"
+};
+
+/** Icons with another drawing for light backgrounds */
+export const LIGHT_VARIANTS: Record<string, string> = {
+	pnpm: "pnpm_light",
+	toml: "toml_light"
+};
