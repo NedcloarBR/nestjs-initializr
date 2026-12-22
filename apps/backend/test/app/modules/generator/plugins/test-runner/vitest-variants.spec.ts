@@ -19,12 +19,25 @@ describe("TestRunnerPlugin per NestJS version", () => {
 		}
 	);
 
-	it.each([
-		["11", "jest --runInBand"],
-		["12", "node --experimental-vm-modules"]
-	] as const)("runs Jest on NestJS %s with %s", async (nestVersion, command) => {
+	// NestJS 12 itself and, on 11, the path-to-regexp of @fastify/middie are ESM-only
+	it.each(["11", "12"] as const)("runs Jest on NestJS %s with the VM modules of Node.js", async (nestVersion) => {
 		const result = await new TestRunnerPlugin().generate(makeContext({ testRunner: "jest", nestVersion }));
 
-		expect(result.scripts.find((script) => script.name === "test")?.command).toContain(command);
+		expect(result.scripts.find((script) => script.name === "test")?.command).toContain(
+			"node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+		);
+	});
+
+	it.each([
+		["vitest", 'from "vitest";'],
+		["jest", 'from "@jest/globals";']
+	] as const)("writes a unit and an e2e test with the globals of %s imported", async (testRunner, globals) => {
+		const result = await new TestRunnerPlugin().generate(makeContext({ testRunner, mainType: "fastify" }));
+		const file = (name: string) => result.files.find((f) => f.name === name)?.content ?? "";
+
+		expect(file("app.controller.spec.ts")).toContain(globals);
+		expect(file("app.e2e-spec.ts")).toContain(globals);
+		expect(file("app.e2e-spec.ts")).toContain("new FastifyAdapter()");
+		expect(file("app.e2e-spec.ts")).toContain("await app.getHttpAdapter().getInstance().ready();");
 	});
 });

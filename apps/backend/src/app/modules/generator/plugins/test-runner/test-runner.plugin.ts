@@ -1,7 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { JestConfigTemplate, jestScripts, vitestScripts, vitestTemplate } from "./templates/index.js";
+import { JestConfigTemplate, jestScripts, testFiles, vitestScripts, vitestTemplate } from "./templates/index.js";
 
 /**
  * Test Runner Plugin - Jest or Vitest configuration
@@ -10,6 +10,7 @@ import { JestConfigTemplate, jestScripts, vitestScripts, vitestTemplate } from "
  * - Adds test dependencies (jest/vitest + common testing packages)
  * - Creates config file (jest.config.ts or vitest.config.ts)
  * - Adds test scripts to package.json
+ * - Writes a unit test of the AppController and an e2e test of the whole app
  */
 @Plugin({
 	name: "test-runner",
@@ -34,16 +35,21 @@ export class TestRunnerPlugin extends BasePlugin {
 		if (this.testRunner === "vitest") {
 			this.generateVitest();
 		}
+
+		if (this.testRunner) {
+			for (const file of testFiles(this.testRunner, this.mainType)) this.createFile(file.name, file.path, file.content);
+		}
 	}
 
 	private generateJest(): void {
 		this.addDevPkg("jest");
 		this.addDevPkg("@types/jest");
 		this.addDevPkg("ts-jest");
+		this.addDevPkg("@jest/globals");
 
 		this.createFile("jest.config.ts", "", JestConfigTemplate);
 
-		for (const script of jestScripts(this.nestVersion)) {
+		for (const script of jestScripts()) {
 			this.addScript(script.name, script.command);
 		}
 	}

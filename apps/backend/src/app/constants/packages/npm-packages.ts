@@ -707,6 +707,10 @@ export const DEV_NPM_DEPENDENCIES = {
 		name: "jest",
 		version: "^30.5.2"
 	},
+	"@jest/globals": {
+		name: "@jest/globals",
+		version: "^30.5.2"
+	},
 	"@types/jest": {
 		name: "@types/jest",
 		version: "^30.0.0"
