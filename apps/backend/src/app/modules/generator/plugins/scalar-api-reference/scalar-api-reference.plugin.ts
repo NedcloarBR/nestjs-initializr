@@ -5,7 +5,7 @@ import { BasePlugin } from "../../core/base-plugin.js";
 /**
  * Scalar Plugin - adds the Scalar API Reference package
  *
- * The endpoint is part of the src/lib/swagger.ts the swagger plugin generates, since both serve the same document.
+ * The endpoint is part of the src/bootstrap/swagger.ts the swagger plugin generates, since both serve the same document.
  */
 @Plugin({
 	name: "scalar-api-reference",

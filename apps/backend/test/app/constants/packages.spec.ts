@@ -35,9 +35,9 @@ describe("package version resolution", () => {
 	});
 
 	it("applies Node.js overrides after the NestJS ones", () => {
-		// nestjs-i18n 10.7+ requires Node.js 22
-		expect(resolvePackage("nestjs-i18n", { nestVersion: "12", nodeVersion: "20" }).version).toBe("~10.6.0");
-		expect(resolvePackage("nestjs-i18n", { nestVersion: "12", nodeVersion: "24" }).version).toBe("^10.8.5");
+		// better-sqlite3 12.10+ has no binaries for Node.js 20
+		expect(resolvePackage("better-sqlite3", { nestVersion: "12", nodeVersion: "20" }).version).toBe("~12.9.0");
+		expect(resolvePackage("better-sqlite3", { nestVersion: "12", nodeVersion: "24" }).version).not.toBe("~12.9.0");
 		expect(DEV_NPM_DEPENDENCIES.husky.version).toBeDefined();
 	});
 

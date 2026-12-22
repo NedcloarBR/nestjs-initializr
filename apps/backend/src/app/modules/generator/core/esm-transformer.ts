@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { GeneratedFile } from "../../../common/interfaces/index.js";
+import { USAGE_SNIPPETS_DIR } from "./usage-notes.js";
 
 const ALIAS_PREFIX = "@/";
 const ALIAS_ROOT = "src";
@@ -17,6 +18,7 @@ export function transformToEsm(files: GeneratedFile[]): GeneratedFile[] {
 	const sourcePaths = new Set(files.filter(isTypeScriptFile).map((file) => toPosix(path.join(file.path, file.name))));
 
 	return files.map((file) => {
+		if (isReadme(file)) return { ...file, content: transformSnippets(file.content, sourcePaths) };
 		if (!isTypeScriptFile(file)) return file;
 
 		const fileDir = toPosix(file.path);
@@ -30,6 +32,15 @@ export function transformToEsm(files: GeneratedFile[]): GeneratedFile[] {
 
 		return { ...file, content };
 	});
+}
+
+/** The code in the README imports what the project has through `@/`, as the templates do */
+function transformSnippets(markdown: string, sourcePaths: Set<string>): string {
+	return markdown.replace(SPECIFIER_PATTERN, (match, prefix: string, quote: string, specifier: string) =>
+		specifier.startsWith(ALIAS_PREFIX)
+			? `${prefix}${quote}${rewriteSpecifier(specifier, USAGE_SNIPPETS_DIR, sourcePaths)}${quote}`
+			: match
+	);
 }
 
 function rewriteSpecifier(specifier: string, fileDir: string, sourcePaths: Set<string>): string {
@@ -48,6 +59,8 @@ function rewriteSpecifier(specifier: string, fileDir: string, sourcePaths: Set<s
 	const relative = path.posix.relative(fileDir, resolved);
 	return relative.startsWith(".") ? relative : `./${relative}`;
 }
+
+const isReadme = (file: GeneratedFile): boolean => file.path === "" && file.name === "README.md";
 
 function isTypeScriptFile(file: GeneratedFile): boolean {
 	return file.name.endsWith(".ts") && (file.path === ALIAS_ROOT || file.path.startsWith(`${ALIAS_ROOT}/`));

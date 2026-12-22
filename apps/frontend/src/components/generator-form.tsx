@@ -20,6 +20,9 @@ import {
 	nodeVersions,
 	packageManagers
 } from "@/constants";
+import { defaultArchitecture } from "@/constants/architectures";
+import { getModuleTitle } from "@/constants/modules";
+import { defaultValidator } from "@/constants/validators";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { useCompatibilityGuard } from "@/hooks/use-compatibility-guard";
 import { useExtraPackages } from "@/hooks/use-extra-packages";
@@ -57,7 +60,7 @@ const debugEnabled = process.env.NEXT_PUBLIC_DEBUG_ENABLED === "true";
 function Panel({ className = "", ...props }: ComponentProps<"section">) {
 	return (
 		<section
-			className={`flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm lg:h-[calc(100dvh-11.25rem)] lg:min-h-[32rem] ${className}`}
+			className={`border-border bg-card flex flex-col gap-4 rounded-xl border p-4 shadow-sm lg:h-[calc(100dvh-11.25rem)] lg:min-h-[32rem] ${className}`}
 			{...props}
 		/>
 	);
@@ -75,7 +78,7 @@ function PanelHeader({
 	return (
 		<div className="flex items-start justify-between gap-2">
 			<div className="space-y-1">
-				<h2 className="font-semibold text-xl tracking-tight">{title}</h2>
+				<h2 className="text-xl font-semibold tracking-tight">{title}</h2>
 				<p className="text-muted-foreground text-sm">{description}</p>
 			</div>
 			{children && <div className="flex shrink-0 gap-1">{children}</div>}
@@ -115,6 +118,9 @@ export function GeneratorForm() {
 		modules: [],
 		moduleOptions: {},
 		extras: [],
+		logger: null,
+		validator: defaultValidator,
+		architecture: defaultArchitecture,
 		linterFormatter: null,
 		docker: false,
 		testRunner: null,
@@ -141,21 +147,29 @@ export function GeneratorForm() {
 		reports: PackageVulnerabilityReport[];
 	} | null>(null);
 
-	const [nestVersion = defaultNestVersion, modules = [], docker, linterFormatter, testRunner] = useWatch({
+	const [nestVersion = defaultNestVersion, modules = [], docker, logger, linterFormatter, testRunner] = useWatch({
 		control: form.control,
-		name: ["nestVersion", "modules", "docker", "linterFormatter", "testRunner"]
+		name: ["nestVersion", "modules", "docker", "logger", "linterFormatter", "testRunner"]
 	});
 	const [moduleFormat = "cjs", nodeVersion = defaultNodeVersion, mainType = "fastify"] = useWatch({
 		control: form.control,
 		name: ["moduleFormat", "nodeVersion", "mainType"]
 	});
-	const selectedCount = modules.length + [docker, linterFormatter, testRunner].filter(Boolean).length;
+	const selectedCount = modules.length + [docker, logger, linterFormatter, testRunner].filter(Boolean).length;
 
 	useEffect(() => {
 		if (isOpenExtraPackageModal && packages.length === 0) {
 			fetchPackages();
 		}
 	}, [isOpenExtraPackageModal, packages.length, fetchPackages]);
+
+	/** The generator answers in English for API clients; what the form knows is shown in the user's language */
+	function describeRejection(detail: string): string {
+		const unknown = /^Unknown modules: (.+)$/.exec(detail);
+		if (!unknown) return detail;
+		const modules = unknown[1].split(", ").map((name) => getModuleTitle(name));
+		return t("Error.unknownModules", { modules: modules.join(", ") });
+	}
 
 	async function run(action: Exclude<PendingAction, null>, task: () => Promise<void>) {
 		setPending(action);
@@ -168,7 +182,9 @@ export function GeneratorForm() {
 				toast.error(t("Error.rateLimited"));
 				return;
 			}
-			toast.error(details.length > 0 ? t("Error.rejected") : t("Error.Generate"), { description: details.join(" ") });
+			toast.error(details.length > 0 ? t("Error.rejected") : t("Error.Generate"), {
+				description: details.map(describeRejection).join(" ")
+			});
 		} finally {
 			setPending(null);
 		}
@@ -321,7 +337,7 @@ export function GeneratorForm() {
 								}))}
 							/>
 							<fieldset className="space-y-2">
-								<legend className="font-medium text-sm">{t("Extra.title")}</legend>
+								<legend className="text-sm font-medium">{t("Extra.title")}</legend>
 								<p className="text-muted-foreground text-xs">{t("Extra.help")}</p>
 								<div className="space-y-2">
 									{extraFields(t).map((extra) => (
@@ -331,7 +347,7 @@ export function GeneratorForm() {
 							</fieldset>
 						</div>
 
-						<div className="flex items-center justify-between border-border border-t pt-3">
+						<div className="border-border flex items-center justify-between border-t pt-3">
 							<RecentHistory loadData={(data) => loadConfig(() => data)} />
 							<IconAction
 								label={t("ActionsTooltip.loadConfig")}

@@ -123,7 +123,7 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 		<div ref={rootRef} className="group relative inline-flex items-center">
 			<button
 				type="button"
-				className="flex cursor-help items-center rounded-full p-1 transition-colors hover:bg-muted"
+				className="hover:bg-muted flex cursor-help items-center rounded-full p-1 transition-colors"
 				aria-label={getAriaLabel()}
 				onMouseEnter={handleMouseEnter}
 				onMouseLeave={handleMouseLeave}>
@@ -132,14 +132,14 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 
 			{isHovered && (
 				<div
-					className="fade-in slide-in-from-top-1 absolute top-full left-1/2 z-50 mt-2 w-64 origin-top -translate-x-1/2 animate-in duration-200"
+					className="fade-in slide-in-from-top-1 animate-in absolute top-full left-1/2 z-50 mt-2 w-64 origin-top -translate-x-1/2 duration-200"
 					role="tooltip"
 					onMouseEnter={handleMouseEnter}
 					onMouseLeave={handleMouseLeave}>
-					<div className="rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+					<div className="border-border bg-popover text-popover-foreground rounded-lg border p-3 shadow-lg">
 						<div className="mb-2 flex items-center gap-2">
 							<span className={cn(indicatorClass)} />
-							<span className="font-semibold text-sm">{t("title")}</span>
+							<span className="text-sm font-semibold">{t("title")}</span>
 						</div>
 
 						<div className="space-y-2 text-sm">
@@ -171,10 +171,10 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 
 							{details && status === "ok" && (
 								<details className="border-border border-t pt-2">
-									<summary className="cursor-pointer text-muted-foreground text-xs hover:text-foreground">
+									<summary className="text-muted-foreground hover:text-foreground cursor-pointer text-xs">
 										{t("technicalDetails")}
 									</summary>
-									<pre className="mt-2 max-h-32 overflow-auto rounded bg-muted p-2 font-mono text-[10px]">
+									<pre className="bg-muted mt-2 max-h-32 overflow-auto rounded p-2 font-mono text-[10px]">
 										{JSON.stringify(details, null, 2)}
 									</pre>
 								</details>

@@ -1,3 +1,6 @@
-apps/frontend/.env*
-node_modules
-dist
+.git
+**/.env*
+!**/.env.example
+**/node_modules
+**/dist
+**/.next

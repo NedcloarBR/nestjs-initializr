@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { ToolkitPlugin } from "../../../../../../src/app/modules/generator/plugins/toolkit/toolkit.plugin.js";
+import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("ToolkitPlugin", () => {
@@ -29,20 +30,12 @@ describe("ToolkitPlugin", () => {
 			expect(pkg?.dev).toBe(false);
 		});
 
-		it("adds file updates targeting main.ts", async () => {
-			const ctx = makeContext({ modules: ["toolkit"] });
-			const result = await plugin.generate(ctx);
+		it("registers the helpers before the app is created", async () => {
+			const { file } = await generateProject({ modules: ["toolkit"], nestVersion: "12" });
+			const main = file("src/main.ts");
 
-			const mainUpdates = result.fileUpdates.filter((u) => u.fileName === "main.ts");
-			expect(mainUpdates.length).toBeGreaterThanOrEqual(2);
-		});
-
-		it("update content references registerHelpers", async () => {
-			const ctx = makeContext({ modules: ["toolkit"] });
-			const result = await plugin.generate(ctx);
-
-			const allContent = result.fileUpdates.map((u) => u.content).join("\n");
-			expect(allContent).toContain("registerHelpers");
+			expect(main).toContain("await registerHelpers({ verbose: true });");
+			expect(main.indexOf("registerHelpers({")).toBeLessThan(main.indexOf("NestFactory.create"));
 		});
 
 		it("generates no files directly", async () => {
@@ -57,19 +50,6 @@ describe("ToolkitPlugin", () => {
 			const result = await plugin.generate(ctx);
 
 			expect(result.scripts).toHaveLength(0);
-		});
-
-		it("update targets differ when config module is present", async () => {
-			const ctxWith = makeContext({ modules: ["config", "toolkit"] });
-			const ctxWithout = makeContext({ modules: ["toolkit"] });
-
-			const withResult = await plugin.generate(ctxWith);
-			const withoutResult = await plugin.generate(ctxWithout);
-
-			const withSearch = withResult.fileUpdates.map((u) => String(u.searchPattern)).join("|");
-			const withoutSearch = withoutResult.fileUpdates.map((u) => String(u.searchPattern)).join("|");
-
-			expect(withSearch).not.toBe(withoutSearch);
 		});
 	});
 });

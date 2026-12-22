@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { CorePlugin } from "../../../../../../src/app/modules/generator/plugins/core/core.plugin.js";
+import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("CorePlugin", () => {
@@ -27,11 +28,14 @@ describe("CorePlugin", () => {
 			expect(names).toContain("app.service.ts");
 		});
 
-		it("creates main.ts", async () => {
-			const ctx = makeContext();
-			const result = await plugin.generate(ctx);
+		it("writes main.ts and the bootstrap folder after every plugin ran", async () => {
+			const { paths, file } = await generateProject({});
 
-			expect(result.files.map((f) => f.name)).toContain("main.ts");
+			expect(paths).toContain("src/main.ts");
+			expect(paths).toContain("src/bootstrap/graceful-shutdown.ts");
+			expect(file("src/bootstrap/index.ts")).toContain('export { gracefulShutdown } from "./graceful-shutdown";');
+			expect(file("src/main.ts")).toContain('import { AppModule } from "./app/app.module";');
+			expect(file("src/main.ts")).toContain("gracefulShutdown(app);");
 		});
 
 		it("creates config files (tsconfig, nest-cli)", async () => {
@@ -57,36 +61,28 @@ describe("CorePlugin", () => {
 			expect(result.files.map((f) => f.name)).toContain(".env");
 		});
 
-		it("fastify main.ts references fastify adapter", async () => {
-			const ctx = makeContext({ mainType: "fastify" });
-			const result = await plugin.generate(ctx);
+		it.each(["fastify", "express"] as const)("main.ts uses the %s adapter", async (mainType) => {
+			const { file } = await generateProject({ mainType });
 
-			const main = result.files.find((f) => f.name === "main.ts")!;
-			expect(main.content.toLowerCase()).toContain("fastify");
-		});
-
-		it("express main.ts references express adapter", async () => {
-			const ctx = makeContext({ mainType: "express" });
-			const result = await plugin.generate(ctx);
-
-			const main = result.files.find((f) => f.name === "main.ts")!;
-			expect(main.content.toLowerCase()).toContain("express");
+			expect(file("src/main.ts").toLowerCase()).toContain(`@nestjs/platform-${mainType}`);
 		});
 
 		it("node main.ts uses the NodeAdapter from @nestjs/platform-node", async () => {
-			const result = await plugin.generate(makeContext({ mainType: "node", nestVersion: "12" }));
+			const { file } = await generateProject({ mainType: "node", nestVersion: "12" });
 
-			const main = result.files.find((f) => f.name === "main.ts")!;
-			expect(main.content).toContain('import { NodeAdapter, type NestNodeApplication } from "@nestjs/platform-node";');
-			expect(main.content).toContain("new NodeAdapter()");
+			expect(file("src/main.ts")).toContain(
+				'import { NodeAdapter, type NestNodeApplication } from "@nestjs/platform-node";'
+			);
+			expect(file("src/main.ts")).toContain("new NodeAdapter()");
 		});
 
-		it("keeps the NestJS 11 tsconfig (commonjs + baseUrl) by default", async () => {
+		it("uses the tsconfig of the NestJS 11 CLI (nodenext) by default", async () => {
 			const result = await plugin.generate(makeContext());
 
 			const tsconfig = JSON.parse(result.files.find((f) => f.name === "tsconfig.json")!.content);
-			expect(tsconfig.compilerOptions.module).toBe("commonjs");
-			expect(tsconfig.compilerOptions.baseUrl).toBe("./src");
+			expect(tsconfig.compilerOptions.module).toBe("nodenext");
+			expect(tsconfig.compilerOptions.paths).toEqual({ "@/*": ["./src/*"] });
+			expect(tsconfig.compilerOptions.baseUrl).toBeUndefined();
 			expect(result.scripts).toContainEqual({ name: "start:prod", command: "node dist/main" });
 		});
 

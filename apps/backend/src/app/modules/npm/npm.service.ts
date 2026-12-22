@@ -28,7 +28,7 @@ export class NpmService {
 		if (cached) return cached;
 
 		const { data } = await resolveAxiosObservable<NPMResponse>(
-			this.httpService.get<NPMResponse>(`https://registry.npmjs.org/-/v1/search?text=${name}`)
+			this.httpService.get<NPMResponse>("https://registry.npmjs.org/-/v1/search", { params: { text: name } })
 		);
 
 		const packages = this.filterPackages(data.objects);

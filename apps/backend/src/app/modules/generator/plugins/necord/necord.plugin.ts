@@ -1,6 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { LAVALINK_PLUGINS } from "../necord-lavalink/templates/lavalink-plugins.templates.js";
 import {
 	discordConfigNamespace,
 	NECORD_INTENTS,
@@ -40,7 +41,9 @@ import {
 			optional: true,
 			values: NECORD_INTENTS,
 			default: ["Guilds", "GuildMembers", "GuildMessages", "DirectMessages", "MessageContent"]
-		}
+		},
+		// Read by the necord-lavalink plugin, which the lavalink extension turns on
+		lavalinkPlugins: { multiple: true, optional: true, values: LAVALINK_PLUGINS, default: ["youtube"] }
 	}
 })
 export class NecordPlugin extends BasePlugin {
@@ -66,9 +69,7 @@ export class NecordPlugin extends BasePlugin {
 
 		this.setConstants({
 			import: "NecordWrapperModule",
-			export: 'export { NecordWrapperModule } from "./necord/necord.module";',
-			importArray: "NecordWrapperModule",
-			importIn: "src/app.module.ts"
+			from: "src/modules/necord/necord.module"
 		});
 	}
 

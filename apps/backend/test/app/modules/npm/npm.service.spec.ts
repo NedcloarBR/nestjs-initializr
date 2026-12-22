@@ -64,7 +64,7 @@ describe("NpmService", () => {
 
 			const result = await service.getPackages("some-lib");
 
-			expect(mockHttpService.get).toHaveBeenCalledWith(expect.stringContaining("some-lib"));
+			expect(mockHttpService.get).toHaveBeenCalledWith(expect.any(String), { params: { text: "some-lib" } });
 			expect(mockCacheManager.set).toHaveBeenCalledWith("npm:packages:some-lib", result);
 		});
 

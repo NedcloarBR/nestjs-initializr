@@ -2,23 +2,29 @@ import "reflect-metadata";
 import { TestRunnerPlugin } from "../../../../../../src/app/modules/generator/plugins/test-runner/test-runner.plugin.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
-describe("TestRunnerPlugin vitest variants", () => {
+describe("TestRunnerPlugin per NestJS version", () => {
 	const generate = (nestVersion: "11" | "12") =>
 		new TestRunnerPlugin().generate(makeContext({ testRunner: "vitest", nestVersion }));
 
-	it("compiles tests with SWC on NestJS 12 so Nest DI gets decorator metadata", async () => {
-		const result = await generate("12");
+	it.each(["11", "12"] as const)(
+		"compiles tests with SWC on NestJS %s so DI gets decorator metadata",
+		async (version) => {
+			const result = await generate(version);
 
-		expect(result.packages.map((p) => p.name)).toEqual(expect.arrayContaining(["unplugin-swc", "vite"]));
-		const config = result.files.find((f) => f.name === "vitest.config.ts")!.content;
-		expect(config).toContain("swc.vite(");
-		expect(config).toContain("ui: false");
-	});
+			expect(result.packages.map((p) => p.name)).toEqual(expect.arrayContaining(["unplugin-swc", "@swc/core", "vite"]));
+			const config = result.files.find((f) => f.name === "vitest.config.ts")!.content;
+			expect(config).toContain("swc.vite(");
+			expect(config).toContain("tsconfigPaths: true");
+			expect(config).toContain("ui: false");
+		}
+	);
 
-	it("keeps the NestJS 11 setup without SWC", async () => {
-		const result = await generate("11");
+	it.each([
+		["11", "jest --runInBand"],
+		["12", "node --experimental-vm-modules"]
+	] as const)("runs Jest on NestJS %s with %s", async (nestVersion, command) => {
+		const result = await new TestRunnerPlugin().generate(makeContext({ testRunner: "jest", nestVersion }));
 
-		expect(result.packages.map((p) => p.name)).not.toContain("unplugin-swc");
-		expect(result.files.find((f) => f.name === "vitest.config.ts")!.content).not.toContain("swc");
+		expect(result.scripts.find((script) => script.name === "test")?.command).toContain(command);
 	});
 });

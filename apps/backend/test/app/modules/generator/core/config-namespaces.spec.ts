@@ -43,17 +43,18 @@ describe("generated src/config", () => {
 		const { errors, file, paths } = await generateProject({ modules: [...MODULES], docker: true });
 
 		expect(errors).toEqual([]);
-		for (const name of ["app", "database", "discord", "i18n", "lavalink"]) {
+		for (const name of ["app", "prisma-database", "discord", "i18n", "lavalink"]) {
+			const constant = `${name.replace(/-(\w)/g, (_match, letter: string) => letter.toUpperCase())}Config`;
 			expect(paths).toContain(`src/config/${name}.config.ts`);
-			expect(file("src/config/index.ts")).toContain(`  ${name}: ${name}Config`);
+			expect(file("src/config/index.ts")).toContain(`  ${name.includes("-") ? `"${name}"` : name}: ${constant}`);
 		}
-		expect(file("src/app.module.ts")).toContain("load: configLoad");
-		expect(file("src/app.module.ts")).toContain('import { configLoad, configValidate } from "./config";');
+		expect(file("src/app/app.module.ts")).toContain("load: configLoad");
+		expect(file("src/app/app.module.ts")).toContain('import { configLoad, configValidate } from "@/config";');
 	});
 
-	it("does not leave config files in projects without the config module", async () => {
+	it("leaves only the options of modules in src/config without the config module", async () => {
 		const { paths } = await generateProject({ modules: ["i18n", "necord", "prisma-standalone"], docker: true });
-		expect(paths.filter((path) => path.startsWith("src/config/"))).toEqual([]);
+		expect(paths.filter((path) => path.startsWith("src/config/"))).toEqual(["src/config/i18n.options.ts"]);
 	});
 
 	it("generates the helper when the toolkit is not selected", async () => {

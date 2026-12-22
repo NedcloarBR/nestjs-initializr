@@ -1,15 +1,18 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { APP_MODULE_DIR } from "../../core/project-layout.js";
 import {
 	I18N_HEADER_LANGUAGE_STATE,
 	I18N_LANGUAGES,
 	I18N_RESOLVERS,
 	type I18nLanguage,
+	type I18nLibrary,
 	type I18nResolver,
 	i18nConfigNamespace,
 	i18nFileUpdates,
-	i18nModuleTemplate,
+	i18nOptionsTemplate,
+	i18nRegistration,
 	translationTemplate
 } from "./templates/index.js";
 
@@ -17,8 +20,8 @@ import {
  * i18n Plugin - Generates nestjs-i18n module with translation support
  *
  * This plugin creates:
- * - src/modules/i18n/i18n.module.ts (I18nWrapperModule)
- * - src/modules/i18n/locales/<language>/service.json (example translations)
+ * - src/config/i18n.options.ts, registered in AppModule as I18nModule.forRoot(Async)(i18nOptions)
+ * - src/assets/i18n/<language>/service.json (example translations)
  * - Updates nest-cli.json with i18n assets
  * - Updates app.service.ts to use I18nService
  *
@@ -29,7 +32,7 @@ import {
 @Plugin({
 	name: "i18n",
 	displayName: "i18n",
-	description: "Internationalization with nestjs-i18n for multi-language support",
+	description: "Internationalization with @nestjs/i18n on NestJS 12 and nestjs-i18n on NestJS 11",
 	priority: 400,
 	options: {
 		languages: { multiple: true, values: I18N_LANGUAGES, default: ["en-US"] },
@@ -48,32 +51,40 @@ export class I18nPlugin extends BasePlugin {
 		const languages = new Set([fallbackLanguage, ...this.getOption<I18nLanguage[]>("languages")]);
 		if (resolvers.includes("header")) this.setState(I18N_HEADER_LANGUAGE_STATE, fallbackLanguage);
 
-		const moduleTemplate = i18nModuleTemplate({ withConfigModule: this.withConfig, fallbackLanguage, resolvers });
-		this.createFile(moduleTemplate.name, moduleTemplate.path, moduleTemplate.content);
+		const library = this.forNestVersion<I18nLibrary>({ "11": "nestjs-i18n", "12": "@nestjs/i18n" });
+		const fileUpdates = i18nFileUpdates(library);
+		const optionsTemplate = i18nOptionsTemplate({
+			library,
+			languages: [...languages],
+			withConfigModule: this.withConfig,
+			fallbackLanguage,
+			resolvers
+		});
+		this.createFile(optionsTemplate.name, optionsTemplate.path, optionsTemplate.content);
 
 		for (const language of languages) {
 			const translation = translationTemplate(language);
 			this.createFile(translation.name, translation.path, translation.content);
 		}
-		this.addAsset("modules/i18n/locales/**/*");
+		this.useAssets();
 
 		this.replaceInFile(
-			"src",
+			APP_MODULE_DIR,
 			"app.service.ts",
-			i18nFileUpdates.appServiceImport.replacer,
-			i18nFileUpdates.appServiceImport.content
+			fileUpdates.appServiceImport.replacer,
+			fileUpdates.appServiceImport.content
 		);
 		this.replaceInFile(
-			"src",
+			APP_MODULE_DIR,
 			"app.service.ts",
-			i18nFileUpdates.appServiceConstructor.replacer,
-			i18nFileUpdates.appServiceConstructor.content
+			fileUpdates.appServiceConstructor.replacer,
+			fileUpdates.appServiceConstructor.content
 		);
 		this.replaceInFile(
-			"src",
+			APP_MODULE_DIR,
 			"app.service.ts",
-			i18nFileUpdates.appServiceMethod.replacer,
-			i18nFileUpdates.appServiceMethod.content
+			fileUpdates.appServiceMethod.replacer,
+			fileUpdates.appServiceMethod.content
 		);
 
 		if (this.withConfig) {
@@ -81,13 +92,13 @@ export class I18nPlugin extends BasePlugin {
 			this.appendToFile("", ".env", `\nI18N_FALLBACK_LANGUAGE=${fallbackLanguage}`);
 		}
 
-		this.addPkg("nestjs-i18n");
+		this.addPkg(library);
 
 		this.setConstants({
-			import: "I18nWrapperModule",
-			export: 'export { I18nWrapperModule } from "./i18n/i18n.module";',
-			importArray: "I18nWrapperModule",
-			importIn: "src/app.module.ts"
+			import: "I18nModule",
+			package: library,
+			importArray: i18nRegistration(this.withConfig),
+			uses: [{ name: "i18nOptions", from: "src/config/i18n.options" }]
 		});
 	}
 }

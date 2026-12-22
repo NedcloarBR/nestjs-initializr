@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import type { LOGGER_PLUGIN, LoggerLibrary } from "../../constants/loggers.js";
+import type { ModuleName } from "../../constants/modules.js";
 import type { NestVersion, NodeVersion } from "../../constants/nest-versions.js";
 import type { MainType } from "../../constants/platforms.js";
 import type { PluginConstructor } from "../interfaces/index.js";
@@ -9,6 +11,12 @@ export const PLUGIN_METADATA = Symbol("PLUGIN_METADATA");
 export interface ChoiceRequirements {
 	docker?: true;
 	platforms?: readonly MainType[];
+	nodeVersions?: readonly NodeVersion[];
+	/** At least one of these modules */
+	modules?: readonly ModuleName[];
+	loggers?: readonly LoggerLibrary[];
+	/** One of these values in an option of a module (selected, or its default) */
+	option?: { module: ModuleName | typeof LOGGER_PLUGIN; name: string; values: readonly string[] };
 }
 
 /** A choice the user makes when selecting the module, sent in `moduleOptions` */

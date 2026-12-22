@@ -377,31 +377,68 @@ describe("PluginExecutor", () => {
 		});
 
 		describe("module injection via constants", () => {
-			it("appends export to barrel file when constants.export is set", async () => {
-				@Plugin({ name: "exporter", displayName: "Exporter", priority: 50 })
-				class ExporterPlugin extends BasePlugin {
+			const APP_MODULE =
+				"import { Module } from '@nestjs/common';\n@Module({\n  imports: [],\n})\nexport class AppModule {}";
+
+			it("imports the module from its file, relative to AppModule", async () => {
+				@Plugin({ name: "from-file", displayName: "From File", priority: 50 })
+				class FromFilePlugin extends BasePlugin {
 					protected onGenerate(): void {
-						this.setConstants({
-							export: 'export { MyModule } from "./my/my.module";',
-							importIn: "src/app.module.ts"
-						});
+						this.setConstants({ import: "MailerModule", from: "src/modules/mail/mail.module" });
 					}
 				}
 
-				const { executor } = makeExecutor([ExporterPlugin as PluginConstructor]);
+				const { executor } = makeExecutor([FromFilePlugin as PluginConstructor]);
 				const ctx = makeContext();
+				ctx.files.set("src/app/app.module.ts", { path: "src/app", name: "app.module.ts", content: APP_MODULE });
 
-				// Pre-populate the barrel file so the executor can update it
-				ctx.files.set("src/modules/index.ts", {
-					path: "src/modules",
-					name: "index.ts",
-					content: ""
-				});
+				await executor.execute(ctx, ["from-file"]);
 
-				await executor.execute(ctx, ["exporter"]);
+				const appModule = ctx.files.get("src/app/app.module.ts")!.content;
+				expect(appModule).toContain('import { MailerModule } from "../modules/mail/mail.module";');
+				expect(appModule).toContain("imports: [MailerModule]");
+			});
 
-				const barrel = ctx.files.get("src/modules/index.ts")!;
-				expect(barrel.content).toContain("export { MyModule }");
+			it("imports a module straight from a package", async () => {
+				@Plugin({ name: "from-package", displayName: "From Package", priority: 50 })
+				class FromPackagePlugin extends BasePlugin {
+					protected onGenerate(): void {
+						this.setConstants({ import: "CqrsModule", package: "@nestjs/cqrs", importArray: "CqrsModule.forRoot()" });
+					}
+				}
+
+				const { executor } = makeExecutor([FromPackagePlugin as PluginConstructor]);
+				const ctx = makeContext();
+				ctx.files.set("src/app/app.module.ts", { path: "src/app", name: "app.module.ts", content: APP_MODULE });
+
+				await executor.execute(ctx, ["from-package"]);
+
+				const appModule = ctx.files.get("src/app/app.module.ts")!.content;
+				expect(appModule).toContain('import { CqrsModule } from "@nestjs/cqrs";');
+				expect(appModule).toContain("imports: [CqrsModule.forRoot()]");
+			});
+
+			it("injects every module a plugin lists, in order", async () => {
+				@Plugin({ name: "several", displayName: "Several", priority: 50 })
+				class SeveralPlugin extends BasePlugin {
+					protected onGenerate(): void {
+						this.setConstants([
+							{ import: "LocksModule", from: "src/modules/locks/locks.module" },
+							{ import: "ReportsModule", from: "src/modules/reports/reports.module" }
+						]);
+					}
+				}
+
+				const { executor } = makeExecutor([SeveralPlugin as PluginConstructor]);
+				const ctx = makeContext();
+				ctx.files.set("src/app/app.module.ts", { path: "src/app", name: "app.module.ts", content: APP_MODULE });
+
+				await executor.execute(ctx, ["several"]);
+
+				const appModule = ctx.files.get("src/app/app.module.ts")!.content;
+				expect(appModule).toContain('import { LocksModule } from "../modules/locks/locks.module";');
+				expect(appModule).toContain('import { ReportsModule } from "../modules/reports/reports.module";');
+				expect(appModule).toContain("imports: [LocksModule, ReportsModule]");
 			});
 
 			it("injects module into AppModule imports array", async () => {
@@ -411,7 +448,7 @@ describe("PluginExecutor", () => {
 						this.setConstants({
 							import: "MyModule",
 							importArray: "MyModule",
-							importIn: "src/app.module.ts"
+							importIn: "src/app/app.module.ts"
 						});
 					}
 				}
@@ -419,7 +456,7 @@ describe("PluginExecutor", () => {
 				const { executor } = makeExecutor([InjectorPlugin as PluginConstructor]);
 				const ctx = makeContext();
 
-				ctx.files.set("src/app.module.ts", {
+				ctx.files.set("src/app/app.module.ts", {
 					path: "src",
 					name: "app.module.ts",
 					content: `import { Module } from '@nestjs/common';
@@ -431,7 +468,7 @@ export class AppModule {}`
 
 				await executor.execute(ctx, ["injector"]);
 
-				const appModule = ctx.files.get("src/app.module.ts")!;
+				const appModule = ctx.files.get("src/app/app.module.ts")!;
 				expect(appModule.content).toContain("MyModule");
 			});
 
@@ -442,14 +479,14 @@ export class AppModule {}`
 						this.setConstants({
 							import: null as unknown as undefined,
 							importArray: "GraphQLModule.forRoot({})",
-							importIn: "src/app.module.ts"
+							importIn: "src/app/app.module.ts"
 						});
 					}
 				}
 
 				const { executor } = makeExecutor([ArrayOnlyPlugin as PluginConstructor]);
 				const ctx = makeContext();
-				ctx.files.set("src/app.module.ts", {
+				ctx.files.set("src/app/app.module.ts", {
 					path: "src",
 					name: "app.module.ts",
 					content: "import { Module } from '@nestjs/common';\n@Module({\n  imports: [],\n})\nexport class AppModule {}"
@@ -458,7 +495,7 @@ export class AppModule {}`
 				const result = await executor.execute(ctx, ["array-only"]);
 
 				expect(result.success).toBe(true);
-				const appModule = ctx.files.get("src/app.module.ts")!.content;
+				const appModule = ctx.files.get("src/app/app.module.ts")!.content;
 				expect(appModule).toContain("imports: [GraphQLModule.forRoot({})]");
 				expect(appModule).not.toContain('from "@/modules"');
 			});

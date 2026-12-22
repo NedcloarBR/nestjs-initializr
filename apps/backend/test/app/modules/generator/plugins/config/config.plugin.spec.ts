@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { ConfigPlugin } from "../../../../../../src/app/modules/generator/plugins/config/config.plugin.js";
+import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("ConfigPlugin", () => {
@@ -27,28 +28,15 @@ describe("ConfigPlugin", () => {
 			expect(result.files.length).toBeGreaterThan(0);
 		});
 
-		it("creates a main.ts variant file", async () => {
-			const ctx = makeContext({ modules: ["config"] });
-			const result = await plugin.generate(ctx);
+		it.each(["fastify", "express"] as const)(
+			"main.ts reads the port and prefix from appConfig on %s",
+			async (mainType) => {
+				const { file } = await generateProject({ modules: ["config"], mainType });
 
-			expect(result.files.map((f) => f.name)).toContain("main.ts");
-		});
-
-		it("fastify main.ts references fastify", async () => {
-			const ctx = makeContext({ modules: ["config"], mainType: "fastify" });
-			const result = await plugin.generate(ctx);
-
-			const main = result.files.find((f) => f.name === "main.ts")!;
-			expect(main.content.toLowerCase()).toContain("fastify");
-		});
-
-		it("express main.ts references express", async () => {
-			const ctx = makeContext({ modules: ["config"], mainType: "express" });
-			const result = await plugin.generate(ctx);
-
-			const main = result.files.find((f) => f.name === "main.ts")!;
-			expect(main.content.toLowerCase()).toContain("express");
-		});
+				expect(file("src/main.ts")).toContain("app.get<AppConfig>(appConfig.KEY)");
+				expect(file("src/main.ts").toLowerCase()).toContain(mainType);
+			}
+		);
 
 		it("adds @nestjs/config as production dependency", async () => {
 			const ctx = makeContext({ modules: ["config"] });
@@ -80,13 +68,6 @@ describe("ConfigPlugin", () => {
 
 			expect(result.constants?.importArray).toContain("ConfigModule.forRoot({");
 			expect(result.constants?.importArray).toContain("validate: configValidate");
-		});
-
-		it("sets constants importIn pointing to app.module.ts", async () => {
-			const ctx = makeContext({ modules: ["config"] });
-			const result = await plugin.generate(ctx);
-
-			expect(result.constants?.importIn).toBe("src/app.module.ts");
 		});
 	});
 });

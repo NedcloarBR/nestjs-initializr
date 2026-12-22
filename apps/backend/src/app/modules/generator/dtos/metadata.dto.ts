@@ -2,8 +2,10 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { IsBoolean, IsIn, IsNotEmptyObject, IsObject, IsOptional, IsString, ValidateNested } from "class-validator";
 import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
+import { ARCHITECTURES, type Architecture } from "../../../constants/architectures.js";
 import { LINTER_FORMATTERS, type LinterFormatter } from "../../../constants/linter-formatters.js";
-import { MODULE_NAMES } from "../../../constants/modules.js";
+import { LOGGERS, type LoggerLibrary } from "../../../constants/loggers.js";
+import { LEGACY_MODULE_NAMES, MODULE_NAMES } from "../../../constants/modules.js";
 import {
 	MODULE_FORMATS,
 	type ModuleFormat,
@@ -11,12 +13,20 @@ import {
 	type NestVersion
 } from "../../../constants/nest-versions.js";
 import { MAIN_TYPES, type MainType } from "../../../constants/platforms.js";
+import { VALIDATORS, type Validator } from "../../../constants/validators.js";
 import { DatabaseDTO } from "./database.dto.js";
 import { ExtraPackagesDTO } from "./extra-packages.dto.js";
 import { PackageJsonMetadataDTO } from "./package-json-metadata.dto.js";
 
 export type ModuleOptionValue = string | string[];
 export type ModuleOptionsMetadata = Record<string, Record<string, ModuleOptionValue>>;
+
+const ACCEPTED_MODULES: readonly string[] = [...MODULE_NAMES, ...LEGACY_MODULE_NAMES];
+
+function unknownModules(value: unknown): string[] {
+	const names = Array.isArray(value) ? value : [value];
+	return names.filter((name) => !ACCEPTED_MODULES.includes(name)).map(String);
+}
 
 export class MetadataDTO {
 	@IsString()
@@ -57,7 +67,11 @@ export class MetadataDTO {
 	public readonly packageJson!: PackageJsonMetadataDTO;
 
 	@IsOptional()
-	@IsIn(MODULE_NAMES, { each: true, message: `Each module must be one of: ${MODULE_NAMES.join(", ")}` })
+	// Names only the rejected modules; the full list is in the OpenAPI schema
+	@IsIn(ACCEPTED_MODULES, {
+		each: true,
+		message: ({ value }) => `Unknown modules: ${unknownModules(value).join(", ")}`
+	})
 	@ApiProperty({
 		description: "The modules to include",
 		example: ["config", "i18n"],
@@ -91,6 +105,43 @@ export class MetadataDTO {
 	@IsIn(LINTER_FORMATTERS)
 	@ApiProperty({ description: "The linter/formatter to use", example: "biome" })
 	public readonly linterFormatter?: LinterFormatter;
+
+	@IsOptional()
+	@IsString()
+	@IsIn(LOGGERS, { message: `Logger must be one of: ${LOGGERS.join(", ")}` })
+	@ApiProperty({
+		description:
+			"The logger of the application (the plain one of NestJS when omitted); its options go in moduleOptions.logger",
+		example: "pino",
+		enum: LOGGERS,
+		required: false
+	})
+	public readonly logger?: LoggerLibrary;
+
+	@IsOptional()
+	@IsString()
+	@IsIn(VALIDATORS, { message: `Validator must be one of: ${VALIDATORS.join(", ")}` })
+	@ApiProperty({
+		description:
+			"What validates request data and environment variables; zod, valibot and arktype (Standard Schema) need NestJS 12",
+		example: "zod",
+		enum: VALIDATORS,
+		default: "class-validator",
+		required: false
+	})
+	public readonly validator?: Validator;
+
+	@IsOptional()
+	@IsString()
+	@IsIn(ARCHITECTURES, { message: `Architecture must be one of: ${ARCHITECTURES.join(", ")}` })
+	@ApiProperty({
+		description: "How the modules are organized: feature folders by role, Hexagonal layers or Clean Architecture",
+		example: "hexagonal",
+		enum: ARCHITECTURES,
+		default: "feature",
+		required: false
+	})
+	public readonly architecture?: Architecture;
 
 	@IsOptional()
 	@IsBoolean()

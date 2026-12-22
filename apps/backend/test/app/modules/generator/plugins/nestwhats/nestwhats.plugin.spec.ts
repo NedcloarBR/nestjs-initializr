@@ -15,21 +15,21 @@ describe("NestWhatsPlugin", () => {
 		};
 	};
 
-	it.each([
-		"11",
-		"12"
-	] as const)("uses NestWhats 4 with whatsapp-web.js by default on NestJS %s", async (nestVersion) => {
-		const { packages, module } = await generate(undefined, nestVersion);
+	it.each(["11", "12"] as const)(
+		"uses NestWhats 4 with whatsapp-web.js by default on NestJS %s",
+		async (nestVersion) => {
+			const { packages, module } = await generate(undefined, nestVersion);
 
-		expect(packages.map((p) => p.name)).toEqual([
-			"nestwhats",
-			"@nestwhats/platform-whatsapp-web.js",
-			"whatsapp-web.js"
-		]);
-		expect(packages[0].version).toMatch(/^\^4\./);
-		expect(module).toContain("adapter: new WhatsAppWebJsAdapterFactory({ authStrategy: new wwebjs.LocalAuth() })");
-		expect(module).not.toContain("reconnect");
-	});
+			expect(packages.map((p) => p.name)).toEqual([
+				"nestwhats",
+				"@nestwhats/platform-whatsapp-web.js",
+				"whatsapp-web.js"
+			]);
+			expect(packages[0].version).toMatch(/^\^4\./);
+			expect(module).toContain("adapter: new WhatsAppWebJsAdapterFactory({ authStrategy: new wwebjs.LocalAuth() })");
+			expect(module).not.toContain("reconnect");
+		}
+	);
 
 	it("installs only Baileys and turns reconnect on when it is the only platform", async () => {
 		const { packages, module } = await generate(["baileys"]);
@@ -58,15 +58,15 @@ describe("NestWhatsPlugin", () => {
 		const { packages, file, updates } = await generateWith(["dashboard"]);
 
 		expect(packages).toContain("@nestwhats/dashboard");
-		expect(file("nestwhats.module.ts")).toContain("NestWhatsDashboardModule.forRoot(nestWhatsConfig.dashboard)");
-		expect(file("nestwhats.config.ts")).toContain('requireEnv("NESTWHATS_DASHBOARD_PASSWORD")');
+		expect(file("nestwhats.module.ts")).toContain("NestWhatsDashboardModule.forRoot(nestWhatsOptions.dashboard)");
+		expect(file("nestwhats.options.ts")).toContain('requireEnv("NESTWHATS_DASHBOARD_PASSWORD")');
 		expect(updates(".env")).toContain(`NESTWHATS_DASHBOARD_PASSWORD=${randomSecret("nestwhats-dashboard")}`);
 	});
 
 	it("binds the webhook in code, or from the dashboard when it is selected", async () => {
 		const alone = await generateWith(["webhook"]);
 		expect(alone.file("nestwhats.webhook.ts")).toContain('["wwebjs","baileys"]');
-		expect(alone.file("nestwhats.config.ts")).not.toContain("dashboard");
+		expect(alone.file("nestwhats.options.ts")).not.toContain("dashboard");
 
 		const both = await generateWith(["dashboard", "webhook"]);
 		expect(both.file("nestwhats.webhook.ts")).not.toContain("OnApplicationBootstrap");
@@ -78,13 +78,13 @@ describe("NestWhatsPlugin", () => {
 
 		expect(file("nestwhats.module.ts")).toContain("providers: [NestWhatsService, NestWhatsCommand]");
 		expect(file("nestwhats.command.ts")).toContain("CurrentTranslate");
-		expect(file("nestwhats.config.ts")).toBeUndefined();
+		expect(file("nestwhats.options.ts")).toBeUndefined();
 	});
 
 	it("keeps WhatsApp sessions out of git and of the Docker image", async () => {
 		const { updates } = await generateWith(["dashboard"], true);
 
-		for (const name of [".gitignore", ".dockerignore"]) {
+		for (const name of [".gitignore", "Dockerfile.dockerignore"]) {
 			expect(updates(name)).toContain(".wwebjs_auth");
 			expect(updates(name)).toContain(".baileys_auth");
 		}

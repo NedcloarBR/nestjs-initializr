@@ -1,5 +1,6 @@
 import type { GeneratedFile } from "../../../common/interfaces/index.js";
 import type { PackageOverride } from "../../../constants/packages/index.js";
+import type { YarnRelease } from "./yarn-release.js";
 
 /**
  * Every dependency with a build script that a generated project can pull in, and whether it may run.
@@ -9,9 +10,13 @@ import type { PackageOverride } from "../../../constants/packages/index.js";
 const BUILD_SCRIPTS: Record<string, boolean> = {
 	"@prisma/engines": true, // prisma migrate engines
 	prisma: true,
-	"better-sqlite3": true, // native binary, used by the SQLite adapter of Prisma
+	"better-sqlite3": true, // native binary, used by the SQLite adapter of Prisma and by TypeORM
+	esbuild: true, // native binary, used by Drizzle Kit
+	sqlite3: true, // native binary, used by Sequelize
+	"msgpackr-extract": true, // prebuilt native encoder of BullMQ; its script only picks the binary
 	"@swc/core": true, // native binary check (nest swc builder, vitest via unplugin-swc)
 	puppeteer: true, // downloads the Chrome that whatsapp-web.js drives
+	"@sentry/node-cpu-profiler": false, // only checks for the binary, which the package ships
 	"@apollo/protobufjs": false, // legacy CLI setup, not needed at runtime
 	necord: false,
 	baileys: false, // only checks the Node.js version
@@ -30,13 +35,27 @@ function pnpmWorkspace(overrides: PackageOverride[]): GeneratedFile {
 	return { name: "pnpm-workspace.yaml", path: "", content: `allowBuilds:\n${entries}\n${overridesBlock}` };
 }
 
-/** Yarn defaults to Plug'n'Play, which plain `node dist/main.js` (start:prod, Docker) cannot resolve packages from */
-const yarnConfig: GeneratedFile = { name: ".yarnrc.yml", path: "", content: "nodeLinker: node-modules\n" };
+/**
+ * Yarn defaults to Plug'n'Play, which plain `node dist/main.js` (start:prod, Docker) cannot resolve packages from.
+ * The release in .yarn/releases is what `yarn set version` writes: the project runs that Yarn, with or without corepack
+ */
+function yarnFiles(release?: YarnRelease): GeneratedFile[] {
+	const releasePath = release && `.yarn/releases/yarn-${release.version}.cjs`;
+	const config = `nodeLinker: node-modules\n${releasePath ? `\nyarnPath: ${releasePath}\n` : ""}`;
+	return [
+		{ name: ".yarnrc.yml", path: "", content: config },
+		...(release ? [{ name: `yarn-${release.version}.cjs`, path: ".yarn/releases", content: release.content }] : [])
+	];
+}
 
 /** Root files a package manager needs besides package.json and the lockfile */
-export function getPackageManagerFiles(packageManager: string, overrides: PackageOverride[] = []): GeneratedFile[] {
+export function getPackageManagerFiles(
+	packageManager: string,
+	overrides: PackageOverride[] = [],
+	yarnRelease?: YarnRelease
+): GeneratedFile[] {
 	if (packageManager === "pnpm") return [pnpmWorkspace(overrides)];
-	if (packageManager === "yarn") return [yarnConfig];
+	if (packageManager === "yarn") return yarnFiles(yarnRelease);
 	return [];
 }
 

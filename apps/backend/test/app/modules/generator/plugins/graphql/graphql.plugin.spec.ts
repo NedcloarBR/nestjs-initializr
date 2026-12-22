@@ -24,7 +24,7 @@ describe("GraphQLPlugin", () => {
 			const ctx = makeContext({ modules: ["graphql"] });
 			const result = await plugin.generate(ctx);
 
-			expect(result.files.map((f) => f.name)).toContain("app.resolver.ts");
+			expect(result.files.find((f) => f.name === "app.resolver.ts")?.path).toBe("src/app");
 		});
 
 		it("adds core graphql packages", async () => {
@@ -80,13 +80,6 @@ describe("GraphQLPlugin", () => {
 			const result = await plugin.generate(ctx);
 
 			expect(result.constants?.importArray).toContain("GraphQLModule");
-		});
-
-		it("sets constants with importIn pointing to app.module.ts", async () => {
-			const ctx = makeContext({ modules: ["graphql"] });
-			const result = await plugin.generate(ctx);
-
-			expect(result.constants?.importIn).toBe("src/app.module.ts");
 		});
 
 		it("generates no scripts", async () => {

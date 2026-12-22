@@ -34,9 +34,7 @@ export function ExtraPackageCard({ className, packageData, inModal, vulnerabilit
 
 	const npmLink = isFullPackage(packageData) ? packageData.package.links.npm : packageData.links?.npm;
 
-	const alreadyAdded = (name: string) => {
-		return (field.value as SimpleNPMPackage[]).some((pkg) => pkg.name === name);
-	};
+	const alreadyAdded = (name: string) => (field.value as SimpleNPMPackage[]).some((pkg) => pkg.name === name);
 
 	const existingPackage = (field.value as SimpleNPMPackage[]).find((pkg) => pkg.name === name);
 
@@ -86,13 +84,13 @@ export function ExtraPackageCard({ className, packageData, inModal, vulnerabilit
 		<Card
 			className={cn(
 				className,
-				"group relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/5"
+				"group hover:shadow-primary/5 relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
 			)}>
-			<div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+			<div className="from-primary/5 absolute inset-0 bg-gradient-to-br via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
 			<CardHeader className="relative pb-3">
-				<CardTitle className="flex items-center gap-2 text-base transition-colors group-hover:text-primary">
-					<div className="rounded-lg bg-primary/10 p-1.5 transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20">
+				<CardTitle className="group-hover:text-primary flex items-center gap-2 text-base transition-colors">
+					<div className="bg-primary/10 group-hover:bg-primary/20 rounded-lg p-1.5 transition-all duration-300 group-hover:scale-110">
 						<Package className="h-4 w-4" />
 					</div>
 					<span className="truncate">{name}</span>
@@ -104,14 +102,14 @@ export function ExtraPackageCard({ className, packageData, inModal, vulnerabilit
 
 				<div className="flex items-center justify-between gap-4">
 					<div className="flex items-center gap-2">
-						<span className="rounded-md bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
+						<span className="bg-muted text-muted-foreground rounded-md px-2 py-1 font-mono text-[10px]">
 							v{version}
 						</span>
 					</div>
 
 					<div className="flex w-16 flex-col items-center gap-1">
 						<Switch checked={dev} onCheckedChange={handleCheck} className="cursor-pointer" />
-						<span className="text-center text-[10px] text-muted-foreground">
+						<span className="text-muted-foreground text-center text-[10px]">
 							{dev ? t("Dependency.dev") : t("Dependency.prod")}
 						</span>
 					</div>

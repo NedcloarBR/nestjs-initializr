@@ -99,7 +99,7 @@ export function huskyConfigTemplates(linterFormatter: LinterFormatter | undefine
 			content: commitlintConfigs[convention].trim()
 		},
 		lintStaged: {
-			name: ".lintstagedrc",
+			name: ".lintstagedrc.json",
 			path: "",
 			content: lintStagedConfigs[linterFormatter ?? "eslint-prettier"].trim()
 		}

@@ -12,7 +12,7 @@ export function ModuleTermFilter({ value, onChange }: Props) {
 
 	return (
 		<div className="relative">
-			<Search aria-hidden className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+			<Search aria-hidden className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 			<Input
 				value={value}
 				onChange={(event) => onChange(event.target.value)}

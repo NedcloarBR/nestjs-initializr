@@ -54,8 +54,8 @@ export function GenerateBar({ pending, onPreview, onShare, onSaveConfig, onDebug
 	const { control } = useFormContext<GeneratorFormDataType>();
 	const values = useWatch({ control });
 	const { nestVersion, moduleFormat, nodeVersion, mainType = "fastify", packageManager } = values;
-	const { modules = [], docker, linterFormatter, testRunner } = values;
-	const count = modules.length + [docker, linterFormatter, testRunner].filter(Boolean).length;
+	const { modules = [], docker, logger, linterFormatter, testRunner } = values;
+	const count = modules.length + [docker, logger, linterFormatter, testRunner].filter(Boolean).length;
 	const isBusy = pending !== null;
 
 	const stack = [
@@ -67,10 +67,10 @@ export function GenerateBar({ pending, onPreview, onShare, onSaveConfig, onDebug
 	];
 
 	return (
-		<div className="sticky bottom-0 z-40 border-border border-t bg-card/95 px-3 py-3 backdrop-blur-sm md:px-4 lg:px-6 2xl:px-10">
+		<div className="border-border bg-card/95 sticky bottom-0 z-40 border-t px-3 py-3 backdrop-blur-sm md:px-4 lg:px-6 2xl:px-10">
 			<div className="mx-auto flex max-w-[2560px] items-center justify-between gap-3">
 				<div className="hidden min-w-0 md:block">
-					<p className="truncate font-medium text-sm">{stack.join(" · ")}</p>
+					<p className="truncate text-sm font-medium">{stack.join(" · ")}</p>
 					<p className="text-muted-foreground text-xs">{t("summary", { count })}</p>
 				</div>
 

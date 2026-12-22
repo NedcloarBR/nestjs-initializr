@@ -21,11 +21,11 @@ function FileTree({ nodes, current, onSelect }: TreeProps) {
 				<li key={path}>
 					{children ? (
 						<details open={OPENED_FOLDERS.includes(path)}>
-							<summary className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 hover:bg-accent">
-								<Folder aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+							<summary className="hover:bg-accent flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-1">
+								<Folder aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
 								{name}
 							</summary>
-							<div className="ml-3 border-border border-l pl-1.5">
+							<div className="border-border ml-3 border-l pl-1.5">
 								<FileTree nodes={children} current={current} onSelect={onSelect} />
 							</div>
 						</details>
@@ -35,10 +35,10 @@ function FileTree({ nodes, current, onSelect }: TreeProps) {
 							aria-current={path === current}
 							onClick={() => onSelect(path)}
 							className={cn(
-								"flex w-full cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-left hover:bg-accent",
+								"hover:bg-accent flex w-full cursor-pointer items-center gap-1.5 rounded px-1.5 py-1 text-left",
 								path === current && "bg-primary/10 font-medium"
 							)}>
-							<FileText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+							<FileText aria-hidden className="text-muted-foreground size-3.5 shrink-0" />
 							<span className="truncate">{name}</span>
 						</button>
 					)}
@@ -82,11 +82,11 @@ export function ProjectPreview({ files, onClose, onGenerate }: Props) {
 				<div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
 					<nav
 						aria-label={t("files")}
-						className="max-h-48 shrink-0 overflow-auto rounded-lg border border-border p-2 text-sm md:max-h-none md:w-64">
+						className="border-border max-h-48 shrink-0 overflow-auto rounded-lg border p-2 text-sm md:max-h-none md:w-64">
 						<FileTree nodes={tree} current={current} onSelect={setSelected} />
 					</nav>
-					<div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border border-border">
-						<div className="flex items-center justify-between gap-2 border-border border-b px-3 py-1.5">
+					<div className="border-border flex min-h-0 min-w-0 flex-1 flex-col rounded-lg border">
+						<div className="border-border flex items-center justify-between gap-2 border-b px-3 py-1.5">
 							<span className="truncate font-mono text-xs">{current}</span>
 							<Button type="button" variant="ghost" size="sm" className="cursor-pointer" onClick={copy}>
 								{isCopied ? <Check aria-hidden /> : <Copy aria-hidden />}

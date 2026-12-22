@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { ExtraPlugin } from "../../../../../../src/app/modules/generator/plugins/extra/extra.plugin.js";
+import { generateProject } from "../../../../../helpers/generate-project.js";
 import { makeContext } from "../../../../../helpers/make-context.js";
 
 describe("ExtraPlugin", () => {
@@ -38,12 +39,11 @@ describe("ExtraPlugin", () => {
 			expect(result.packages.map((p) => p.name)).toContain("helmet");
 		});
 
-		it("adds file updates targeting main.ts", async () => {
-			const ctx = makeContext({ extras: ["helmet"] });
-			const result = await plugin.generate(ctx);
+		it("writes its setup into src/bootstrap, called from main.ts", async () => {
+			const { file } = await generateProject({ extras: ["helmet"] });
 
-			const mainUpdates = result.fileUpdates.filter((u) => u.fileName === "main.ts");
-			expect(mainUpdates.length).toBeGreaterThan(0);
+			expect(file("src/bootstrap/security.ts")).toContain("helmet");
+			expect(file("src/main.ts")).toContain("await setupSecurity(app);");
 		});
 	});
 
@@ -62,12 +62,11 @@ describe("ExtraPlugin", () => {
 			expect(result.packages.map((p) => p.name)).toContain("compression");
 		});
 
-		it("adds file updates targeting main.ts", async () => {
-			const ctx = makeContext({ extras: ["compression"] });
-			const result = await plugin.generate(ctx);
+		it("writes its setup into src/bootstrap, called from main.ts", async () => {
+			const { file } = await generateProject({ extras: ["compression"] });
 
-			const mainUpdates = result.fileUpdates.filter((u) => u.fileName === "main.ts");
-			expect(mainUpdates.length).toBeGreaterThan(0);
+			expect(file("src/bootstrap/compression.ts")).toContain("compression");
+			expect(file("src/main.ts")).toContain("await setupCompression(app);");
 		});
 	});
 
@@ -81,22 +80,20 @@ describe("ExtraPlugin", () => {
 			expect(pkgNames).toContain("class-transformer");
 		});
 
-		it("adds file updates targeting main.ts", async () => {
-			const ctx = makeContext({ extras: ["validation"] });
-			const result = await plugin.generate(ctx);
+		it("writes its setup into src/bootstrap, called from main.ts", async () => {
+			const { file } = await generateProject({ extras: ["validation"] });
 
-			const mainUpdates = result.fileUpdates.filter((u) => u.fileName === "main.ts");
-			expect(mainUpdates.length).toBeGreaterThan(0);
+			expect(file("src/bootstrap/validation.ts")).toContain("app.useGlobalPipes(");
+			expect(file("src/main.ts")).toContain("setupValidation(app);");
 		});
 	});
 
 	describe("cors", () => {
-		it("adds a file update targeting main.ts", async () => {
-			const ctx = makeContext({ extras: ["cors"] });
-			const result = await plugin.generate(ctx);
+		it("writes its setup into src/bootstrap, called from main.ts", async () => {
+			const { file } = await generateProject({ extras: ["cors"] });
 
-			const mainUpdates = result.fileUpdates.filter((u) => u.fileName === "main.ts");
-			expect(mainUpdates.length).toBeGreaterThan(0);
+			expect(file("src/bootstrap/security.ts")).toContain("app.enableCors(");
+			expect(file("src/main.ts")).toContain("setupSecurity(app);");
 		});
 
 		it("does not add any packages", async () => {

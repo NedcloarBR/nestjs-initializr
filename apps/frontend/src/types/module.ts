@@ -15,6 +15,10 @@ export enum ModuleCategory {
 	INFRA = "infra",
 	DOCUMENTATION = "documentation",
 	UTILITY = "utility",
+	INTEGRATIONS = "integrations",
+	LOGGER = "logger",
+	VALIDATION = "validation",
+	ARCHITECTURE = "architecture",
 	LINTER_FORMATTER = "linter-formatter",
 	TEST_RUNNER = "test-runner"
 }

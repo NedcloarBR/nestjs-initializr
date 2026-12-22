@@ -44,4 +44,77 @@ describe("necord.module.ts", () => {
 		const { file } = await generateProject({ modules: ["necord", "necord-lavalink"] });
 		for (const name of ["PASSWORD", "HOST", "PORT"]) expect(file(".env")).toContain(`DISCORD_LAVALINK_${name}=`);
 	});
+
+	it("ships the YouTube plugin by default, baked into the read-only Lavalink image", async () => {
+		const { file } = await generateProject({ modules: ["necord", "necord-lavalink"], docker: true });
+
+		expect(file("docker/lavalink/application.yml")).toContain('dependency: "dev.lavalink.youtube:youtube-plugin:');
+		expect(file("docker/lavalink/application.yml")).toContain("  youtube:\n    enabled: true");
+		expect(file("docker/lavalink/Dockerfile")).toMatch(
+			/^ADD --chown=lavalink:lavalink https:\/\/maven\.lavalink\.dev\/releases\/dev\/lavalink\/youtube\/youtube-plugin\/[\d.]+\/youtube-plugin-[\d.]+\.jar \/opt\/Lavalink\/plugins\/youtube-plugin-[\d.]+\.jar$/m
+		);
+		expect(file("src/modules/necord/commands/play/source.autocomplete.ts")).toContain("DefaultSources.youtube");
+	});
+
+	it("adds the chosen plugins, and Spotify searches fall back to SoundCloud without YouTube", async () => {
+		const { file } = await generateProject({
+			modules: ["necord", "necord-lavalink"],
+			moduleOptions: { necord: { lavalinkPlugins: ["lavasrc", "sponsorblock"] } },
+			docker: true
+		});
+		const yml = file("docker/lavalink/application.yml");
+
+		expect(yml).toContain("com.github.topi314.lavasrc:lavasrc-plugin:");
+		expect(yml).toContain("com.github.topi314.sponsorblock:sponsorblock-plugin:");
+		expect(yml).not.toContain("youtube-plugin");
+		expect(yml).toContain('- "scsearch:%QUERY%"');
+		expect(file("docker/lavalink/Dockerfile").match(/^ADD /gm)).toHaveLength(2);
+		expect(file("src/modules/necord/commands/play/source.autocomplete.ts")).toContain("DefaultSources.spotify");
+	});
+
+	it("adds /lyrics with LavaLyrics, bringing LavaSrc for the lyrics sources", async () => {
+		const { file } = await generateProject({
+			modules: ["necord", "necord-lavalink"],
+			moduleOptions: { necord: { lavalinkPlugins: ["lavalyrics"] } }
+		});
+		const yml = file("docker/lavalink/application.yml");
+
+		expect(yml).toContain("com.github.topi314.lavasrc:lavasrc-plugin:");
+		expect(yml).toContain("    lyrics-sources:\n      lrcLib: true");
+		expect(yml).toContain("  lavalyrics:\n    sources:");
+		expect(file("src/modules/necord/commands/lyrics/lyrics.command.ts")).toContain("player.getCurrentLyrics(true)");
+		const module = file("src/modules/necord/necord.module.ts");
+		expect(module).toContain('import { LyricsCommand } from "./commands/lyrics/lyrics.command";');
+		expect(module).toContain("PlayCommand, LyricsCommand, ");
+		expect(file("src/modules/necord/commands/play/play.command.ts")).toContain('source ?? "soundcloud"');
+	});
+
+	it("downloads LavaDSPX from JitPack and keeps the adult source of DuncteBot off", async () => {
+		const { file } = await generateProject({
+			modules: ["necord", "necord-lavalink"],
+			moduleOptions: { necord: { lavalinkPlugins: ["youtube", "dunctebot", "lavadspx"] } },
+			docker: true
+		});
+
+		expect(file("docker/lavalink/application.yml")).toContain(
+			'- dependency: "com.github.Devoxin:LavaDSPX-Plugin:0.0.5"\n      repository: "https://jitpack.io"'
+		);
+		expect(file("docker/lavalink/Dockerfile")).toContain(
+			"https://jitpack.io/com/github/Devoxin/LavaDSPX-Plugin/0.0.5/LavaDSPX-Plugin-0.0.5.jar"
+		);
+		expect(file("docker/lavalink/application.yml")).toContain("pornhub: false");
+		expect(file("src/modules/necord/commands/play/play.command.ts")).toContain('source ?? "youtube"');
+		expect(file("src/modules/necord/necord.module.ts")).not.toContain("LyricsCommand");
+	});
+
+	it("lets the bot run with no plugin at all", async () => {
+		const { file } = await generateProject({
+			modules: ["necord", "necord-lavalink"],
+			moduleOptions: { necord: { lavalinkPlugins: [] } },
+			docker: true
+		});
+
+		expect(file("docker/lavalink/application.yml")).not.toContain("plugins:");
+		expect(file("docker/lavalink/Dockerfile")).not.toContain("ADD ");
+	});
 });

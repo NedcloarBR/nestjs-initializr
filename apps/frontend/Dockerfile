@@ -29,8 +29,10 @@ RUN yarn nx build frontend
 
 FROM base AS runner
 
+# Security fixes of Alpine land before the node image is published again.
 # The app runs with node only; the bundled npm ships its own vulnerable dependencies
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 ENV NODE_ENV=production
 
@@ -39,6 +41,8 @@ COPY --from=builder /app/apps/frontend/public ./apps/frontend/public
 COPY --from=builder /app/apps/frontend/.next/static ./apps/frontend/.next/static
 
 EXPOSE 3000
+
+USER node
 
 CMD ["node", "apps/frontend/server.js"]
 

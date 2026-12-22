@@ -25,7 +25,7 @@ export function OptionPills({ name, label, options, hint }: Props) {
 
 	return (
 		<fieldset className="space-y-2">
-			<legend className="font-medium text-sm">{label}</legend>
+			<legend className="text-sm font-medium">{label}</legend>
 			<RadioGroup
 				aria-label={label}
 				onValueChange={field.onChange}
@@ -39,8 +39,8 @@ export function OptionPills({ name, label, options, hint }: Props) {
 								<label
 									htmlFor={id}
 									className={cn(
-										"flex min-w-12 flex-1 items-center justify-center gap-2 rounded-lg border px-2 py-2 font-medium text-sm transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50",
-										disabledReason ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-accent",
+										"has-focus-visible:ring-ring/50 flex min-w-12 flex-1 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-sm font-medium transition-colors has-focus-visible:ring-[3px]",
+										disabledReason ? "cursor-not-allowed opacity-50" : "hover:bg-accent cursor-pointer",
 										field.value === value ? "border-primary bg-primary/10 text-primary" : "border-border"
 									)}>
 									<RadioGroupItem className="sr-only" value={value} id={id} disabled={Boolean(disabledReason)} />

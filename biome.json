@@ -1,6 +1,17 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.3.11/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"extends": ["@nedcloarbr/biome-config/base", "@nedcloarbr/biome-config/ignore"],
+	"linter": {
+		"rules": {
+			"correctness": {
+				"noUnresolvedImports": "off"
+			},
+			"nursery": {
+				"useCapitalizedConstructors": "off",
+				"noMisusedSpread": "off"
+			}
+		}
+	},
 	"overrides": [
 		{
 			"includes": ["**/apps/backend/**"],
@@ -38,10 +49,10 @@
 			"linter": {
 				"rules": {
 					"a11y": {
-						"recommended": true
+						"preset": "recommended"
 					},
 					"nursery": {
-						"useSortedClasses": "error"
+						"useTailwindSortedClasses": "error"
 					},
 					"correctness": {
 						"noUnknownFunction": "error",
@@ -63,6 +74,18 @@
 					"react": "recommended",
 					"next": "recommended"
 				}
+			}
+		},
+		{
+			"includes": ["**/public/**/*.svg", "**/next-env.d.ts"],
+			"linter": {
+				"enabled": false
+			}
+		},
+		{
+			"includes": ["**/*.md", "**/*.yml"],
+			"formatter": {
+				"enabled": false
 			}
 		}
 	]

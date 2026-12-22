@@ -1,6 +1,5 @@
 import { type MainType, PLATFORM_ADAPTERS } from "../../../../../constants/platforms.js";
-import { CONFIG_MAIN_PORT_LINE } from "../../config/templates/main.template.js";
-import { MAIN_PORT_LINE } from "../../core/templates/main.template.js";
+import { BOOTSTRAP_ORDER, type BootstrapStep } from "../../../core/bootstrap-steps.js";
 
 /** DocumentBuilder call of each authentication scheme, and the name operations refer to it by */
 const authSchemes = {
@@ -18,10 +17,10 @@ export const SWAGGER_AUTH_SCHEMES = Object.keys(authSchemes) as SwaggerAuthSchem
 interface SwaggerTemplateOptions {
 	mainType: MainType;
 	projectName: string;
-	withConfig: boolean;
 	/** Example for the language header, when the i18n module reads it */
 	i18nLanguage?: string;
-	auth: SwaggerAuthScheme[];
+	/** Calls of DocumentBuilder the options and the other modules ask for */
+	builders: readonly string[];
 	withScalar: boolean;
 }
 
@@ -36,12 +35,9 @@ function i18nHeaderParameter(language: string): string {
 }
 
 /** Declares the chosen schemes and accepts any of them on every operation */
-function authSetup(schemes: SwaggerAuthScheme[]): string {
-	return schemes
-		.map((scheme) => authSchemes[scheme])
-		.map(({ name, builder }) => `\n    .${builder}\n    .addSecurityRequirements("${name}")`)
-		.join("");
-}
+export const authBuilders = (schemes: readonly SwaggerAuthScheme[]): string[] =>
+	schemes.flatMap((scheme) => [authSchemes[scheme].builder, `addSecurityRequirements("${authSchemes[scheme].name}")`]);
+
 /** Express responses have `send`; Fastify and node:http middleware only get the raw Node.js response */
 function scalarSetup(mainType: MainType): string {
 	const rawResponse = mainType === "express" ? "" : ", withFastify: true";
@@ -50,21 +46,19 @@ function scalarSetup(mainType: MainType): string {
   logger.verbose(\`API Reference is available at: http://localhost:\${port}/\${globalPrefix}/docs/reference\`);`;
 }
 
-export function swaggerTemplates({
+export function swaggerStep({
 	mainType,
 	projectName,
-	withConfig,
 	i18nLanguage,
-	auth,
+	builders,
 	withScalar
-}: SwaggerTemplateOptions) {
+}: SwaggerTemplateOptions): BootstrapStep {
 	const { application } = PLATFORM_ADAPTERS[mainType];
-	const portLine = withConfig ? CONFIG_MAIN_PORT_LINE : MAIN_PORT_LINE;
-
 	return {
-		setup: {
+		order: BOOTSTRAP_ORDER.docs,
+		file: {
 			name: "swagger.ts",
-			path: "src/lib",
+			exports: ["setupSwagger"],
 			content: `
 import { Logger } from "@nestjs/common";
 import type { ${application} } from "@nestjs/platform-${mainType}";
@@ -82,7 +76,7 @@ export function setupSwagger(app: ${application}, globalPrefix: string, port: nu
   const documentConfig = new DocumentBuilder()
     .setTitle(${JSON.stringify(projectName)})
     .setDescription(${JSON.stringify(`API Documentation for ${projectName}`)})
-    .setVersion("1.0.0")${i18nLanguage ? i18nHeaderParameter(i18nLanguage) : ""}${authSetup(auth)}
+    .setVersion("1.0.0")${i18nLanguage ? i18nHeaderParameter(i18nLanguage) : ""}${[...new Set(builders)].map((call) => `\n    .${call}`).join("")}
     .build();
 
   const documentFactory = () => SwaggerModule.createDocument(app, documentConfig);
@@ -104,13 +98,6 @@ ${withScalar ? scalarSetup(mainType) : ""}
 }
 `.trim()
 		},
-		mainImport: {
-			replacer: 'import { AppModule } from "./app.module";',
-			content: 'import { AppModule } from "./app.module";\nimport { setupSwagger } from "./lib/swagger";'
-		},
-		mainSetup: {
-			replacer: portLine,
-			content: `${portLine}\n  setupSwagger(app, globalPrefix, port);`
-		}
+		call: "setupSwagger(app, globalPrefix, port);"
 	};
 }

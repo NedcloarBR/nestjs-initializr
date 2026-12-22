@@ -1,6 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin } from "../../core/base-plugin.js";
+import { APP_MODULE_DIR } from "../../core/project-layout.js";
 import {
 	GRAPHQL_DRIVERS,
 	type GraphQLDriver,
@@ -12,8 +13,8 @@ import {
  * GraphQL Plugin - Generates GraphQL module with Apollo Server or Mercurius
  *
  * This plugin creates:
- * - src/app.resolver.ts (example resolver)
- * - Updates app.module.ts with GraphQL configuration
+ * - src/app/app.resolver.ts (example resolver)
+ * - Updates AppModule with the GraphQL configuration
  *
  * Apollo supports Fastify and Express; Mercurius is a Fastify plugin
  */
@@ -36,16 +37,16 @@ export class GraphQLPlugin extends BasePlugin {
 
 		const driver = this.getOption<GraphQLDriver>("driver");
 		const { imports, providers, module } = graphqlAppModuleUpdates(driver);
-		this.replaceInFile("src", "app.module.ts", imports.replacer, imports.content);
-		this.replaceInFile("src", "app.module.ts", providers.replacer, providers.content);
+		this.replaceInFile(APP_MODULE_DIR, "app.module.ts", imports.replacer, imports.content);
+		this.replaceInFile(APP_MODULE_DIR, "app.module.ts", providers.replacer, providers.content);
 
 		this.addPkg("@nestjs/graphql");
 		this.addPkg("graphql");
-		driver === "apollo" ? this.addApolloPackages() : this.addMercuriusPackages();
+		if (driver === "apollo") this.addApolloPackages();
+		else this.addMercuriusPackages();
 
 		this.setConstants({
-			importArray: module,
-			importIn: "src/app.module.ts"
+			importArray: module
 		});
 	}
 

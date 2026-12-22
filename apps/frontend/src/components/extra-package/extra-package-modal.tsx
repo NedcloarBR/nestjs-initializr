@@ -11,7 +11,7 @@ import {
 	Spinner
 } from "@/components/ui";
 import type { NPMPackage } from "@/types/npm";
-import { ExtraPackage } from ".";
+import { ExtraPackageCard } from "./extra-package-card";
 
 interface Props {
 	packages: NPMPackage[];
@@ -54,7 +54,7 @@ export function ExtraPackageModal({ packages, isOpen, onOpenChange, fetchPackage
 					) : (
 						<div className="space-y-3">
 							{packages.map((pkg) => (
-								<ExtraPackage.Card className="w-110" key={pkg.package.name} packageData={pkg} inModal />
+								<ExtraPackageCard className="w-110" key={pkg.package.name} packageData={pkg} inModal />
 							))}
 						</div>
 					)}

@@ -5,6 +5,7 @@ import {
 	type NestVersion
 } from "../../../constants/nest-versions.js";
 import { PLATFORM_ADAPTERS } from "../../../constants/platforms.js";
+import { isStandardSchema } from "../../../constants/validators.js";
 import type { MetadataDTO } from "../dtos/metadata.dto.js";
 
 export function getNestVersion(metadata: MetadataDTO): NestVersion {
@@ -37,6 +38,16 @@ export function validateCompatibility(metadata: MetadataDTO): string[] {
 
 	if (metadata.mainType === "node" && metadata.modules?.includes("graphql")) {
 		errors.push('GraphQL (Apollo) has no integration for the "node" platform, use fastify or express');
+	}
+
+	// nestjs-pino 5 needs Node.js 22.12, and its release for Node.js 20 does not accept NestJS 12
+	if (metadata.logger === "pino" && nodeVersion === "20") {
+		errors.push("The pino logger requires Node.js 22 or 24, use winston or native");
+	}
+
+	// NestJS 11 has no StandardSchemaValidationPipe nor { schema } in @Body()
+	if (isStandardSchema(metadata.validator) && nestVersion !== "12") {
+		errors.push(`The ${metadata.validator} validator requires NestJS 12, use class-validator`);
 	}
 
 	if (nestVersion === "12" && metadata.testRunner === "jest") {

@@ -3,6 +3,9 @@ import { type CallHandler, type ExecutionContext, Injectable, type NestIntercept
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Observable } from "rxjs";
 
+/** Ids of callers are echoed in logs and responses, so anything else is replaced */
+const REQUEST_ID = /^[\w-]{1,64}$/;
+
 @Injectable()
 export class RequestIdInterceptor implements NestInterceptor {
 	// biome-ignore lint/suspicious/noExplicitAny: <>
@@ -10,14 +13,14 @@ export class RequestIdInterceptor implements NestInterceptor {
 		const request = context.switchToHttp().getRequest<FastifyRequest>();
 		const reply = context.switchToHttp().getResponse<FastifyReply>();
 
-		let requestId = request.headers["x-request-id"] as string;
-
-		if (!requestId) {
-			requestId = randomUUID();
-			reply.header("x-request-id", requestId);
+		const received = request.headers["x-request-id"];
+		if (typeof received === "string" && REQUEST_ID.test(received)) {
+			request.requestId = received;
+			return next.handle();
 		}
 
-		request.requestId = requestId;
+		request.requestId = randomUUID();
+		reply.header("x-request-id", request.requestId);
 
 		return next.handle();
 	}

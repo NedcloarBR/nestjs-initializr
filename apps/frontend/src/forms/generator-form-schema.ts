@@ -1,6 +1,9 @@
 import { z } from "zod";
+import { architectures, defaultArchitecture } from "@/constants/architectures";
+import { loggers } from "@/constants/loggers";
 import { defaultNestVersion, mainTypes, moduleFormats, nestVersions } from "@/constants/nest-versions";
 import { defaultNodeVersion, nodeVersions } from "@/constants/node-versions";
+import { defaultValidator, validators } from "@/constants/validators";
 
 export const generatorFormSchema = (t: (arg: string) => string) =>
 	z.object({
@@ -23,6 +26,9 @@ export const generatorFormSchema = (t: (arg: string) => string) =>
 			.default({}),
 		extras: z.array(z.string()).optional().default([]),
 		linterFormatter: z.enum(["biome", "eslint-prettier", "oxlint-prettier"]).optional().nullable().default(null),
+		logger: z.enum(loggers).optional().nullable().default(null),
+		validator: z.enum(validators).optional().default(defaultValidator),
+		architecture: z.enum(architectures).optional().default(defaultArchitecture),
 		docker: z.boolean().optional().default(false),
 		testRunner: z.enum(["jest", "vitest"]).optional().nullable().default(null),
 		extraPackages: z

@@ -12,13 +12,18 @@ export async function generateProject(metadata: Partial<GeneratorContext["metada
 	container.registerAll(pluginRegistry.getAll());
 
 	const ctx = makeContext(metadata);
-	const { files, packages, errors } = await new PluginExecutor(container).execute(ctx, ctx.metadata.modules ?? []);
+	const { files, packages, scripts, errors } = await new PluginExecutor(container).execute(
+		ctx,
+		ctx.metadata.modules ?? []
+	);
 	const contents = new Map(files.map(({ path, name, content }) => [path ? `${path}/${name}` : name, content]));
 
 	return {
 		errors,
 		paths: [...contents.keys()],
 		packages: packages.map(({ name }) => name),
+		scripts: scripts.map(({ name }) => name),
+		version: (name: string) => packages.find((pkg) => pkg.name === name)?.version,
 		file: (path: string) => contents.get(path) ?? ""
 	};
 }

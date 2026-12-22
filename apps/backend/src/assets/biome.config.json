@@ -1,8 +1,13 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.3.0/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"extends": ["@nedcloarbr/biome-config/nestjs"],
 	"formatter": {
 		"formatWithErrors": true
+	},
+	"html": {
+		"parser": {
+			"interpolation": true
+		}
 	},
 	"linter": {
 		"rules": {
@@ -12,6 +17,6 @@
 		}
 	},
 	"files": {
-		"includes": ["**", "!**/__generated__/**/biome.json"]
+		"includes": ["**", "!**/__generated__/**/biome.json", "!**/.yarn/**/*"]
 	}
 }

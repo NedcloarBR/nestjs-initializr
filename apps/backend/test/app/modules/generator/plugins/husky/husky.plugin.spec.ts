@@ -43,7 +43,7 @@ describe("HuskyPlugin", () => {
 
 			const names = result.files.map((f) => f.name);
 			expect(names).toContain(".commitlintrc.json");
-			expect(names).toContain(".lintstagedrc");
+			expect(names).toContain(".lintstagedrc.json");
 		});
 
 		it("adds required dev dependencies", async () => {
@@ -81,19 +81,19 @@ describe("HuskyPlugin", () => {
 			expect(preCommit.content).toContain("pnpm");
 		});
 
-		it(".lintstagedrc content reflects biome when biome is selected", async () => {
+		it(".lintstagedrc.json content reflects biome when biome is selected", async () => {
 			const ctx = makeContext({ modules: ["husky"], linterFormatter: "biome" });
 			const result = await plugin.generate(ctx);
 
-			const lintStaged = result.files.find((f) => f.name === ".lintstagedrc")!;
+			const lintStaged = result.files.find((f) => f.name === ".lintstagedrc.json")!;
 			expect(lintStaged.content).toContain("biome");
 		});
 
-		it(".lintstagedrc content reflects eslint-prettier when selected", async () => {
+		it(".lintstagedrc.json content reflects eslint-prettier when selected", async () => {
 			const ctx = makeContext({ modules: ["husky"], linterFormatter: "eslint-prettier" });
 			const result = await plugin.generate(ctx);
 
-			const lintStaged = result.files.find((f) => f.name === ".lintstagedrc")!;
+			const lintStaged = result.files.find((f) => f.name === ".lintstagedrc.json")!;
 			expect(lintStaged.content).toMatch(/eslint|prettier/i);
 		});
 	});

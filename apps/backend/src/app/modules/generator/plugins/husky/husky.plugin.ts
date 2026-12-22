@@ -18,7 +18,7 @@ import {
  * - .husky/commit-msg (runs commitlint)
  * - .husky/pre-push (runs the build and the tests)
  * - .commitlintrc.json (commitlint configuration)
- * - .lintstagedrc (lint-staged configuration based on linter/formatter)
+ * - .lintstagedrc.json (lint-staged configuration based on linter/formatter)
  */
 @Plugin({
 	name: "husky",

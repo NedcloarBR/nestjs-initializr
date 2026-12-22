@@ -2,5 +2,9 @@
 	"name": "backend",
 	"version": "0.0.1",
 	"private": true,
-	"type": "module"
+	"type": "module",
+	"dependencies": {
+		"@biomejs/biome": "^2.6.11",
+		"@nedcloarbr/biome-config": "^2.3.0"
+	}
 }

@@ -1,4 +1,4 @@
-import type { ExtraNames, ModuleNames, ModuleTemplate, Template } from "../../../../types/index.js";
+import type { ExtraNames, ModuleNames } from "../../../../types/index.js";
 import { getPluginMetadata } from "../../../common/decorators/index.js";
 import type {
 	FileUpdate,
@@ -11,6 +11,7 @@ import type {
 	Script
 } from "../../../common/interfaces/index.js";
 import type { LinterFormatter } from "../../../constants/linter-formatters.js";
+import type { LoggerLibrary } from "../../../constants/loggers.js";
 import type { ModuleFormat, NestVersion, NestVersionVariants, NodeVersion } from "../../../constants/nest-versions.js";
 import {
 	type DevNpmPackageKey,
@@ -20,6 +21,9 @@ import {
 	resolvePackage
 } from "../../../constants/packages/index.js";
 import type { MainType } from "../../../constants/platforms.js";
+import { DEFAULT_VALIDATOR, type Validator } from "../../../constants/validators.js";
+import { API_DOCS_STATE, type ApiDocsContribution } from "./api-docs.js";
+import { BOOTSTRAP_STEPS_STATE, type BootstrapStep } from "./bootstrap-steps.js";
 import { getModuleFormat, getNestVersion } from "./compatibility.js";
 import {
 	CONFIG_NAMESPACES_STATE,
@@ -28,9 +32,17 @@ import {
 	LOCAL_CONFIG_SOURCE,
 	TOOLKIT_CONFIG_SOURCE
 } from "./config-namespaces.js";
+import { DATABASE_SCRIPTS_STATE, type DatabaseScript } from "./database-scripts.js";
 import { DOCKER_CONTRIBUTIONS_STATE, type DockerContribution } from "./docker-contributions.js";
+import { INSTRUMENTATIONS_STATE, type Instrumentation } from "./instrumentation.js";
+import { ASSETS_GLOB, assetsPathTemplate } from "./project-layout.js";
+import { USAGE_NOTES_STATE, type UsageNote } from "./usage-notes.js";
+
+const ENV_KEYS_STATE = "env:keys";
+const ONCE_STATE = "once";
 
 export const NEST_CLI_ASSETS_STATE = "nest-cli:assets";
+export const NEST_CLI_PLUGINS_STATE = "nest-cli:plugins";
 
 /**
  * Abstract base class for generator plugins
@@ -45,7 +57,7 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	private _packages: PackageDependency[] = [];
 	private _scripts: Script[] = [];
 	private _fileUpdates: FileUpdate[] = [];
-	private _constants?: PluginConstants;
+	private _constants?: PluginConstants | PluginConstants[];
 
 	/**
 	 * Called when the plugin is initialized
@@ -155,6 +167,26 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
+	 * Append `KEY=value` lines to .env, skipping the keys another plugin already wrote: plugins that share a
+	 * container (a database server, Redis) declare the same variables
+	 */
+	protected appendEnv(lines: readonly string[], comment?: string): void {
+		const written = this.getState<string[]>(ENV_KEYS_STATE) ?? [];
+		const fresh = lines.filter((line) => !written.includes(line.slice(0, line.indexOf("="))));
+		if (fresh.length === 0) return;
+		this.setState(ENV_KEYS_STATE, [...written, ...fresh.map((line) => line.slice(0, line.indexOf("=")))]);
+		this.appendToFile("", ".env", `\n${comment ? `# ${comment}\n` : ""}${fresh.join("\n")}`);
+	}
+
+	/** Runs `write` once per project for each key, for files more than one plugin would add */
+	protected once(key: string, write: () => void): void {
+		const done = this.getState<string[]>(ONCE_STATE) ?? [];
+		if (done.includes(key)) return;
+		this.setState(ONCE_STATE, [...done, key]);
+		write();
+	}
+
+	/**
 	 * Replace content in a file
 	 */
 	protected replaceInFile(filePath: string, fileName: string, search: string | RegExp, content: string): void {
@@ -209,6 +241,12 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 		this._scripts.push({ name, command });
 	}
 
+	/** Files of `ASSETS_DIR` are copied to the build, and `ASSETS_DIR` of src/common/assets.ts points at them */
+	protected useAssets(): void {
+		this.createFile(assetsPathTemplate.name, assetsPathTemplate.path, assetsPathTemplate.content);
+		this.addAsset(ASSETS_GLOB);
+	}
+
 	/**
 	 * Register a glob (relative to sourceRoot) that `nest build` must copy to dist.
 	 * The core plugin writes the collected globs into nest-cli.json after all plugins ran.
@@ -245,6 +283,53 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
+	 * Run something in main.ts: core writes main.ts, `src/bootstrap/<file>` and its index after all plugins ran.
+	 * Never edit main.ts with `replaceInFile`. The same call twice runs once
+	 */
+	protected addBootstrapStep(step: BootstrapStep): void {
+		const steps = this.getState<BootstrapStep[]>(BOOTSTRAP_STEPS_STATE) ?? [];
+		if (step.call && steps.some((existing) => existing.call === step.call)) return;
+		this.setState(BOOTSTRAP_STEPS_STATE, [...steps, step]);
+	}
+
+	/** Tell the OpenAPI document what it cannot find out by itself: how to authenticate, headers. Ignored without Swagger */
+	protected addApiDocs(contribution: ApiDocsContribution): void {
+		this.setState(API_DOCS_STATE, [...(this.getState<ApiDocsContribution[]>(API_DOCS_STATE) ?? []), contribution]);
+	}
+
+	/**
+	 * A command of an ORM. The core plugin names it `db:<action>`, or `db:<orm>:<action>` with `db:migrate` and `db:seed`
+	 * running every ORM when the project has more than one. Never add database scripts with `addScript`
+	 */
+	protected addDatabaseScript(script: DatabaseScript): void {
+		this.setState(DATABASE_SCRIPTS_STATE, [...(this.getState<DatabaseScript[]>(DATABASE_SCRIPTS_STATE) ?? []), script]);
+	}
+
+	/** Explain in the README how to use a module that comes only configured: a short text and, usually, a snippet */
+	protected addUsage(note: UsageNote): void {
+		this.setState(USAGE_NOTES_STATE, [...(this.getState<UsageNote[]>(USAGE_NOTES_STATE) ?? []), note]);
+	}
+
+	/** Add a plugin of the TypeScript compiler to nest-cli.json, such as the one of @nestjs/swagger */
+	protected addCompilerPlugin(name: string, options: Record<string, unknown>): void {
+		this.setState(NEST_CLI_PLUGINS_STATE, [
+			...(this.getState<object[]>(NEST_CLI_PLUGINS_STATE) ?? []),
+			{ name, options }
+		]);
+	}
+
+	/**
+	 * Load `src/instrumentation/<name>.ts` before NestJS, as SDKs that patch libraries need. The core plugin writes the
+	 * folder and adds `--import` to the start scripts, and the docker plugin to the Dockerfile
+	 */
+	protected addInstrumentation(instrumentation: Instrumentation): void {
+		this.setState(INSTRUMENTATIONS_STATE, [
+			...(this.getState<Instrumentation[]>(INSTRUMENTATIONS_STATE) ?? []),
+			instrumentation
+		]);
+	}
+
+	/**
 	 * Module the config files import `defineConfig` from. Only the toolkit releases for NestJS 12 have it.
 	 */
 	protected get configSource(): string {
@@ -252,10 +337,8 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 		return this.hasModule("toolkit") ? toolkitSource : LOCAL_CONFIG_SOURCE;
 	}
 
-	/**
-	 * Set module constants for integration
-	 */
-	protected setConstants(constants: PluginConstants): void {
+	/** Modules this plugin adds to AppModule (or to `importIn`), in the order given */
+	protected setConstants(constants: PluginConstants | PluginConstants[]): void {
 		this._constants = constants;
 	}
 
@@ -394,6 +477,25 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	}
 
 	/**
+	 * Get the logger, undefined for the plain one of NestJS
+	 */
+	protected get loggerLibrary(): LoggerLibrary | undefined {
+		return this.ctx.metadata.logger;
+	}
+
+	/**
+	 * Check if the request context is there: every logger turns it on
+	 */
+	/** What validates request data and environment variables; templates are written for class-validator (see plugins/validation) */
+	protected get validator(): Validator {
+		return this.ctx.metadata.validator ?? DEFAULT_VALIDATOR;
+	}
+
+	protected get hasRequestContext(): boolean {
+		return this.hasModule("cls") || Boolean(this.loggerLibrary);
+	}
+
+	/**
 	 * Get the test runner
 	 */
 	protected get testRunner(): "jest" | "vitest" | undefined {
@@ -426,54 +528,5 @@ export abstract class BasePlugin implements IGeneratorPlugin {
 	 */
 	protected hasState(key: string): boolean {
 		return this.ctx.state.has(key);
-	}
-
-	/**
-	 * Resolve a Template (static or dynamic) to a StaticTemplate
-	 */
-	private resolveTemplate(template: Template): { name: string; path: string; content: string } {
-		if (typeof template === "function") {
-			return template(this.mainType);
-		}
-		return template;
-	}
-
-	/**
-	 * Generate files from an existing ModuleTemplate
-	 * This integrates with the existing template system
-	 */
-	protected generateFromModuleTemplate(moduleTemplate: ModuleTemplate): void {
-		for (const t of moduleTemplate.templates) {
-			const resolved = this.resolveTemplate(t);
-			this.createFile(resolved.name, resolved.path, resolved.content);
-		}
-
-		if (moduleTemplate.filesToUpdate) {
-			for (const update of moduleTemplate.filesToUpdate) {
-				for (const t of update.templates) {
-					this.replaceInFile(update.path, update.name, t.replacer, t.content);
-				}
-			}
-		}
-
-		if (moduleTemplate.mainTemplates) {
-			for (const t of moduleTemplate.mainTemplates) {
-				this.replaceInFile("src", "main.ts", t.replacer, t.content);
-			}
-		}
-
-		if (moduleTemplate.packages) {
-			this.addDependencies(moduleTemplate.packages);
-		}
-
-		if (moduleTemplate.scripts) {
-			for (const script of moduleTemplate.scripts) {
-				this.addScript(script.name, script.command);
-			}
-		}
-
-		if (moduleTemplate.constants) {
-			this.setConstants(moduleTemplate.constants);
-		}
 	}
 }

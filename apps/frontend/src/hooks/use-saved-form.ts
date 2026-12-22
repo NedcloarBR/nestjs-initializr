@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
+import { moveLegacyLogger } from "@/constants/loggers";
 import { generatorFormSchema } from "@/forms/generator-form-schema";
 import { configToForm } from "@/lib/config-to-form";
 import { readShareLink } from "@/lib/share-link";
@@ -43,7 +44,7 @@ export function useSavedForm(form: UseFormReturn<GeneratorFormInputType, unknown
 			window.history.replaceState(null, "", `${pathname}${search}`);
 			return;
 		}
-		const draft = generatorFormSchema(t).safeParse(getDraft());
+		const draft = generatorFormSchema(t).safeParse(moveLegacyLogger(getDraft() ?? {}));
 		if (draft.success) form.reset(draft.data);
 	}, []);
 

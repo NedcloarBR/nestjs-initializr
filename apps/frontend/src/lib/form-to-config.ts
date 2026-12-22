@@ -18,6 +18,10 @@ export function formToConfig(values: GeneratorFormDataType): ConfigStructure {
 		moduleOptions: resolveModuleOptions(values.modules, values.moduleOptions, values),
 		extras: values.extras,
 		linterFormatter: values.linterFormatter,
+		// The generator takes an absent logger for the plain one of NestJS
+		logger: values.logger ?? undefined,
+		validator: values.validator,
+		architecture: values.architecture,
 		docker: values.docker,
 		testRunner: values.testRunner,
 		extraPackages: values.extraPackages.map((pkg) => ({ name: pkg.name, version: pkg.version, dev: pkg.dev }))

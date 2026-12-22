@@ -21,7 +21,7 @@ export class DebugService {
 	private readonly runningSessions = new Set<string>();
 	private readonly runningProcesses = new Map<string, Set<DebugProcess>>();
 
-	public async debugAndStreamProject(metadata: MetadataDTO, id: string, sessionId: string): Promise<void> {
+	public async debugAndStreamProject(metadata: MetadataDTO, sessionId: string): Promise<void> {
 		const startedAt = Date.now();
 		if (this.runningSessions.has(sessionId)) {
 			this.debugGateway.sendLog(sessionId, "[info] Session already running.");
@@ -34,7 +34,7 @@ export class DebugService {
 		this.debugGateway.sendLog(sessionId, "[info] Starting debug session...");
 
 		try {
-			const generatedPath = (await this.generatorService.generate(metadata, id, true)) as string;
+			const generatedPath = (await this.generatorService.generate(metadata, true)) as string;
 
 			const pm = metadata.packageManager as PackageManager;
 			const commands = PACKAGE_MANAGER_COMMANDS[pm];
@@ -104,7 +104,8 @@ export class DebugService {
 			this.streamProcess(proc, sessionId);
 
 			proc.on("close", (code) => {
-				code === 0 ? resolve() : reject(new Error(`Process finished with code ${code}`));
+				if (code === 0) resolve();
+				else reject(new Error(`Process finished with code ${code}`));
 			});
 		});
 	}

@@ -12,7 +12,7 @@ interface Props {
 export function DebugModal({ debugId, isOpen, onOpenChange, dataToDebug }: Props) {
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
-			<DialogContent className="flex h-[55vh] w-[65vw] max-w-none flex-col p-00 sm:max-w-none">
+			<DialogContent className="p-00 flex h-[55vh] w-[65vw] max-w-none flex-col sm:max-w-none">
 				<DialogHeader className="border-b px-6 py-4">
 					<DialogTitle>Debug Terminal</DialogTitle>
 				</DialogHeader>
