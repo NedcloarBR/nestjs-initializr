@@ -770,23 +770,17 @@
 			"config": "Save configuration",
 			"preview": "View files",
 			"share": "Copy link",
-			"summary": "{count, plural, =0 {No modules selected} one {# module selected} other {# modules selected}}",
 			"done": "{name} downloaded",
 			"nextSteps": "Extract the file and run: {command}",
 			"shared": "Link copied. Whoever opens it sees these same choices.",
 			"shareFailed": "The browser did not allow copying the link.",
-			"previewHint": "Shows the files of the project without downloading",
-			"configHint": "Downloads your choices in a .json to load later",
-			"shareHint": "Copies a link that opens the site with these choices"
+			"configShort": "Save choices"
 		},
 		"ActionsTooltip": {
 			"loadConfig": "Load choices from a saved .json file",
 			"resetConfig": "Set everything back to the defaults"
 		},
 		"Filter": {
-			"searchByTerm": "Search modules",
-			"selectCategory": "Filter modules",
-			"clearFilter": "Clear search",
 			"categories": {
 				"linter-formatter": "Linter and formatter",
 				"test-runner": "Tests",
@@ -800,31 +794,31 @@
 				"validation": "Validation",
 				"architecture": "Architecture"
 			},
-			"allCategories": "All",
 			"selected": "Selected ({count})",
 			"noResults": "No modules found.",
-			"noneSelected": "No modules selected yet."
+			"sectionCount": "{selected, plural, =0 {{total}} other {# of {total}}}"
 		},
 		"ExtraPackages": {
 			"title": "Extra packages",
 			"description": "Any npm package that is not in the list of modules",
-			"noPackages": "No extra packages added",
-			"info": "The packages go into package.json, without example code or configuration.",
 			"add": "Add",
 			"remove": "Remove",
-			"version": "Version:",
 			"viewOnNPM": "View on npm",
 			"Dependency": {
-				"dev": "Development",
-				"prod": "Production"
+				"devShort": "Dev",
+				"prodShort": "Prod"
 			},
 			"search": "Package name, such as zod",
-			"searchDescription": "Search npm and add to package.json. The switch on each package chooses between production and development."
+			"searchDescription": "Search npm and add to package.json, as a production or development dependency.",
+			"kind": "Dependency type of {name}",
+			"weekly": "{count} a week",
+			"added": "Added",
+			"addedCount": "{count} added",
+			"noResults": "No package found",
+			"close": "Close"
 		},
 		"Vulnerabilities": {
 			"found": "{count, plural, one {# known vulnerability} other {# known vulnerabilities}} (most severe: {severity})",
-			"more": "and {count} more",
-			"upgrade": "Upgrade to v{version}",
 			"fixedIn": "fixed in v{version}",
 			"noFix": "No fixed version yet.",
 			"severity": {
@@ -854,21 +848,83 @@
 			"testRunner": "Jest replaced by Vitest, because Jest does not work in this combination.",
 			"modules": "Turned off, because they do not work with the new choices: {modules}.",
 			"logger": "{from} replaced by {to}, because {from} does not work on this Node.js.",
-			"validator": "Validation switched from {from} to class-validator, because NestJS 11 does not accept Standard Schema."
+			"validator": "Validation switched from {from} to class-validator, because NestJS 11 does not accept Standard Schema.",
+			"adjusted": "Choices adjusted"
 		},
 		"Preview": {
 			"title": "Project files",
 			"description": "{count, plural, one {# file will be generated} other {# files will be generated}}. The passwords in .env are random and change on every generation.",
 			"files": "Files",
-			"copy": "Copy content",
-			"download": "Download project"
+			"copy": "Copy",
+			"download": "Download project",
+			"copied": "Copied",
+			"filter": "Filter files",
+			"noMatch": "No file with that name",
+			"close": "Close",
+			"loading": "Generating the project files…"
+		},
+		"Project": {
+			"title": "Your project",
+			"choices": "Choices",
+			"modules": "Modules",
+			"noModules": "No modules yet. Turn on the ones you want in the list or start with one of these.",
+			"remove": "Remove {name}",
+			"vulnerableHint": "This version has known vulnerabilities. Open Add to see the details and upgrade.",
+			"switchKind": "Switch between production and development",
+			"starters": "To start with",
+			"showAll": "Show all",
+			"showLess": "Show less"
+		},
+		"Page": {
+			"title": "New NestJS project",
+			"lead": "Choose the versions, modules and packages. The project comes ready to run, with the modules already wired to each other.",
+			"modulesTitle": "Modules",
+			"modulesLead": "Turn on what the project needs. Each module comes wired to the others that are on: Swagger documents their routes, the health check watches their services, and so on."
+		},
+		"Nav": {
+			"label": "Generator sections",
+			"project": "Project",
+			"modules": "Modules",
+			"basics": "Name and versions",
+			"shortcuts": {
+				"title": "Shortcuts",
+				"search": "Search modules",
+				"generate": "Generate project",
+				"preview": "View files"
+			}
+		},
+		"Search": {
+			"trigger": "Search modules",
+			"placeholder": "Module name or what it does",
+			"help": "Use the arrows to choose and Enter to go to the module.",
+			"selected": "On"
+		},
+		"Terminal": {
+			"title": "To run it",
+			"packageManager": "Package manager",
+			"copy": "Copy commands",
+			"copied": "Commands copied"
+		},
+		"Finish": {
+			"title": "All set?",
+			"summary": "{name} comes with {modules, plural, one {# module} other {# modules}}{packages, plural, =0 {} one { and # extra package} other { and # extra packages}}, already wired together and ready to run. Check the files first, if you like.",
+			"preview": "View files",
+			"generate": "Generate project",
+			"license": "Open source, MIT license",
+			"icons": "File icons: Material Icon Theme",
+			"repository": "Source on GitHub",
+			"summaryEmpty": "{name} has no modules yet: it comes with the NestJS base and the project choices only. Turn on modules above or generate it as it is."
 		}
 	},
 	"RecentHistory": {
 		"title": "Recent",
-		"description": "The last projects generated in this browser. Click one to load it.",
-		"empty": "No recent projects found",
-		"clear": "Clear history"
+		"description": "The last projects generated in this browser. Pick one to start again from it.",
+		"empty": "Projects you generate show up here.",
+		"clear": "Clear history",
+		"load": "Load",
+		"close": "Close",
+		"noModules": "No modules",
+		"count": "{count, plural, one {# project} other {# projects}}"
 	},
 	"ApiStatus": {
 		"title": "API Status",
@@ -883,6 +939,11 @@
 			"ok": "OK",
 			"error": "Error",
 			"unknown": "unknown"
+		},
+		"short": {
+			"checking": "Checking the API",
+			"ok": "API online",
+			"down": "API down"
 		}
 	},
 	"Dialog": {

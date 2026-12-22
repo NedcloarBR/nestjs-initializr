@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Icon, Label, Switch } from "../ui";
 
@@ -17,6 +17,18 @@ interface Props {
 	summary?: string[];
 }
 
+/** True for a moment after the card is turned on by the reader, not when it renders already on */
+function useJustSelected(isSelected: boolean): boolean {
+	const was = useRef(isSelected);
+	const [isJust, setIsJust] = useState(false);
+	useEffect(() => {
+		if (isSelected && !was.current) setIsJust(true);
+		if (!isSelected) setIsJust(false);
+		was.current = isSelected;
+	}, [isSelected]);
+	return isJust;
+}
+
 /** The whole card toggles the switch; `action` stays above that click area */
 export function SelectableCard({
 	id,
@@ -30,26 +42,38 @@ export function SelectableCard({
 	summary = []
 }: Props) {
 	const isDisabled = disabledReasons.length > 0 && !isSelected;
+	const isJustSelected = useJustSelected(isSelected);
 
 	return (
 		<div
 			data-slot="card"
+			data-card={id}
+			data-selected={isSelected}
 			className={cn(
-				"bg-card relative flex gap-3 rounded-xl border p-3 transition-colors",
-				isSelected ? "border-primary bg-primary/5" : "border-border",
-				!isDisabled && "hover:border-primary/60"
+				"data-[highlight=true]:ring-ring ease-out-quint relative flex scroll-mt-28 gap-3.5 rounded-xl border p-4 transition-[border-color,background-color,box-shadow] duration-300 data-[highlight=true]:ring-2",
+				"before:via-primary before:pointer-events-none before:absolute before:inset-x-8 before:-top-px before:h-px before:bg-gradient-to-r before:from-transparent before:to-transparent before:opacity-0 before:transition-opacity before:duration-500",
+				isSelected && "before:opacity-100",
+				isSelected ? "border-primary/60 bg-card shadow-[0_10px_30px_-18px_var(--primary)]" : "bg-card/70",
+				!(isDisabled || isSelected) && "hover:border-border-strong",
+				isDisabled && "bg-transparent"
 			)}>
-			<div className={cn("bg-primary/10 h-fit rounded-lg p-1.5", isDisabled && "opacity-50")}>
-				<Icon {...icon} className="size-6" />
-			</div>
+			<span
+				className={cn(
+					"bg-background/70 grid size-10 shrink-0 place-items-center rounded-[10px] border transition-colors duration-300",
+					isSelected && "border-primary/30",
+					isJustSelected && "animate-pop"
+				)}>
+				<Icon {...icon} className={cn("size-6 object-contain", isDisabled && "opacity-35 grayscale")} />
+			</span>
 
-			<div className="min-w-0 flex-1 space-y-1">
-				<div className="flex min-h-6 items-center justify-between gap-2">
+			<div className="min-w-0 flex-1 space-y-1.5">
+				<div className="flex min-h-10 items-center justify-between gap-2">
 					<Label
 						htmlFor={id}
 						className={cn(
-							"min-w-0 leading-tight font-semibold after:absolute after:inset-0 after:rounded-xl",
-							isDisabled ? "text-muted-foreground cursor-not-allowed" : "cursor-pointer"
+							"min-w-0 text-[0.9375rem] leading-tight font-bold after:absolute after:inset-0 after:rounded-xl",
+							isDisabled ? "text-muted-foreground cursor-not-allowed" : "cursor-pointer",
+							!isDisabled && "text-heading"
 						)}>
 						<span className="break-words">{title}</span>
 					</Label>
@@ -57,7 +81,7 @@ export function SelectableCard({
 						{action && <div className="relative z-10">{action}</div>}
 						<Switch
 							id={id}
-							className="relative z-10 cursor-pointer"
+							className="relative z-10"
 							checked={isSelected}
 							disabled={isDisabled}
 							onCheckedChange={onToggle}
@@ -65,12 +89,14 @@ export function SelectableCard({
 					</div>
 				</div>
 
-				<p className="text-muted-foreground text-xs leading-relaxed">{description}</p>
+				<p className="text-[0.8125rem] leading-relaxed">{description}</p>
 
 				{summary.length > 0 && (
-					<ul className="flex flex-wrap gap-1 pt-1">
+					<ul className="flex flex-wrap gap-1 pt-0.5">
 						{summary.map((item) => (
-							<li key={item} className="bg-primary/10 rounded-md px-1.5 py-0.5 text-xs font-medium">
+							<li
+								key={item}
+								className="bg-accent text-heading animate-swap rounded-md px-1.5 py-0.5 text-xs font-semibold">
 								{item}
 							</li>
 						))}
@@ -79,7 +105,7 @@ export function SelectableCard({
 
 				{isDisabled &&
 					disabledReasons.map((reason) => (
-						<p key={reason} className="text-xs text-amber-700 dark:text-amber-400">
+						<p key={reason} className="text-warning text-xs leading-snug font-medium">
 							{reason}
 						</p>
 					))}

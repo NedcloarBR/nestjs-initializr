@@ -11,13 +11,9 @@ function isAbortError(err: unknown): boolean {
 }
 
 function getStatusIndicatorClass(loading: boolean, status: string | null): string {
-	if (loading) {
-		return "h-3 w-3 animate-pulse rounded-full bg-slate-300";
-	}
-	if (status === "ok") {
-		return "h-3 w-3 animate-pulse rounded-full bg-emerald-500";
-	}
-	return "h-3 w-3 rounded-full bg-rose-500";
+	if (loading) return "size-2 animate-pulse rounded-full bg-muted-foreground";
+	if (status === "ok") return "size-2 rounded-full bg-success";
+	return "size-2 rounded-full bg-destructive";
 }
 
 export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number }) {
@@ -114,6 +110,11 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 		return t("statusValues.unknown");
 	};
 
+	const getShortLabel = () => {
+		if (loading) return t("short.checking");
+		return status === "ok" && !error ? t("short.ok") : t("short.down");
+	};
+
 	const getAriaLabel = () => {
 		const statusLabel = loading ? t("statusValues.checking") : (status ?? t("statusValues.unknown"));
 		return t("ariaLabel", { status: statusLabel });
@@ -123,30 +124,32 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 		<div ref={rootRef} className="group relative inline-flex items-center">
 			<button
 				type="button"
-				className="hover:bg-muted flex cursor-help items-center rounded-full p-1 transition-colors"
+				className="hover:bg-accent focus-visible:ring-ring/50 flex h-9 cursor-help items-center gap-2 rounded-md px-2.5 text-sm outline-none focus-visible:ring-[3px]"
 				aria-label={getAriaLabel()}
 				onMouseEnter={handleMouseEnter}
-				onMouseLeave={handleMouseLeave}>
-				<span className={cn(indicatorClass)} />
+				onMouseLeave={handleMouseLeave}
+				onFocus={handleMouseEnter}
+				onBlur={handleMouseLeave}>
+				<span className={indicatorClass} />
+				<span className="text-muted-foreground hidden sm:inline">{getShortLabel()}</span>
 			</button>
 
 			{isHovered && (
 				<div
-					className="fade-in slide-in-from-top-1 animate-in absolute top-full left-1/2 z-50 mt-2 w-64 origin-top -translate-x-1/2 duration-200"
+					className="fade-in slide-in-from-top-1 animate-in absolute top-full right-0 z-50 mt-2 w-64 origin-top-right duration-200"
 					role="tooltip"
 					onMouseEnter={handleMouseEnter}
 					onMouseLeave={handleMouseLeave}>
 					<div className="border-border bg-popover text-popover-foreground rounded-lg border p-3 shadow-lg">
 						<div className="mb-2 flex items-center gap-2">
-							<span className={cn(indicatorClass)} />
+							<span className={indicatorClass} />
 							<span className="text-sm font-semibold">{t("title")}</span>
 						</div>
 
 						<div className="space-y-2 text-sm">
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">{t("status")}</span>
-								<span
-									className={cn("font-medium", error ? "text-rose-500" : status === "ok" ? "text-emerald-500" : "")}>
+								<span className={cn("font-medium", error ? "text-destructive" : status === "ok" ? "text-success" : "")}>
 									{getStatusLabel()}
 								</span>
 							</div>
@@ -154,13 +157,13 @@ export function ApiStatus({ pollIntervalMs = 15000 }: { pollIntervalMs?: number 
 							{error && (
 								<div className="flex justify-between">
 									<span className="text-muted-foreground">{t("error")}</span>
-									<span className="font-medium text-rose-500">{error}</span>
+									<span className="text-destructive font-medium">{error}</span>
 								</div>
 							)}
 
 							<div className="flex justify-between">
 								<span className="text-muted-foreground">{t("lastChecked")}</span>
-								<span className="font-mono text-xs">{formatDate(lastChecked)}</span>
+								<span className="tabular-nums">{formatDate(lastChecked)}</span>
 							</div>
 
 							<div className="border-border border-t pt-2">

@@ -1,6 +1,5 @@
-import { Check } from "lucide-react";
 import { useController, useFormContext } from "react-hook-form";
-import { cn } from "@/lib/utils";
+import { Label, Switch } from "./ui";
 
 interface Props {
 	name: string;
@@ -8,34 +7,26 @@ interface Props {
 	description: string;
 }
 
+/** One API feature, as a row of the settings list */
 export function ExtraField({ name, title, description }: Props) {
 	const { control } = useFormContext();
-	const { field } = useController({
-		name: "extras",
-		control
-	});
+	const { field } = useController({ name: "extras", control });
+	const id = `extra-${name}`;
+	const isSelected: boolean = field.value?.includes(name) ?? false;
 
-	const isSelected = field.value?.includes(name);
-
-	function toggleExtra() {
-		const updatedExtras = isSelected ? field.value.filter((extra: string) => extra !== name) : [...field.value, name];
-		field.onChange(updatedExtras);
+	function toggle() {
+		field.onChange(isSelected ? field.value.filter((extra: string) => extra !== name) : [...field.value, name]);
 	}
 
 	return (
-		<button
-			type="button"
-			aria-pressed={isSelected}
-			onClick={toggleExtra}
-			className={cn(
-				"hover:bg-accent focus-visible:ring-ring/50 flex w-full cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-left transition-colors outline-none focus-visible:ring-[3px]",
-				isSelected ? "border-primary bg-primary/10" : "border-border"
-			)}>
-			<Check aria-hidden className={cn("mt-0.5 size-4 shrink-0", !isSelected && "opacity-20")} />
-			<span className="min-w-0">
-				<span className="block text-sm font-medium">{title}</span>
-				<span className="text-muted-foreground block text-xs leading-relaxed">{description}</span>
-			</span>
-		</button>
+		<li className="hover:bg-accent/60 relative flex items-center gap-4 px-4 py-3 transition-colors">
+			<div className="min-w-0 flex-1">
+				<Label htmlFor={id} className="text-heading cursor-pointer text-sm font-bold after:absolute after:inset-0">
+					{title}
+				</Label>
+				<p className="text-[0.8125rem] leading-relaxed">{description}</p>
+			</div>
+			<Switch id={id} className="relative z-10" checked={isSelected} onCheckedChange={toggle} />
+		</li>
 	);
 }

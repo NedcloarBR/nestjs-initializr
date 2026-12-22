@@ -78,23 +78,24 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 
 	useEffect(() => {
 		const options = { shouldValidate: true, shouldDirty: true };
+		const notify = (description: string) => toast.info(t("adjusted"), { description });
 
 		if (nestVersion !== "12" && moduleFormat === "esm") {
 			form.setValue("moduleFormat", "cjs", options);
-			toast.info(t("moduleFormat"));
+			notify(t("moduleFormat"));
 			return;
 		}
 
 		if (!mainTypeNestVersions[mainType].includes(nestVersion)) {
 			form.setValue("mainType", "fastify", options);
-			toast.info(t("mainType"));
+			notify(t("mainType"));
 			return;
 		}
 
 		const selection: CompatibilitySelection = { nestVersion, moduleFormat, nodeVersion, mainType };
 
 		for (const message of replaceUnsupportedChoices(form, { selection, testRunner, logger, validator }, t)) {
-			toast.info(message);
+			notify(message);
 		}
 
 		const supportedModules = modules.filter(
@@ -104,7 +105,7 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 		if (supportedModules.length !== modules.length) {
 			form.setValue("modules", supportedModules, options);
 			const removed = modules.filter((name) => !supportedModules.includes(name));
-			toast.info(t("modules", { modules: removed.map(getModuleTitle).join(", ") }));
+			notify(t("modules", { modules: removed.map(getModuleTitle).join(", ") }));
 		}
 	}, [form, nestVersion, moduleFormat, nodeVersion, mainType, testRunner, logger, validator, modules, docker, t]);
 }

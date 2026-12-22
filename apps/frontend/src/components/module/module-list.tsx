@@ -1,4 +1,3 @@
-import { SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -7,22 +6,17 @@ import { type Architecture, architectures } from "@/constants/architectures";
 import { type Logger, loggers } from "@/constants/loggers";
 import type { ModuleName } from "@/constants/modules";
 import { type Validator, validators } from "@/constants/validators";
+import { cn } from "@/lib/utils";
 import { ModuleCategory } from "@/types/module";
 import { ArchitectureCard } from "./architecture-card";
 import { DockerCard } from "./docker-card";
 import { LinterFormatterCard } from "./linter-formatter-card";
 import { LoggerCard } from "./logger-card";
 import { ModuleCard } from "./module-card";
-import type { ModuleFilter } from "./module-category-filter";
 import { TestRunnerCard } from "./test-runner-card";
 import { ValidatorCard } from "./validator-card";
 
-interface Props {
-	filter: ModuleFilter;
-	term: string;
-}
-
-interface ListItem {
+export interface ListItem {
 	type: "module" | "logger" | "validator" | "architecture" | "linter" | "test" | "docker";
 	name: string;
 	title: string;
@@ -42,7 +36,7 @@ const testRunners = [
 	{ name: "vitest", iconType: "svg" }
 ] as const;
 
-function useSelectedNames(): Set<string> {
+export function useSelectedNames(): Set<string> {
 	const { control } = useFormContext();
 	const [selected, logger, validator, architecture, linterFormatter, testRunner, docker] = useWatch({
 		control,
@@ -55,10 +49,9 @@ function useSelectedNames(): Set<string> {
 	);
 }
 
-export function ModulesList({ filter, term }: Props) {
+/** Every card of the list, sorted by title, and the titles by name */
+export function useModuleItems(): { items: ListItem[]; titles: Record<string, string> } {
 	const t = useTranslations("Generator");
-	const selectedNames = useSelectedNames();
-
 	const items = useMemo<ListItem[]>(
 		() =>
 			[
@@ -113,13 +106,62 @@ export function ModulesList({ filter, term }: Props) {
 		[t]
 	);
 	const titles = useMemo(() => Object.fromEntries(items.map(({ name, title }) => [name, title])), [items]);
+	return { items, titles };
+}
 
-	const search = term.trim().toLowerCase();
-	const visible = items.filter(({ name, title, description, category }) => {
-		if (filter === "selected" && !selectedNames.has(name)) return false;
-		if (filter && filter !== "selected" && category !== filter) return false;
-		return [name, title, description].some((text) => text.toLowerCase().includes(search));
-	});
+/** Category of a section, used by the side navigation to link to it */
+export const categorySectionId = (category: ModuleCategory) => `category-${category}`;
+
+/** Choices that shape the whole project, one of each; they come right after the project data */
+export const PROJECT_CATEGORIES = [
+	ModuleCategory.ARCHITECTURE,
+	ModuleCategory.VALIDATION,
+	ModuleCategory.LOGGER,
+	ModuleCategory.LINTER_FORMATTER,
+	ModuleCategory.TEST_RUNNER
+];
+
+/** Modules the project may add, in the order a backend is usually built */
+export const MODULE_CATEGORIES = [
+	ModuleCategory.CONFIG,
+	ModuleCategory.DATABASE,
+	ModuleCategory.INFRA,
+	ModuleCategory.DOCUMENTATION,
+	ModuleCategory.INTEGRATIONS,
+	ModuleCategory.UTILITY
+];
+
+/** Name of the choice in single-choice categories, how many are on in the others */
+function SectionStatus({
+	category,
+	cards,
+	selectedNames
+}: {
+	category: ModuleCategory;
+	cards: ListItem[];
+	selectedNames: Set<string>;
+}) {
+	const t = useTranslations("Generator");
+	const chosen = cards.filter(({ name }) => selectedNames.has(name));
+	const label = PROJECT_CATEGORIES.includes(category)
+		? chosen.map(({ title }) => title).join(", ")
+		: t("Filter.sectionCount", { selected: chosen.length, total: cards.length });
+	return (
+		<span
+			key={label}
+			className={cn(
+				"animate-swap text-sm font-semibold tracking-normal tabular-nums",
+				chosen.length > 0 ? "text-brand" : "text-muted-foreground"
+			)}>
+			{label}
+		</span>
+	);
+}
+
+export function ModulesList({ categories }: { categories: ModuleCategory[] }) {
+	const t = useTranslations("Generator");
+	const { items, titles } = useModuleItems();
+	const selectedNames = useSelectedNames();
 
 	function renderCard({ type, name, title, description, iconType }: ListItem) {
 		const props = { title, description, iconType };
@@ -132,26 +174,24 @@ export function ModulesList({ filter, term }: Props) {
 		return <DockerCard key={name} />;
 	}
 
-	if (visible.length === 0) {
-		return (
-			<div className="text-muted-foreground flex flex-col items-center gap-2 py-12 text-center">
-				<SearchX aria-hidden className="size-8" />
-				<p className="text-sm">{t(filter === "selected" && !search ? "Filter.noneSelected" : "Filter.noResults")}</p>
-			</div>
-		);
-	}
-
 	return (
-		<div className="@container space-y-5">
-			{Object.values(ModuleCategory).map((category) => {
-				const cards = visible.filter((item) => item.category === category);
-				if (cards.length === 0) return null;
+		<div className="@container space-y-14">
+			{categories.map((category) => {
+				const cards = items.filter((item) => item.category === category);
 				return (
-					<section key={category} className="space-y-2">
-						<h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-							{t(`Filter.categories.${category}`)}
-						</h3>
-						<div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @6xl:grid-cols-3">{cards.map(renderCard)}</div>
+					<section key={category} id={categorySectionId(category)} data-nav-section className="space-y-5">
+						<h2 className="group/heading flex items-baseline gap-3 text-2xl font-bold tracking-[-0.01em]">
+							<a href={`#${categorySectionId(category)}`} className="relative outline-none">
+								<span
+									aria-hidden
+									className="text-brand ease-out-quint absolute top-0 -left-6 -translate-x-1 opacity-0 transition-[opacity,translate] duration-300 group-hover/heading:translate-x-0 group-hover/heading:opacity-100">
+									#
+								</span>
+								{t(`Filter.categories.${category}`)}
+							</a>
+							<SectionStatus category={category} cards={cards} selectedNames={selectedNames} />
+						</h2>
+						<div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @7xl:grid-cols-3">{cards.map(renderCard)}</div>
 					</section>
 				);
 			})}
