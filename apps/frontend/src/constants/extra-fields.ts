@@ -10,5 +10,10 @@ export const extraFields = (t: (arg: string) => string) => [
 		name: "compression",
 		title: t("Extra.extras.compression.title"),
 		description: t("Extra.extras.compression.description")
+	},
+	{
+		name: "graceful-shutdown",
+		title: t("Extra.extras.graceful-shutdown.title"),
+		description: t("Extra.extras.graceful-shutdown.description")
 	}
 ];

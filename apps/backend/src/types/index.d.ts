@@ -31,7 +31,7 @@ export type ModuleTemplate = {
 
 export type ModuleNames = ModuleName;
 
-export type ExtraNames = "compression" | "cors" | "helmet" | "validation";
+export type ExtraNames = "compression" | "cors" | "graceful-shutdown" | "helmet" | "validation";
 
 export type NPM_PACKAGE_KEYS = keyof typeof NPM_DEPENDENCIES;
 export type DEV_NPM_PACKAGE_KEYS = keyof typeof DEV_NPM_DEPENDENCIES;

@@ -1,13 +1,7 @@
 import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { BasePlugin, NEST_CLI_ASSETS_STATE, NEST_CLI_PLUGINS_STATE } from "../../core/base-plugin.js";
-import {
-	BOOTSTRAP_STEPS_STATE,
-	type BootstrapStep,
-	bootstrapFiles,
-	gracefulShutdownStep,
-	mainTemplate
-} from "../../core/bootstrap-steps.js";
+import { BOOTSTRAP_STEPS_STATE, type BootstrapStep, bootstrapFiles, mainTemplate } from "../../core/bootstrap-steps.js";
 import { TOOLKIT_CONFIG_SOURCE } from "../../core/config-namespaces.js";
 import {
 	DATABASE_SCRIPTS_STATE,
@@ -64,7 +58,6 @@ export class CorePlugin extends BasePlugin {
 			this.createFile(template.name, template.path, template.content);
 		}
 
-		this.addBootstrapStep(gracefulShutdownStep(this.mainType));
 		this.createFile(".env", "", "");
 		this.createFile(gitignoreTemplate.name, gitignoreTemplate.path, gitignoreTemplate.content);
 

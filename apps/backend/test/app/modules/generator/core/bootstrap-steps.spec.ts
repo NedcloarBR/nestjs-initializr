@@ -2,9 +2,9 @@ import {
 	BOOTSTRAP_ORDER,
 	type BootstrapStep,
 	bootstrapFiles,
-	gracefulShutdownStep,
 	mainTemplate
 } from "../../../../../src/app/modules/generator/core/bootstrap-steps.js";
+import { gracefulShutdownStep } from "../../../../../src/app/modules/generator/plugins/extra/templates/index.js";
 
 const step = (name: string, order: BootstrapStep["order"], extra: Partial<BootstrapStep> = {}): BootstrapStep => ({
 	order,

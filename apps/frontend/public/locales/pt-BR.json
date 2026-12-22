@@ -685,6 +685,10 @@
 				"compression": {
 					"title": "Compressão",
 					"description": "Comprime as respostas, para chegarem mais rápido e gastarem menos rede."
+				},
+				"graceful-shutdown": {
+					"title": "Desligamento gracioso",
+					"description": "Ao parar a API (um deploy, por exemplo), fecha as conexões e termina o que estava em andamento antes de sair."
 				}
 			},
 			"help": "Recursos que valem para todas as rotas da API."

@@ -104,6 +104,23 @@ describe("ExtraPlugin", () => {
 		});
 	});
 
+	describe("graceful shutdown", () => {
+		it("enables the shutdown hooks in main.ts when chosen", async () => {
+			const { file } = await generateProject({ extras: ["graceful-shutdown"], mainType: "express" });
+
+			expect(file("src/bootstrap/graceful-shutdown.ts")).toContain("app.enableShutdownHooks();");
+			expect(file("src/bootstrap/graceful-shutdown.ts")).toContain("NestExpressApplication");
+			expect(file("src/main.ts")).toContain("gracefulShutdown(app);");
+		});
+
+		it("is not written by default", async () => {
+			const { paths, file } = await generateProject({});
+
+			expect(paths).not.toContain("src/bootstrap/graceful-shutdown.ts");
+			expect(file("src/main.ts")).not.toContain("gracefulShutdown");
+		});
+	});
+
 	describe("multiple extras together", () => {
 		it("handles all extras selected at once", async () => {
 			const ctx = makeContext({ extras: ["cors", "helmet", "compression", "validation"] });

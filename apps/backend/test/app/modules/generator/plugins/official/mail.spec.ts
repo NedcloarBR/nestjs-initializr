@@ -11,7 +11,6 @@ describe("mail module", () => {
 		expect(file("src/modules/mail/mail.module.ts")).toContain("inject: [mailConfig.KEY]");
 		expect(file("src/assets/mail/layout.html")).toContain("{{{ body }}}");
 		expect(file("nest-cli.json")).toContain("assets/**/*");
-		expect(file("src/bootstrap/graceful-shutdown.ts")).toContain("app.enableShutdownHooks();");
 	});
 
 	it("sends through Mailpit in Docker, which has no STARTTLS", async () => {

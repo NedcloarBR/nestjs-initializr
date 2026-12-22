@@ -102,7 +102,7 @@ export function GeneratorForm() {
 		packageManager: "npm",
 		modules: [],
 		moduleOptions: {},
-		extras: [],
+		extras: ["graceful-shutdown"],
 		logger: null,
 		validator: defaultValidator,
 		architecture: defaultArchitecture,
