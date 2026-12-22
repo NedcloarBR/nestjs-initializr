@@ -5,6 +5,7 @@ export * from "./dropdown-menu";
 export * from "./form";
 export * from "./icon";
 export * from "./input";
+export * from "./kbd";
 export * from "./label";
 export * from "./radio-group";
 export * from "./scroll-area";

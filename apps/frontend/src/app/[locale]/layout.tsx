@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { materialIcons, sourceSans } from "@/fonts";
+import { inconsolata, manrope } from "@/fonts";
 import { routing } from "@/lib/i18n/routing";
 import { ThemeProvider } from "@/providers/theme-provider";
 
@@ -36,14 +36,14 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
 	const messages = await getMessages({ locale });
 
 	return (
-		<html lang={locale} suppressHydrationWarning={true} className={`${sourceSans.variable} ${materialIcons.variable}`}>
-			<body className="bg-nest-background dark:bg-nest-background">
+		<html lang={locale} suppressHydrationWarning={true} className={`${manrope.variable} ${inconsolata.variable}`}>
+			<body>
 				<ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange={true}>
 					<NextIntlClientProvider messages={messages}>
 						<TooltipProvider>
-							<main className="m-0 h-screen p-0 font-medium">
+							<main className="min-h-dvh">
 								{children}
-								<Toaster position="top-center" />
+								<Toaster />
 							</main>
 						</TooltipProvider>
 					</NextIntlClientProvider>

@@ -305,6 +305,14 @@ export function getModuleTitle(name: string): string {
 	return rawModules.find((module) => module.name === name)?.title ?? name;
 }
 
+export function isModuleName(name: string): name is ModuleName {
+	return rawModules.some((module) => module.name === name);
+}
+
+export function getModuleIconType(name: string): "svg" | "png" {
+	return rawModules.find((module) => module.name === name)?.iconType ?? "svg";
+}
+
 /** Names used by configs saved before they matched the generator's plugin names */
 const legacyModuleNames: Record<string, ModuleName> = {
 	"nestjs-i18n": "i18n",

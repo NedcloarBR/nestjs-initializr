@@ -144,6 +144,7 @@ export class MyPlugin extends BasePlugin {
 
 - Biome is the sole linter/formatter — do not add ESLint or Prettier config
 - Frontend: Tailwind classes must be sorted (`useSortedClasses: error`); `dangerouslySetInnerHTML` is blocked
+- Frontend identity: follow the design system below (tokens, layout, patterns of chosen items, dialogs, toasts, shortcuts and icons); update it when a new pattern appears
 - Backend: `unsafeParameterDecoratorsEnabled: true` is intentional for NestJS decorators
 - Prefer `yarn nx <target>` over raw `npx` commands to preserve Nx cache
 
@@ -152,3 +153,7 @@ export class MyPlugin extends BasePlugin {
 - Conventional Commits enforced by Husky: `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `perf:`, `ci:`, `build:`, `types:`, `revert:`
 - Branch from `master`: `feature/<short-description>` or `fix/<short-description>`
 - Regular merge commits (not squash)
+
+## Design system
+
+@docs/DESIGN_SYSTEM.md

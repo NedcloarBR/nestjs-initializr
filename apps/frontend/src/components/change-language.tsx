@@ -28,13 +28,13 @@ export function ChangeLanguage() {
 
 	// biome-ignore lint/suspicious/useIterableCallbackReturn: <>
 	const currentLang = Languages.map((lang) => {
-		if (locale === lang.code) return <span key={`key_${lang.code}`} className={`fi fi-${lang.flag} size-6`} />;
+		if (locale === lang.code) return <span key={`key_${lang.code}`} className={`fi fi-${lang.flag} rounded-[2px]`} />;
 	});
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild={true}>
-				<Button type="button" variant="ghost" className="flex cursor-pointer focus:outline-none">
+				<Button type="button" variant="ghost" size="icon">
 					{currentLang}
 					<span className="sr-only">{t("change")}</span>
 				</Button>

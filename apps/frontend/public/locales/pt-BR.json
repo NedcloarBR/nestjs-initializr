@@ -770,24 +770,17 @@
 			"config": "Salvar configuração",
 			"preview": "Ver arquivos",
 			"share": "Copiar link",
-			"summary": "{count, plural, =0 {Nenhum módulo selecionado} one {# módulo selecionado} other {# módulos selecionados}}",
 			"done": "{name} baixado",
 			"nextSteps": "Extraia o arquivo e rode: {command}",
 			"shared": "Link copiado. Quem abrir verá estas mesmas escolhas.",
 			"shareFailed": "O navegador não permitiu copiar o link.",
-			"previewHint": "Mostra os arquivos do projeto sem baixar",
-			"configHint": "Baixa suas escolhas em um .json para carregar depois",
-			"shareHint": "Copia um link que abre o site com estas escolhas"
+			"configShort": "Salvar escolhas"
 		},
 		"ActionsTooltip": {
 			"loadConfig": "Carregar escolhas de um arquivo .json salvo",
 			"resetConfig": "Voltar tudo ao padrão"
 		},
 		"Filter": {
-			"searchByTerm": "Buscar módulos",
-			"selectCategory": "Filtrar módulos",
-			"allCategories": "Todos",
-			"clearFilter": "Limpar busca",
 			"categories": {
 				"linter-formatter": "Linter e formatação",
 				"test-runner": "Testes",
@@ -803,28 +796,29 @@
 			},
 			"selected": "Selecionados ({count})",
 			"noResults": "Nenhum módulo encontrado.",
-			"noneSelected": "Nenhum módulo selecionado ainda."
+			"sectionCount": "{selected, plural, =0 {{total}} other {# de {total}}}"
 		},
 		"ExtraPackages": {
 			"title": "Pacotes extras",
 			"description": "Qualquer pacote do npm que não esteja na lista de módulos",
-			"noPackages": "Nenhum pacote extra adicionado",
-			"info": "Os pacotes entram no package.json, sem código de exemplo ou configuração.",
 			"add": "Adicionar",
 			"remove": "Remover",
-			"version": "Versão:",
 			"viewOnNPM": "Ver no npm",
 			"Dependency": {
-				"dev": "Desenvolvimento",
-				"prod": "Produção"
+				"devShort": "Dev",
+				"prodShort": "Prod"
 			},
 			"search": "Nome do pacote, como zod",
-			"searchDescription": "Busque no npm e adicione ao package.json. A chave em cada pacote escolhe entre produção e desenvolvimento."
+			"searchDescription": "Busque no npm e adicione ao package.json, como dependência de produção ou de desenvolvimento.",
+			"kind": "Tipo de dependência de {name}",
+			"weekly": "{count} por semana",
+			"added": "Adicionado",
+			"addedCount": "{count, plural, one {# adicionado} other {# adicionados}}",
+			"noResults": "Nenhum pacote encontrado",
+			"close": "Fechar"
 		},
 		"Vulnerabilities": {
 			"found": "{count, plural, one {# vulnerabilidade conhecida} other {# vulnerabilidades conhecidas}} (mais grave: {severity})",
-			"more": "e mais {count}",
-			"upgrade": "Atualizar para v{version}",
 			"fixedIn": "corrigida na v{version}",
 			"noFix": "Ainda não há versão corrigida.",
 			"severity": {
@@ -854,21 +848,83 @@
 			"testRunner": "Jest trocado por Vitest, porque o Jest não funciona nesta combinação.",
 			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}.",
 			"logger": "{from} trocado por {to}, porque o {from} não funciona neste Node.js.",
-			"validator": "Validação trocada de {from} para class-validator, porque o NestJS 11 não aceita Standard Schema."
+			"validator": "Validação trocada de {from} para class-validator, porque o NestJS 11 não aceita Standard Schema.",
+			"adjusted": "Escolhas ajustadas"
 		},
 		"Preview": {
 			"title": "Arquivos do projeto",
 			"description": "{count, plural, one {# arquivo será gerado} other {# arquivos serão gerados}}. As senhas do .env são aleatórias e mudam a cada geração.",
 			"files": "Arquivos",
-			"copy": "Copiar conteúdo",
-			"download": "Baixar projeto"
+			"copy": "Copiar",
+			"download": "Baixar projeto",
+			"copied": "Copiado",
+			"filter": "Filtrar arquivos",
+			"noMatch": "Nenhum arquivo com esse nome",
+			"close": "Fechar",
+			"loading": "Gerando os arquivos do projeto…"
+		},
+		"Project": {
+			"title": "Seu projeto",
+			"choices": "Escolhas",
+			"modules": "Módulos",
+			"noModules": "Nenhum módulo ainda. Ligue os que quiser na lista ou comece por um destes.",
+			"remove": "Remover {name}",
+			"vulnerableHint": "Esta versão tem vulnerabilidades conhecidas. Abra Adicionar para ver os detalhes e atualizar.",
+			"switchKind": "Alternar entre produção e desenvolvimento",
+			"starters": "Para começar",
+			"showAll": "Ver todos",
+			"showLess": "Mostrar menos"
+		},
+		"Page": {
+			"title": "Novo projeto NestJS",
+			"lead": "Escolha as versões, os módulos e os pacotes. O projeto sai pronto para rodar, com os módulos já ligados entre si.",
+			"modulesTitle": "Módulos",
+			"modulesLead": "Ligue o que o projeto precisa. Cada módulo já sai conectado aos outros que estiverem ligados: o Swagger documenta as rotas deles, o health check verifica os serviços, e assim por diante."
+		},
+		"Nav": {
+			"label": "Seções do gerador",
+			"project": "Projeto",
+			"modules": "Módulos",
+			"basics": "Nome e versões",
+			"shortcuts": {
+				"title": "Atalhos",
+				"search": "Buscar módulos",
+				"generate": "Gerar projeto",
+				"preview": "Ver arquivos"
+			}
+		},
+		"Search": {
+			"trigger": "Buscar módulos",
+			"placeholder": "Nome do módulo ou o que ele faz",
+			"help": "Use as setas para escolher e Enter para ir até o módulo.",
+			"selected": "Ligado"
+		},
+		"Terminal": {
+			"title": "Para rodar",
+			"packageManager": "Gerenciador de pacotes",
+			"copy": "Copiar comandos",
+			"copied": "Comandos copiados"
+		},
+		"Finish": {
+			"title": "Tudo pronto?",
+			"summary": "{name} sai com {modules, plural, one {# módulo} other {# módulos}}{packages, plural, =0 {} one { e # pacote extra} other { e # pacotes extras}}, já ligados entre si e prontos para rodar. Confira os arquivos antes, se quiser.",
+			"preview": "Ver arquivos",
+			"generate": "Gerar projeto",
+			"license": "Código aberto, licença MIT",
+			"icons": "Ícones de arquivos: Material Icon Theme",
+			"repository": "Código no GitHub",
+			"summaryEmpty": "{name} ainda não tem módulos: sai só com a base do NestJS e as escolhas do projeto. Ligue os módulos acima ou gere assim mesmo."
 		}
 	},
 	"RecentHistory": {
 		"title": "Recentes",
-		"description": "Os últimos projetos gerados neste navegador. Clique para carregar.",
-		"empty": "Nenhum projeto recente encontrado",
-		"clear": "Limpar histórico"
+		"description": "Os últimos projetos gerados neste navegador. Escolha um para recomeçar a partir dele.",
+		"empty": "Os projetos que você gerar aparecem aqui.",
+		"clear": "Limpar histórico",
+		"load": "Carregar",
+		"close": "Fechar",
+		"noModules": "Sem módulos",
+		"count": "{count, plural, one {# projeto} other {# projetos}}"
 	},
 	"ApiStatus": {
 		"title": "Status da API",
@@ -883,6 +939,11 @@
 			"ok": "OK",
 			"error": "Erro",
 			"unknown": "desconhecido"
+		},
+		"short": {
+			"checking": "Verificando a API",
+			"ok": "API online",
+			"down": "API fora do ar"
 		}
 	},
 	"Dialog": {

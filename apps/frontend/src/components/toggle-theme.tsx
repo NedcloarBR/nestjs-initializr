@@ -1,5 +1,6 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { Button } from "./ui";
@@ -12,13 +13,11 @@ export function ToggleTheme() {
 		<Button
 			type="button"
 			variant="ghost"
-			className="cursor-pointer"
+			size="icon"
 			aria-label={t("toggleTheme")}
 			onClick={() => setTheme(resolvedTheme === "light" ? "dark" : "light")}>
-			<span aria-hidden className="material-icons text-nest-primary-gradient hover:text-black dark:hover:text-white">
-				<span className="dark:hidden">dark_mode</span>
-				<span className="hidden dark:inline">light_mode</span>
-			</span>
+			<Moon aria-hidden className="dark:hidden" />
+			<Sun aria-hidden className="hidden dark:block" />
 		</Button>
 	);
 }

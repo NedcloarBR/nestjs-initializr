@@ -5,8 +5,8 @@
 	"tsx": true,
 	"tailwind": {
 		"config": "",
-		"css": "apps/frontend/src/styles/shadcn.css",
-		"baseColor": "neutral",
+		"css": "apps/frontend/src/styles/global.css",
+		"baseColor": "slate",
 		"cssVariables": true,
 		"prefix": ""
 	},

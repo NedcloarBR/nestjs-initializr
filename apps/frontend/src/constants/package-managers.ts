@@ -1,1 +1,1 @@
-export const packageManagers = ["npm", "yarn", "pnpm"];
+export const packageManagers = ["npm", "yarn", "pnpm"] as const;

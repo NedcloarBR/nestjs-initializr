@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useController, useFormContext } from "react-hook-form";
 import { loggerTitles } from "@/constants/loggers";
@@ -16,6 +17,7 @@ import { getModuleTitle } from "@/constants/modules";
 import { mainTypeLabels } from "@/constants/nest-versions";
 import { useChoiceContext } from "@/hooks/use-choice-context";
 import { useChoiceLabel } from "@/hooks/use-choice-label";
+import { cn } from "@/lib/utils";
 import {
 	Button,
 	Dialog,
@@ -37,10 +39,42 @@ interface Props {
 	onOpenChange: (isOpen: boolean) => void;
 }
 
-function ChoiceIcon({ icon }: { icon: NonNullable<ModuleOptionChoice["icon"]> }) {
-	if ("subfolder" in icon) return <Icon {...icon} className="size-8 shrink-0 object-contain" />;
+function ChoiceGlyph({ icon, isChosen }: { icon: NonNullable<ModuleOptionChoice["icon"]>; isChosen: boolean }) {
+	if ("subfolder" in icon) return <Icon {...icon} className="size-5 object-contain" />;
 	const Generic = icon;
-	return <Generic aria-hidden className="text-muted-foreground size-8 shrink-0 p-1" />;
+	return <Generic aria-hidden className={cn("size-[18px]", isChosen ? "text-brand" : "text-muted-foreground")} />;
+}
+
+function ChoiceIcon({ icon, isChosen }: { icon: NonNullable<ModuleOptionChoice["icon"]>; isChosen: boolean }) {
+	return (
+		<span
+			className={cn(
+				"bg-background/70 grid size-9 shrink-0 place-items-center rounded-[10px] border transition-colors",
+				isChosen && "border-primary/30"
+			)}>
+			<ChoiceGlyph icon={icon} isChosen={isChosen} />
+		</span>
+	);
+}
+
+/** Box of a multiple choice, dot of a single one; the input itself stays for the keyboard and screen readers */
+function ChoiceMark({ isChosen, isMultiple }: { isChosen: boolean; isMultiple: boolean }) {
+	return (
+		<span
+			aria-hidden
+			className={cn(
+				"grid size-[18px] shrink-0 place-items-center border transition-colors",
+				isMultiple ? "rounded-[5px]" : "rounded-full",
+				isChosen ? "bg-primary-gradient border-transparent text-white" : "border-border-strong"
+			)}>
+			{isChosen &&
+				(isMultiple ? (
+					<Check className="size-3" strokeWidth={3} />
+				) : (
+					<span className="size-1.5 rounded-full bg-white" />
+				))}
+		</span>
+	);
 }
 
 export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChange }: Props) {
@@ -118,7 +152,7 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 						const isCompact = option.choices.every(({ icon }) => !icon);
 						return (
 							<fieldset key={option.name} className="space-y-2">
-								<legend className="text-sm font-medium">{t(`options.${option.name}.label`)}</legend>
+								<legend className="text-heading text-sm font-bold">{t(`options.${option.name}.label`)}</legend>
 								<p className="text-muted-foreground text-xs leading-relaxed">
 									{t(`options.${option.name}.help`)}
 									{option.multiple && ` ${t(option.optional ? "optionalHint" : "multipleHint")}`}
@@ -134,38 +168,43 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 											<Label
 												key={value}
 												htmlFor={id}
-												className={`focus-within:ring-ring hover:bg-accent has-disabled:text-muted-foreground flex cursor-pointer items-center rounded-lg border transition-all focus-within:ring-2 has-disabled:cursor-not-allowed has-disabled:hover:bg-transparent ${isCompact ? "gap-2 p-2" : "gap-3 p-3"} ${
-													isChosen ? "border-primary bg-primary/5" : "border-border"
-												}`}>
+												className={cn(
+													"has-focus-visible:ring-ring/50 group/choice flex cursor-pointer items-center rounded-xl border font-normal transition-colors has-focus-visible:ring-[3px] has-disabled:cursor-not-allowed has-disabled:border-dashed",
+													isCompact ? "gap-2.5 px-3 py-2.5" : "gap-3 p-3",
+													isChosen
+														? "border-primary/60 bg-card shadow-[0_10px_30px_-18px_var(--primary)]"
+														: "bg-card/70 hover:border-border-strong has-disabled:hover:border-border has-disabled:bg-transparent"
+												)}>
 												<input
 													id={id}
 													type={option.multiple ? "checkbox" : "radio"}
 													name={`${module}-${option.name}`}
-													className="accent-primary size-4 shrink-0"
+													className="sr-only"
 													checked={isChosen}
 													disabled={missing.length > 0}
 													onChange={() => choose(option, value)}
 												/>
-												{icon && <ChoiceIcon icon={icon} />}
+												{icon && <ChoiceIcon icon={icon} isChosen={isChosen} />}
 												{flag && <span aria-hidden className={`fi fi-${flag} shrink-0 rounded-sm text-xl`} />}
-												<span className="min-w-0 space-y-1">
-													<span className="block text-sm font-medium break-words">{choiceLabel(option, choice)}</span>
+												<span className="min-w-0 flex-1 space-y-0.5">
+													<span className="text-heading group-has-disabled/choice:text-muted-foreground block text-sm font-bold break-words">
+														{choiceLabel(option, choice)}
+													</span>
 													{flag && (
 														<span className="text-muted-foreground block text-xs font-normal">
 															{languageNames.of(value)}
 														</span>
 													)}
 													{t.has(descriptionKey) && (
-														<span className="text-muted-foreground block text-xs font-normal">{t(descriptionKey)}</span>
+														<span className="block text-xs leading-relaxed font-normal">{t(descriptionKey)}</span>
 													)}
 													{missing.map((message) => (
-														<span
-															key={message}
-															className="block text-xs font-normal text-amber-700 dark:text-amber-400">
+														<span key={message} className="text-warning block text-xs font-medium">
 															{message}
 														</span>
 													))}
 												</span>
+												<ChoiceMark isChosen={isChosen} isMultiple={option.multiple} />
 											</Label>
 										);
 									})}
@@ -182,9 +221,7 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 
 				<DialogFooter>
 					<DialogClose asChild>
-						<Button type="button" className="cursor-pointer">
-							{t("done")}
-						</Button>
+						<Button type="button">{t("done")}</Button>
 					</DialogClose>
 				</DialogFooter>
 			</DialogContent>
