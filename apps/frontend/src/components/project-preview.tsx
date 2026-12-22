@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ThemedToken } from "shiki/core";
 import { buildFileTree, type FileNode } from "@/lib/file-tree";
 import { highlight, languageOf } from "@/lib/highlight";
+import { isMiddleButton, wheelScrollX } from "@/lib/tab-strip";
 import { cn } from "@/lib/utils";
 import { FileIcon, FolderIcon } from "./file-icon";
 import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Spinner } from "./ui";
@@ -338,7 +339,7 @@ export function ProjectPreview({ files, isLoading, onClose, onGenerate }: Props)
 
 						<section aria-label={current} className="bg-code flex min-h-0 min-w-0 flex-1 flex-col">
 							<div className="flex items-end border-b border-white/10 bg-black/25">
-								<div className="flex min-w-0 flex-1 overflow-x-auto">
+								<div ref={wheelScrollX} className="flex min-w-0 flex-1 overflow-x-auto">
 									{openTabs.map((path) => (
 										<div
 											key={path}
@@ -351,6 +352,8 @@ export function ProjectPreview({ files, isLoading, onClose, onGenerate }: Props)
 											<button
 												type="button"
 												onClick={() => setSelected(path)}
+												onMouseDown={(event) => isMiddleButton(event) && event.preventDefault()}
+												onAuxClick={(event) => isMiddleButton(event) && closeTab(path)}
 												className="flex cursor-pointer items-center gap-1.5 py-2.5 pr-1 pl-3.5 outline-none">
 												<FileIcon path={path} />
 												{path.split("/").pop()}
