@@ -52,6 +52,13 @@ const rawModules = [
 		category: ModuleCategory.CONFIG
 	},
 	{
+		title: "Dev Container",
+		name: "devcontainer",
+		descriptionKey: "Modules.devcontainer.description",
+		iconType: "svg",
+		category: ModuleCategory.CONFIG
+	},
+	{
 		title: "NestJS i18n",
 		name: "i18n",
 		descriptionKey: "Modules.i18n.description",

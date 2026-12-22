@@ -93,7 +93,9 @@
 			"github-actions": {
 				"description": "Runs the lint, the build and the tests on every push and pull request on GitHub, and keeps the dependencies up to date with Dependabot."
 			},
-
+			"devcontainer": {
+				"description": "Opens the project in a container with Node.js and the editor extensions ready and, with Docker, the services of the project running beside it."
+			},
 			"husky": {
 				"description": "Runs automatic checks on Git hooks, such as lint, tests and the message format, and stops commits and pushes that have problems."
 			},

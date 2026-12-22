@@ -190,7 +190,7 @@ The `@Plugin()` decorator accepts the following options:
 | 200 | Git hooks (Husky) |
 | 100 | Extras, utilities |
 | 50 | Test runner |
-| 40 | CI (GitHub Actions) |
+| 40 | CI (GitHub Actions), Dev Container |
 
 ---
 
