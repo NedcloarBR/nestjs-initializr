@@ -19,7 +19,7 @@
 		"FormSchema": {
 			"projectName": {
 				"min": "O nome do projeto é obrigatório",
-				"max": "O nome do projeto deve ter menos de 214 caracteres",
+				"max": "O nome do projeto deve ter no máximo 214 caracteres",
 				"regex": "Use o formato de nome do npm: letras minúsculas, números e hífen, como meu-projeto ou @org/meu-projeto",
 				"default": "@organizacao/nome-do-projeto"
 			},
@@ -31,7 +31,8 @@
 			"Generate": "Não foi possível gerar. Confira a conexão e tente de novo.",
 			"rejected": "O gerador não aceita esta combinação:",
 			"invalidForm": "Confira os campos destacados antes de continuar.",
-			"rateLimited": "Muitas gerações em pouco tempo. Espere um minuto e tente de novo."
+			"rateLimited": "Muitas gerações em pouco tempo. Espere um minuto e tente de novo.",
+			"unknownModules": "O servidor ainda não conhece {modules}. Ele pode estar desatualizado: tente de novo em alguns minutos ou desligue esses módulos."
 		},
 		"Metadata": {
 			"title": "Projeto",
@@ -75,95 +76,235 @@
 			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
 			"unsupported": "Não funciona com esta combinação: NestJS {nestVersion} e {mainType}.",
 			"config": {
-				"description": "Carrega as variáveis do .env já com os tipos certos. Se faltar alguma ou o valor for inválido, a aplicação não inicia e mostra o motivo."
+				"description": "Lê as configurações da aplicação a partir de variáveis de ambiente e valida cada uma ao iniciar. O código acessa valores com tipo, em vez de ler process.env direto."
 			},
 			"swagger": {
-				"description": "Cria uma página com todas as rotas da API, onde dá para testar cada uma pelo navegador."
+				"description": "Gera a documentação da API no padrão OpenAPI a partir dos controllers e DTOs, com uma página para consultar e testar as rotas."
 			},
 			"necord": {
-				"description": "Base para criar um bot de Discord, com comandos e eventos no estilo do NestJS."
+				"description": "Framework para criar bots de Discord com NestJS. Slash commands, botões, menus, modais e eventos são declarados com decorators."
 			},
 			"nestwhats": {
-				"description": "Base para criar um bot de WhatsApp, com comandos e eventos no estilo do NestJS."
+				"description": "Biblioteca para criar bots de WhatsApp com NestJS. Comandos e eventos das conversas são tratados com decorators."
 			},
 			"graphql": {
-				"description": "Adiciona uma API GraphQL com um exemplo funcionando. O schema é criado a partir das suas classes."
+				"description": "API em GraphQL, em que o cliente pede em uma única consulta só os campos de que precisa. O schema é gerado a partir das classes e resolvers."
 			},
 			"husky": {
-				"description": "Confere o código e a mensagem automaticamente a cada commit. Evita subir código fora do padrão."
+				"description": "Roda verificações automáticas nos hooks do Git, como lint, testes e formato da mensagem, e barra commits e pushes com problema."
 			},
 			"i18n": {
-				"description": "Permite que a API responda em vários idiomas, com as traduções em arquivos JSON."
+				"description": "Traduz as respostas da API para o idioma de cada cliente. Os textos ficam em arquivos JSON, um conjunto por idioma."
 			},
 			"toolkit": {
-				"description": "Pacote com utilitários para NestJS: configuração tipada, geração de chaves secretas e funções prontas."
+				"description": "Conjunto de utilitários para NestJS: configuração tipada, geração de chaves secretas e funções auxiliares de uso comum."
 			},
 			"nestjs-prisma": {
-				"description": "Conecta o projeto a um banco de dados com o Prisma, usando a biblioteca nestjs-prisma."
+				"description": "Acesso a banco de dados com o Prisma, um ORM que gera um cliente tipado a partir do schema. A integração é feita pela biblioteca nestjs-prisma, com módulo e service prontos."
 			},
 			"prisma-standalone": {
-				"description": "Conecta o projeto a um banco de dados com o Prisma, sem biblioteca extra. O código da conexão fica no seu projeto."
+				"description": "Acesso a banco de dados com o Prisma, um ORM que gera um cliente tipado a partir do schema. O módulo e o service ficam no código do projeto, livres para alterar."
 			},
 			"linterMissing": "Precisa de um linter. Escolha um em Linter e formatação.",
-			"conflictsWith": "Não funciona junto com {modules}. Desligue um para usar o outro."
+			"conflictsWith": "Não funciona junto com {modules}. Desligue um para usar o outro.",
+			"health": {
+				"description": "Rota que informa se a aplicação e os serviços de que ela depende, como banco de dados e filas, estão funcionando. É consultada por balanceadores, orquestradores e monitores."
+			},
+			"throttler": {
+				"description": "Limita quantas requisições cada cliente pode fazer em um período. Protege a API de abuso, robôs e tentativas de adivinhar senhas."
+			},
+			"cls": {
+				"description": "Guarda dados da requisição atual, como o id dela e o usuário, e os deixa acessíveis em qualquer service, sem passá-los por parâmetro."
+			},
+			"repl": {
+				"description": "Um terminal interativo com a aplicação carregada, para chamar qualquer service ou repositório à mão, como o artisan tinker. Funciona localmente e dentro do container."
+			},
+			"schedule": {
+				"description": "Executa tarefas em horários marcados ou intervalos fixos, com expressões cron. Serve para limpezas, relatórios e sincronizações periódicas."
+			},
+			"nodeVersionUnsupported": "Precisa do Node.js {versions}.",
+			"or": " ou ",
+			"http-client": {
+				"description": "Cliente para chamar APIs externas de dentro dos services, injetável e com tempo limite por requisição."
+			},
+			"typeorm": {
+				"description": "ORM para bancos SQL baseado em classes: cada entidade representa uma tabela, e as consultas são feitas por repositórios ou query builder."
+			},
+			"drizzle": {
+				"description": "ORM leve para bancos SQL, com consultas tipadas e sintaxe próxima do próprio SQL. Boa escolha para quem quer controle sobre as consultas."
+			},
+			"sequelize": {
+				"description": "ORM para bancos SQL baseado em models, com associações, validações, escopos e transações. É um dos mais antigos e usados do Node.js."
+			},
+			"mongoose": {
+				"description": "Modela os dados do MongoDB com schemas: define os campos, valida os documentos e oferece consultas, hooks e referências entre coleções."
+			},
+			"cache": {
+				"description": "Guarda por um tempo o resultado de consultas e respostas, para não repetir trabalho lento. Deixa a API mais rápida e alivia o banco de dados."
+			},
+			"bullmq": {
+				"description": "Filas de tarefas que rodam em segundo plano, com novas tentativas, atraso e prioridade. Serve para trabalhos demorados, como gerar arquivos e processar imagens, sem travar a requisição."
+			},
+			"event-emitter": {
+				"description": "Eventos dentro da própria aplicação: um service publica que algo aconteceu e outros reagem, sem que um conheça o outro."
+			},
+			"cqrs": {
+				"description": "Separa as operações que alteram dados (commands) das que só leem (queries), cada uma com seu handler. Ajuda a organizar domínios com muitas regras de negócio."
+			},
+			"websockets": {
+				"description": "Conexão aberta entre cliente e servidor para trocar mensagens em tempo real. Serve para chats, notificações e painéis ao vivo."
+			},
+			"microservices": {
+				"description": "Comunicação entre serviços por mensagens, em vez de HTTP. A aplicação responde a pedidos e reage a eventos publicados por outros serviços."
+			},
+			"serve-static": {
+				"description": "Serve arquivos estáticos, como HTML, imagens ou o build de um front-end, pela mesma aplicação que responde a API."
+			},
+			"elasticsearch": {
+				"description": "Cliente do Elasticsearch, um mecanismo de busca para grandes volumes de dados. Permite busca por texto com relevância, filtros e agregações."
+			},
+			"mail": {
+				"description": "Envio de e-mails a partir de templates HTML, como confirmações, avisos e recuperação de senha. O provedor pode ser trocado sem mudar o código que envia."
+			},
+			"storage": {
+				"description": "Envio, leitura e remoção de arquivos por uma interface única, em disco ou na nuvem. Gera links temporários para baixar arquivos privados."
+			},
+			"authentication": {
+				"description": "Cadastro, login e proteção das rotas da API, com sessão por cookie ou token JWT. Cuida do hash das senhas, da renovação dos tokens e do encerramento das sessões."
+			},
+			"locks": {
+				"description": "Garante que um trecho de código rode em uma só instância da aplicação por vez. Evita que duas cópias do servidor façam o mesmo trabalho ou alterem o mesmo dado juntas."
+			},
+			"resilience": {
+				"description": "Protege a aplicação quando um serviço externo fica lento ou cai: repete a chamada, limita a espera, interrompe chamadas a quem está falhando e usa uma resposta alternativa."
+			},
+			"idempotency": {
+				"description": "Impede que uma requisição repetida seja processada duas vezes, como um pagamento reenviado por falha de rede. O cliente envia uma chave, e as repetições recebem a resposta da primeira."
+			},
+			"outbox": {
+				"description": "Grava as mensagens na mesma transação dos dados e as entrega depois, com novas tentativas. Assim, banco e mensagens nunca ficam em desacordo se algo falhar no meio."
+			},
+			"workflows": {
+				"description": "Processos de várias etapas que podem durar horas ou dias, como um pedido da compra à entrega. Cada etapa é gravada, e o processo continua de onde parou se a aplicação reiniciar."
+			},
+			"webhooks": {
+				"description": "Avisa outros sistemas por HTTP quando algo acontece na aplicação, com assinatura, novas tentativas e histórico de entregas. Também recebe webhooks e confere se são autênticos."
+			},
+			"mcp": {
+				"description": "Expõe funções da aplicação a assistentes de IA, como Claude e ChatGPT, pelo Model Context Protocol. Cada método publicado vira uma ferramenta que o assistente pode usar."
+			},
+			"ai": {
+				"description": "Integra modelos de linguagem à aplicação para gerar textos, extrair dados e criar agentes. A mesma interface atende vários provedores, e um assume quando o outro falha."
+			},
+			"observe": {
+				"description": "Monitoramento da equipe do NestJS: mostra em um painel o desempenho das requisições, jobs e consultas ao banco, e os erros de cada um."
+			},
+			"sentry": {
+				"description": "Captura os erros da aplicação e os agrupa no Sentry, com stack trace, dados da requisição e frequência. Também mede o desempenho das rotas."
+			},
+			"opentelemetry": {
+				"description": "Coleta traces, métricas e logs no padrão aberto OpenTelemetry. Mostra por onde cada requisição passou e onde gastou tempo, em ferramentas como Grafana, Jaeger e Datadog."
+			}
 		},
 		"ModuleOptions": {
 			"title": "Opções do {module}",
-			"description": "Para mudar depois, use o botão de ajustes no card do módulo.",
+			"description": "Você pode mudar depois pelo botão de ajustes no card.",
 			"configure": "Configurar {module}",
-			"multipleHint": "Escolha pelo menos uma.",
-			"optionalHint": "Pode deixar sem nenhuma.",
+			"multipleHint": "Escolha pelo menos uma opção.",
+			"optionalHint": "Pode deixar todas desmarcadas.",
 			"dockerMissing": "Precisa do Docker. Ligue o módulo Docker para usar.",
 			"platformMissing": "Funciona só com a plataforma {platforms}.",
+			"nodeVersionUnsupported": "Precisa do Node.js {versions}.",
 			"done": "Concluir",
 			"options": {
 				"platforms": {
 					"label": "Como conectar ao WhatsApp",
-					"help": "Biblioteca que faz a conexão. Com as duas, o projeto sai com um cliente para cada.",
+					"help": "Biblioteca que faz a conexão com o WhatsApp. É possível usar as duas.",
 					"choices": {
-						"whatsapp-web-js": "Abre o WhatsApp Web em um navegador invisível. Mais completo, mas usa mais memória.",
-						"baileys": "Conecta direto aos servidores do WhatsApp, sem navegador. Mais leve."
+						"whatsapp-web-js": "Controla o WhatsApp Web em um navegador em segundo plano. Tem mais recursos, mas usa mais memória.",
+						"baileys": "Conecta direto aos servidores do WhatsApp, sem navegador. Usa menos memória."
 					}
 				},
 				"extensions": {
 					"label": "Extensões",
 					"choices": {
-						"localization": "Traduz nomes e descrições dos comandos. Vem com um /ping de exemplo.",
+						"localization": "Traduz nomes e descrições dos comandos para o idioma de cada usuário.",
 						"pagination": "Mensagens com várias páginas e botões para navegar.",
-						"lavalink": "Toca música nos canais de voz, com o servidor Lavalink no Docker.",
-						"dashboard": "Página para ler o QR code e acompanhar os clientes, protegida por senha.",
-						"webhook": "Envia os eventos do WhatsApp para uma URL sua.",
-						"locale": "Responde no idioma do contato, descoberto pelo código do país do telefone.",
-						"scalar-api-reference": "Outra página de documentação, mais moderna, em /docs/reference."
+						"list-pagination": "Divide listas longas em páginas e informa o total de itens e de páginas.",
+						"dead-letters": "Rotas protegidas para ver, reenviar e apagar as mensagens que não puderam ser entregues.",
+						"retention": "Apaga toda noite os processos terminados há mais de 30 dias, para a tabela não crescer sem limite.",
+						"webhook-routes": "Rotas protegidas para cadastrar quem recebe os webhooks, acompanhar as entregas e reenviar.",
+						"lavalink": "Toca música nos canais de voz, por meio de um servidor Lavalink.",
+						"dashboard": "Página protegida por senha para ler o QR code e acompanhar as conexões.",
+						"webhook": "Repassa os eventos do WhatsApp por HTTP para outro sistema.",
+						"locale": "Responde no idioma do contato, deduzido do código do país no telefone.",
+						"scalar-api-reference": "Outra interface para a documentação, com busca, exemplos em várias linguagens e cliente para testar as rotas.",
+						"board": "Painel do Bull Board, protegido por senha, para acompanhar as filas e repetir jobs que falharam.",
+						"authorization": "Papéis e permissões: define o que cada pessoa pode fazer em cada rota.",
+						"migrations": "Versiona as mudanças nas tabelas em arquivos, aplicados em ordem em cada ambiente. Permite revisar e desfazer cada mudança.",
+						"auto-migrate": "Aplica as migrations pendentes quando a aplicação inicia, em vez de por um comando separado.",
+						"db-seed": "Preenche o banco com dados iniciais ou de teste, por um comando.",
+						"seeds": "Preenche o banco com dados iniciais ou de teste, por um comando.",
+						"transactions": "Com o decorator @Transactional(), tudo que o método grava é confirmado junto ou desfeito se algo falhar.",
+						"snake-naming": "Nomeia tabelas e colunas em snake_case: createdAt no código vira created_at no banco.",
+						"logger": "Registra nos logs quando as chamadas a um serviço são interrompidas, retomadas ou trocadas por uma resposta alternativa.",
+						"stdio": "Permite que o próprio assistente inicie o servidor na máquina da pessoa, como no Claude Desktop e em IDEs.",
+						"usage-log": "Registra quantos tokens e quanto tempo cada chamada ao modelo gastou.",
+						"error-source": "Mostra no painel as linhas do código em volta de cada erro.",
+						"forward-logs": "Mostra os logs no painel, com senhas e tokens mascarados. Precisa do plano Pro do Observe.",
+						"profiling": "Mostra quais funções consomem mais CPU em produção.",
+						"log-viewer": "Página protegida por senha para ler, filtrar e buscar os logs no navegador."
 					},
-					"help": "Recursos a mais para este módulo."
+					"help": "Recursos opcionais deste módulo.",
+					"names": {
+						"log-viewer": "Leitor de logs",
+						"authorization": "Autorização",
+						"dashboard": "Painel",
+						"locale": "Idioma do contato",
+						"dead-letters": "Mensagens com falha",
+						"retention": "Limpeza automática",
+						"webhook-routes": "Rotas de inscrição",
+						"stdio": "Processo local (stdio)",
+						"usage-log": "Registro de uso",
+						"profiling": "Análise de CPU",
+						"error-source": "Código dos erros",
+						"forward-logs": "Logs",
+						"logger": "Registro de eventos",
+						"transactions": "Transações",
+						"list-pagination": "Paginação",
+						"auto-migrate": "Migrations automáticas"
+					}
 				},
 				"database": {
 					"label": "Banco de dados",
-					"help": "O projeto sai com a conexão pronta. Os bancos com Docker também sobem pelo docker-compose.",
+					"help": "Onde a aplicação grava os dados.",
 					"choices": {
-						"postgres": "O mais usado com Prisma. Boa escolha se estiver em dúvida.",
-						"mysql": "Muito comum em hospedagens e sistemas existentes.",
-						"mariadb": "Alternativa livre e compatível com o MySQL.",
-						"sqlserver": "Banco da Microsoft. O container usa cerca de 2 GB de memória.",
-						"sqlite": "Um arquivo dentro do projeto, sem servidor. Bom para testes e projetos pequenos."
+						"postgres": "Banco relacional completo, com JSON, busca textual e extensões. Boa escolha se estiver em dúvida.",
+						"mysql": "Banco relacional muito comum em hospedagens e sistemas existentes.",
+						"mariadb": "Banco relacional de código aberto, criado a partir do MySQL e muito parecido com ele.",
+						"sqlserver": "Banco relacional da Microsoft, comum em empresas que usam .NET e Azure.",
+						"sqlite": "Banco em um único arquivo, sem servidor. Bom para testes e projetos pequenos."
 					}
 				},
 				"auth": {
 					"label": "Autenticação na documentação",
-					"help": "Mostra o botão Authorize no Swagger, para testar rotas protegidas. Não cria o login da API.",
+					"help": "Como a documentação envia as credenciais ao testar rotas protegidas. Só descreve o login: não o cria.",
 					"choices": {
 						"bearer": "Token enviado no header Authorization.",
-						"basic": "Usuário e senha.",
+						"basic": "Usuário e senha enviados em cada requisição.",
 						"api-key": "Chave enviada no header x-api-key."
+					},
+					"names": {
+						"basic": "Usuário e senha (Basic)",
+						"api-key": "Chave de API"
 					}
 				},
 				"driver": {
 					"label": "Servidor GraphQL",
-					"help": "Biblioteca que executa as consultas.",
+					"help": "Biblioteca que recebe e executa as consultas.",
 					"choices": {
-						"apollo": "O mais usado, funciona no Fastify e no Express.",
-						"mercurius": "Feito para o Fastify e mais rápido."
+						"apollo": "O mais usado, com grande ecossistema de ferramentas e plugins.",
+						"mercurius": "Feito para o Fastify, com foco em desempenho."
 					}
 				},
 				"intents": {
@@ -195,7 +336,7 @@
 				},
 				"hooks": {
 					"label": "Quando verificar",
-					"help": "Momento do Git em que cada verificação roda. Se ela falhar, o Git cancela a ação.",
+					"help": "Cada verificação roda em um momento do Git. Se ela falhar, o Git cancela a ação.",
 					"choices": {
 						"pre-commit": "Antes do commit: corrige e confere os arquivos alterados com o linter.",
 						"commit-msg": "Ao escrever o commit: confere se a mensagem segue a convenção.",
@@ -204,7 +345,7 @@
 				},
 				"convention": {
 					"label": "Convenção das mensagens de commit",
-					"help": "Regra usada pelo commitlint no hook commit-msg.",
+					"help": "O formato que as mensagens de commit devem seguir.",
 					"choices": {
 						"angular": "Padrão tipo(escopo): mensagem, com tipos como feat, fix e docs.",
 						"conventional": "As regras oficiais do Conventional Commits, parecidas com as do Angular."
@@ -212,7 +353,7 @@
 				},
 				"languages": {
 					"label": "Idiomas",
-					"help": "Cada idioma ganha um arquivo de tradução de exemplo."
+					"help": "Os idiomas em que a API responde."
 				},
 				"fallbackLanguage": {
 					"label": "Idioma padrão",
@@ -226,15 +367,312 @@
 						"accept-language": "O idioma que o navegador envia sozinho.",
 						"header": "Um header que o seu frontend envia, como x-lang: pt-BR."
 					}
+				},
+				"baileysAuth": {
+					"label": "Onde o Baileys guarda a sessão",
+					"help": "A sessão é o login do WhatsApp: sem ela, é preciso ler o QR code de novo.",
+					"choices": {
+						"files": "Em arquivos no servidor. Bom para desenvolvimento: uma queda durante a gravação pode corromper a sessão.",
+						"prisma": "No banco de dados do projeto, pelo Prisma.",
+						"typeorm": "No banco de dados do projeto, pelo TypeORM.",
+						"sequelize": "No banco de dados do projeto, pelo Sequelize.",
+						"mongoose": "No MongoDB do projeto, pelo Mongoose."
+					},
+					"names": {
+						"files": "Arquivos"
+					}
+				},
+				"store": {
+					"label": "Onde o cache fica",
+					"help": "O lugar que guarda os dados do cache.",
+					"choices": {
+						"memory": "Na memória de cada instância da API. É o mais rápido, mas se perde ao reiniciar.",
+						"redis": "No Redis, dividido entre todas as instâncias e mantido entre reinícios."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"adapter": {
+					"label": "Biblioteca",
+					"help": "Biblioteca que mantém a conexão com os clientes.",
+					"choices": {
+						"socket-io": "Reconecta sozinho, organiza clientes em salas e usa HTTP quando o WebSocket é bloqueado. O cliente precisa da biblioteca do Socket.IO.",
+						"ws": "WebSocket puro, mais leve. Qualquer cliente WebSocket conecta, inclusive o nativo do navegador."
+					}
+				},
+				"transport": {
+					"label": "Transporte",
+					"help": "Por onde as mensagens trafegam entre os serviços.",
+					"choices": {
+						"tcp": "Conexão direta entre os serviços, sem intermediário. Quem envia precisa que o outro esteja no ar.",
+						"redis": "Pub/sub do Redis: rápido e simples, mas quem está fora do ar perde a mensagem.",
+						"rabbitmq": "Broker com filas duráveis: as mensagens esperam enquanto o serviço está fora do ar."
+					}
+				},
+				"lavalinkPlugins": {
+					"label": "Plugins do Lavalink",
+					"help": "Acrescentam fontes de música, busca e efeitos ao Lavalink.",
+					"choices": {
+						"youtube": "Toca e busca músicas no YouTube e no YouTube Music.",
+						"lavasrc": "Aceita links e buscas do Spotify. O áudio vem do YouTube ou do SoundCloud.",
+						"lavasearch": "Busca álbuns, artistas e playlists, além de músicas.",
+						"sponsorblock": "Pula os trechos patrocinados dos vídeos do YouTube.",
+						"lavalyrics": "Mostra a letra da música que está tocando.",
+						"dunctebot": "Toca links do TikTok, Mixcloud, Reddit e outros sites, e lê textos em voz alta.",
+						"lavadspx": "Filtros de áudio extras: passa-alta, passa-baixa, normalização e eco."
+					}
+				},
+				"methods": {
+					"label": "Como o cliente se identifica",
+					"help": "Como a API reconhece quem já entrou. Os dois podem ser usados juntos.",
+					"choices": {
+						"session": "O navegador guarda um cookie que o JavaScript não lê, com proteção contra CSRF. Indicado para sites.",
+						"jwt": "O cliente envia um token de curta duração, renovado por um refresh token. Indicado para apps mobile e outros serviços."
+					},
+					"names": {
+						"session": "Cookie de sessão",
+						"jwt": "Token JWT"
+					}
+				},
+				"sessionStore": {
+					"label": "Onde ficam sessões e tokens",
+					"help": "O lugar que guarda as sessões e os refresh tokens ativos.",
+					"choices": {
+						"redis": "No Redis, divididos entre todas as instâncias e mantidos entre reinícios.",
+						"memory": "Na memória da API: todos precisam entrar de novo quando ela reinicia. Só para desenvolvimento.",
+						"typeorm": "Em uma tabela do PostgreSQL, pelo TypeORM, divididos entre todas as instâncias e mantidos entre reinícios."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"seed": {
+					"label": "Dados de exemplo",
+					"help": "Dados para experimentar a API durante o desenvolvimento.",
+					"choices": {
+						"demo-accounts": "Contas prontas para entrar sem precisar de cadastro. Não são criadas em produção."
+					},
+					"names": {
+						"demo-accounts": "Contas de demonstração"
+					}
+				},
+				"providers": {
+					"label": "Provedores de e-mail",
+					"help": "Serviços que entregam os e-mails. Com mais de um, a escolha é feita na configuração da aplicação.",
+					"choices": {
+						"smtp": "Protocolo padrão de e-mail, aceito por praticamente qualquer servidor ou provedor.",
+						"resend": "Serviço de e-mail para desenvolvedores, com API simples e painel de entregas.",
+						"sendgrid": "Serviço da Twilio para grandes volumes, com estatísticas de entrega e abertura.",
+						"postmark": "Serviço focado em e-mails transacionais, como confirmações e recuperação de senha.",
+						"ses": "Serviço de e-mail da AWS, com custo baixo em grandes volumes."
+					}
+				},
+				"drivers": {
+					"label": "Onde os arquivos ficam",
+					"help": "O lugar que guarda os arquivos. Com mais de um, a escolha é feita na configuração da aplicação.",
+					"choices": {
+						"local": "Em uma pasta do servidor. Simples, mas cada instância só enxerga os próprios arquivos.",
+						"s3": "Em um bucket na nuvem: AWS S3, Cloudflare R2, MinIO ou outro compatível com S3."
+					},
+					"names": {
+						"local": "Pasta local",
+						"s3": "Compatível com S3"
+					}
+				},
+				"indicators": {
+					"label": "O que o /health verifica",
+					"help": "O que é verificado a cada consulta. Se algo falhar, a rota responde com erro 503.",
+					"choices": {
+						"memory": "O uso de memória do processo, para perceber vazamentos. Falha acima de 300 MB.",
+						"disk": "O espaço em disco do servidor. Falha com 90% ocupado.",
+						"dependencies": "A conexão com os serviços que o projeto usa, como banco de dados, Redis, RabbitMQ e Discord."
+					},
+					"names": {
+						"memory": "Memória",
+						"disk": "Disco",
+						"dependencies": "Serviços"
+					}
+				},
+				"limits": {
+					"label": "Limites",
+					"help": "Quantas requisições cada IP pode fazer.",
+					"choices": {
+						"single": "Até 100 requisições por minuto.",
+						"tiered": "Até 3 por segundo, 20 a cada 10 segundos e 100 por minuto. Também contém rajadas."
+					},
+					"names": {
+						"single": "Limite único",
+						"tiered": "Limites em níveis"
+					}
+				},
+				"storage": {
+					"label": "Onde ficam as contagens",
+					"help": "O lugar que guarda quantas requisições cada cliente fez.",
+					"choices": {
+						"memory": "Na memória de cada instância, com uma contagem separada em cada uma.",
+						"redis": "No Redis, com uma contagem só para todas as instâncias."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"lockStore": {
+					"label": "Onde ficam as travas",
+					"help": "O lugar que registra qual instância está com cada trava.",
+					"choices": {
+						"redis": "No Redis, divididos entre todas as instâncias. É a opção mais rápida.",
+						"typeorm": "Em uma tabela do PostgreSQL, pelo TypeORM, divididos entre todas as instâncias.",
+						"memory": "Na memória da API. Só para uma instância."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"idempotencyStore": {
+					"label": "Onde ficam as chaves",
+					"help": "O lugar que guarda as chaves e as respostas já enviadas.",
+					"choices": {
+						"redis": "No Redis, que apaga sozinho as chaves vencidas.",
+						"typeorm": "Em uma tabela do PostgreSQL, pelo TypeORM, com uma limpeza periódica das chaves vencidas.",
+						"memory": "Na memória da API, perdidas ao reiniciar. Só para desenvolvimento."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"outboxStore": {
+					"label": "Onde ficam as mensagens",
+					"help": "O lugar que guarda as mensagens até a entrega.",
+					"choices": {
+						"typeorm": "No banco do TypeORM, na mesma transação dos seus dados.",
+						"memory": "Na memória da API. As mensagens se perdem ao reiniciar: só para desenvolvimento."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"workflowStore": {
+					"label": "Onde ficam os processos",
+					"help": "O lugar que grava o andamento de cada processo.",
+					"choices": {
+						"typeorm": "No banco do TypeORM, dividido entre todas as instâncias da API.",
+						"memory": "Na memória da API: processos em andamento se perdem ao reiniciar. Só para desenvolvimento."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"webhookStore": {
+					"label": "Onde ficam as inscrições e entregas",
+					"help": "O lugar que guarda quem recebe os webhooks e o histórico de entregas.",
+					"choices": {
+						"typeorm": "No banco do TypeORM, mantido entre reinícios.",
+						"memory": "Na memória da API. As entregas pendentes se perdem ao reiniciar: só para desenvolvimento."
+					},
+					"names": {
+						"memory": "Memória"
+					}
+				},
+				"mcpAccess": {
+					"label": "Quem pode se conectar",
+					"help": "Como o servidor reconhece o assistente que se conecta.",
+					"choices": {
+						"access-key": "Uma chave secreta compartilhada. Indicada para os seus próprios agentes.",
+						"oauth": "Cada pessoa entra com a própria conta em um provedor como Auth0, Keycloak ou Entra ID. Indicado para assistentes de terceiros."
+					},
+					"names": {
+						"access-key": "Chave de API"
+					}
+				},
+				"aiProviders": {
+					"label": "Provedores",
+					"help": "Quem executa os modelos. O primeiro da lista responde, e os outros assumem se ele falhar.",
+					"choices": {
+						"anthropic": "Modelos Claude, da Anthropic.",
+						"openai": "Modelos GPT, da OpenAI.",
+						"google": "Modelos Gemini, do Google.",
+						"openai-compatible": "Serviços com a mesma API da OpenAI, como Groq e OpenRouter, ou modelos locais com Ollama e vLLM."
+					},
+					"names": {
+						"openai-compatible": "Compatível com OpenAI"
+					}
+				},
+				"signals": {
+					"label": "O que registrar",
+					"help": "Os tipos de dados coletados da aplicação.",
+					"choices": {
+						"traces": "O caminho de cada requisição, com o tempo de cada etapa e consulta ao banco.",
+						"metrics": "Números ao longo do tempo, como requisições por segundo e uso de memória.",
+						"logs": "Os logs da aplicação, cada um ligado à requisição que o gerou."
+					},
+					"names": {
+						"metrics": "Métricas"
+					}
+				},
+				"logFields": {
+					"label": "O que registrar",
+					"help": "Além da hora, do nível e do id da requisição, que estão em todos os registros. Senhas, tokens e cookies são ocultados.",
+					"choices": {
+						"requests": "Um registro por requisição, com a rota, o status e o tempo de resposta.",
+						"user": "O id de quem fez a requisição.",
+						"client": "O IP e o navegador de quem fez a requisição. São dados pessoais.",
+						"query": "O que vem depois do ? no endereço, como filtros e buscas.",
+						"body": "Os dados enviados na requisição. Pode conter dados pessoais."
+					},
+					"names": {
+						"requests": "Requisições",
+						"user": "Usuário",
+						"client": "IP e navegador",
+						"query": "Parâmetros da URL",
+						"body": "Corpo da requisição"
+					}
+				},
+				"logFiles": {
+					"label": "Arquivos separados",
+					"help": "Grava cada assunto no seu próprio arquivo, além do console. Há um arquivo por dia, guardado por 14 dias.",
+					"choices": {
+						"all": "Todos os registros em um só arquivo.",
+						"errors": "Só os erros, para encontrar falhas mais rápido.",
+						"requests": "O histórico de acessos à API.",
+						"security": "Logins, trocas de senha e requisições recusadas.",
+						"jobs": "O que rodou fora das requisições: filas e tarefas agendadas."
+					},
+					"names": {
+						"all": "Tudo",
+						"errors": "Erros",
+						"requests": "Requisições",
+						"security": "Segurança",
+						"jobs": "Filas e tarefas"
+					}
+				},
+				"templateEngine": {
+					"label": "Motor dos templates",
+					"help": "Como os arquivos de src/assets/mail viram HTML. Todos recebem o mesmo contexto, com layout e parciais.",
+					"names": {
+						"native": "Nativo"
+					},
+					"choices": {
+						"native": "O do @nestjs/mail, sem dependências: valores, condições, repetições e parciais, sem lógica no template. A classe do e-mail prepara os valores.",
+						"handlebars": "A mesma sintaxe do nativo, mais helpers registrados em mail.helpers.ts, como '{{ date expiresAt }}' e '{{ currency total \"BRL\" }}'.",
+						"ejs": "HTML com JavaScript dentro de <% %>: qualquer expressão, como em Blade ou ERB.",
+						"pug": "Sintaxe enxuta por indentação, com herança de layout (extends e block) e JavaScript nas expressões."
+					}
 				}
-			}
+			},
+			"moduleMissing": "Precisa do módulo {modules}.",
+			"optionMissing": "Precisa de {values} em “{option}”{place, select, here {} other {, nas opções do {module}}}.",
+			"or": " ou ",
+			"moduleUnlocks": "Disponíveis quando o módulo correspondente está ligado: {choices}.",
+			"loggerMissing": "Precisa do logger {loggers}.",
+			"optionEmpty": "Escolha algo em “{option}”{place, select, here {} other {, nas opções do {module}}} para usar."
 		},
 		"Extra": {
 			"title": "Recursos da API",
 			"extras": {
 				"cors": {
 					"title": "CORS",
-					"description": "Permite que sites de outros domínios chamem a API. Vem liberado para todos; restrinja em produção."
+					"description": "Permite que sites de outros domínios chamem a API. Começa liberado para todos: restrinja em produção."
 				},
 				"helmet": {
 					"title": "Helmet",
@@ -246,38 +684,85 @@
 				},
 				"compression": {
 					"title": "Compressão",
-					"description": "Comprime as respostas para gastar menos rede."
+					"description": "Comprime as respostas, para chegarem mais rápido e gastarem menos rede."
 				}
 			},
-			"help": "Configurações prontas que são adicionadas ao main.ts."
+			"help": "Recursos que valem para todas as rotas da API."
+		},
+		"Logger": {
+			"pino": {
+				"title": "Pino",
+				"description": "Logger focado em desempenho, que escreve cada registro como uma linha JSON. Indicado para APIs com muito tráfego."
+			},
+			"winston": {
+				"title": "Winston",
+				"description": "Logger flexível, baseado em transports: cada um leva os registros a um destino, como console, arquivo, banco de dados ou serviço externo, com formato próprio."
+			},
+			"native": {
+				"title": "NestJS (nativo)",
+				"description": "O logger que faz parte do próprio NestJS. Separa as mensagens por nível e contexto, legíveis no terminal e em JSON em produção."
+			}
+		},
+		"Validator": {
+			"class-validator": {
+				"title": "class-validator",
+				"description": "Regras escritas como decorators nas propriedades de classes, transformadas em instâncias pelo class-transformer. É o padrão da documentação do NestJS."
+			},
+			"zod": {
+				"title": "Zod",
+				"description": "Schemas declarados com funções encadeadas, que também geram o tipo TypeScript do que validam. É a biblioteca de validação mais usada no ecossistema TypeScript."
+			},
+			"valibot": {
+				"title": "Valibot",
+				"description": "Schemas montados com funções pequenas e independentes, que o bundler descarta quando não são usadas. Indicado quando o tamanho importa."
+			},
+			"arktype": {
+				"title": "ArkType",
+				"description": "Schemas escritos com a mesma sintaxe dos tipos TypeScript, como \"string.email\" ou \"8 <= string <= 128\", e entre os validadores mais rápidos."
+			},
+			"requiresNest12": "Precisa do NestJS 12, que valida schemas do padrão Standard Schema."
+		},
+		"Architecture": {
+			"feature": {
+				"title": "Feature modules",
+				"description": "Cada funcionalidade é um módulo, com pastas por papel: controllers, services, repositories, entities e dto. É o padrão da documentação do NestJS."
+			},
+			"hexagonal": {
+				"title": "Hexagonal",
+				"description": "Cada módulo em camadas: domínio e suas portas no centro, casos de uso em application, adaptadores de banco e serviços externos em infrastructure, e controllers em presentation. A troca de infraestrutura não toca nas regras."
+			},
+			"clean": {
+				"title": "Clean Architecture",
+				"description": "As camadas da hexagonal dentro de cada módulo, com dependências só para dentro, e o que serve à aplicação toda (banco, e-mail, filas, logger) separado em src/infrastructure e src/shared. Indicada para projetos grandes e várias equipes."
+			}
 		},
 		"LinterFormatter": {
 			"biome": {
 				"title": "Biome",
-				"description": "Uma ferramenta só para encontrar erros e formatar o código. É a mais rápida das opções."
+				"description": "Linter e formatador em uma única ferramenta, escrita em Rust. Encontra erros, organiza os imports e formata o código com uma só configuração."
 			},
 			"eslint-prettier": {
 				"title": "ESLint + Prettier",
-				"description": "O ESLint encontra erros e o Prettier formata o código. É a dupla mais conhecida e o padrão do NestJS 11."
+				"description": "O ESLint analisa o código em busca de erros e más práticas, com regras e plugins para quase tudo. O Prettier cuida só da formatação."
 			},
 			"oxlint-prettier": {
 				"title": "Oxlint + Prettier",
-				"description": "O Oxlint encontra erros, bem mais rápido que o ESLint, e o Prettier formata o código. É o padrão do NestJS 12."
+				"description": "O Oxlint analisa o código com regras compatíveis com as do ESLint, mas é escrito em Rust e bem mais rápido. O Prettier cuida da formatação."
 			}
 		},
 		"TestRunner": {
 			"jest": {
 				"title": "Jest",
-				"description": "A ferramenta de testes mais conhecida e o padrão do NestJS 11. O projeto já vem com exemplos de teste."
+				"description": "Framework de testes com asserções, mocks, snapshots e cobertura de código em um só pacote. É o mais usado no ecossistema do NestJS."
 			},
 			"vitest": {
 				"title": "Vitest",
-				"description": "Ferramenta de testes mais rápida que o Jest e o padrão do NestJS 12. O projeto já vem com exemplos de teste."
+				"description": "Framework de testes baseado no Vite, com API quase igual à do Jest. Executa rápido, reage às mudanças no código e suporta ESM e TypeScript nativamente."
 			},
 			"jestUnsupportedOnNest12": "No NestJS 12, o Jest só funciona com CommonJS e Node.js 24. Mude essas opções ou use o Vitest."
 		},
 		"Docker": {
-			"description": "Cria os arquivos para rodar a aplicação e os bancos de dados em containers, com um só comando."
+			"description": "Empacota a aplicação em um container, com Dockerfile e docker-compose. O mesmo ambiente roda na sua máquina e no servidor, junto com os bancos e serviços de que ela precisa."
 		},
 		"Submit": {
 			"project": "Gerar projeto",
@@ -310,7 +795,11 @@
 				"documentation": "Documentação",
 				"utility": "Utilitários",
 				"infra": "Infraestrutura",
-				"database": "Banco de dados"
+				"database": "Banco de dados",
+				"integrations": "Integrações",
+				"logger": "Logger",
+				"validation": "Validação",
+				"architecture": "Arquitetura"
 			},
 			"selected": "Selecionados ({count})",
 			"noResults": "Nenhum módulo encontrado.",
@@ -320,7 +809,7 @@
 			"title": "Pacotes extras",
 			"description": "Qualquer pacote do npm que não esteja na lista de módulos",
 			"noPackages": "Nenhum pacote extra adicionado",
-			"info": "Eles entram no package.json, sem código pronto. Você configura depois.",
+			"info": "Os pacotes entram no package.json, sem código de exemplo ou configuração.",
 			"add": "Adicionar",
 			"remove": "Remover",
 			"version": "Versão:",
@@ -362,8 +851,10 @@
 		"Compatibility": {
 			"moduleFormat": "Formato trocado para CommonJS, porque o ESM só existe no NestJS 12.",
 			"mainType": "Plataforma trocada para Fastify, porque a Node só existe no NestJS 12.",
-			"testRunner": "Jest trocado por Vitest, porque ele não funciona nesta combinação.",
-			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}."
+			"testRunner": "Jest trocado por Vitest, porque o Jest não funciona nesta combinação.",
+			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}.",
+			"logger": "{from} trocado por {to}, porque o {from} não funciona neste Node.js.",
+			"validator": "Validação trocada de {from} para class-validator, porque o NestJS 11 não aceita Standard Schema."
 		},
 		"Preview": {
 			"title": "Arquivos do projeto",
@@ -393,5 +884,8 @@
 			"error": "Erro",
 			"unknown": "desconhecido"
 		}
+	},
+	"Dialog": {
+		"close": "Fechar"
 	}
 }

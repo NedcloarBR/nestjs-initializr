@@ -3,10 +3,19 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { modules } from "@/constants";
+import { type Architecture, architectures } from "@/constants/architectures";
+import { type Logger, loggers } from "@/constants/loggers";
 import type { ModuleName } from "@/constants/modules";
+import { type Validator, validators } from "@/constants/validators";
 import { ModuleCategory } from "@/types/module";
-import { Module } from ".";
+import { ArchitectureCard } from "./architecture-card";
+import { DockerCard } from "./docker-card";
+import { LinterFormatterCard } from "./linter-formatter-card";
+import { LoggerCard } from "./logger-card";
+import { ModuleCard } from "./module-card";
 import type { ModuleFilter } from "./module-category-filter";
+import { TestRunnerCard } from "./test-runner-card";
+import { ValidatorCard } from "./validator-card";
 
 interface Props {
 	filter: ModuleFilter;
@@ -14,7 +23,7 @@ interface Props {
 }
 
 interface ListItem {
-	type: "module" | "linter" | "test" | "docker";
+	type: "module" | "logger" | "validator" | "architecture" | "linter" | "test" | "docker";
 	name: string;
 	title: string;
 	description: string;
@@ -35,11 +44,15 @@ const testRunners = [
 
 function useSelectedNames(): Set<string> {
 	const { control } = useFormContext();
-	const [selected, linterFormatter, testRunner, docker] = useWatch({
+	const [selected, logger, validator, architecture, linterFormatter, testRunner, docker] = useWatch({
 		control,
-		name: ["modules", "linterFormatter", "testRunner", "docker"]
+		name: ["modules", "logger", "validator", "architecture", "linterFormatter", "testRunner", "docker"]
 	});
-	return new Set([...(selected ?? []), linterFormatter, testRunner, docker && "docker"].filter(Boolean));
+	return new Set(
+		[...(selected ?? []), logger, validator, architecture, linterFormatter, testRunner, docker && "docker"].filter(
+			Boolean
+		)
+	);
 }
 
 export function ModulesList({ filter, term }: Props) {
@@ -50,6 +63,30 @@ export function ModulesList({ filter, term }: Props) {
 		() =>
 			[
 				...modules(t).map((module) => ({ ...module, type: "module" as const })),
+				...loggers.map((logger) => ({
+					name: logger,
+					iconType: "svg" as const,
+					type: "logger" as const,
+					category: ModuleCategory.LOGGER,
+					title: t(`Logger.${logger}.title`),
+					description: t(`Logger.${logger}.description`)
+				})),
+				...validators.map((validator) => ({
+					name: validator,
+					iconType: "svg" as const,
+					type: "validator" as const,
+					category: ModuleCategory.VALIDATION,
+					title: t(`Validator.${validator}.title`),
+					description: t(`Validator.${validator}.description`)
+				})),
+				...architectures.map((architecture) => ({
+					name: architecture,
+					iconType: "svg" as const,
+					type: "architecture" as const,
+					category: ModuleCategory.ARCHITECTURE,
+					title: t(`Architecture.${architecture}.title`),
+					description: t(`Architecture.${architecture}.description`)
+				})),
 				...linters.map((linter) => ({
 					...linter,
 					type: "linter" as const,
@@ -86,15 +123,18 @@ export function ModulesList({ filter, term }: Props) {
 
 	function renderCard({ type, name, title, description, iconType }: ListItem) {
 		const props = { title, description, iconType };
-		if (type === "module") return <Module.Card key={name} {...props} name={name as ModuleName} titles={titles} />;
-		if (type === "linter") return <Module.LinterFormatter key={name} {...props} name={name} />;
-		if (type === "test") return <Module.TestRunner key={name} {...props} name={name} />;
-		return <Module.Docker key={name} />;
+		if (type === "module") return <ModuleCard key={name} {...props} name={name as ModuleName} titles={titles} />;
+		if (type === "logger") return <LoggerCard key={name} {...props} name={name as Logger} />;
+		if (type === "architecture") return <ArchitectureCard key={name} {...props} name={name as Architecture} />;
+		if (type === "validator") return <ValidatorCard key={name} {...props} name={name as Validator} />;
+		if (type === "linter") return <LinterFormatterCard key={name} {...props} name={name} />;
+		if (type === "test") return <TestRunnerCard key={name} {...props} name={name} />;
+		return <DockerCard key={name} />;
 	}
 
 	if (visible.length === 0) {
 		return (
-			<div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
+			<div className="text-muted-foreground flex flex-col items-center gap-2 py-12 text-center">
 				<SearchX aria-hidden className="size-8" />
 				<p className="text-sm">{t(filter === "selected" && !search ? "Filter.noneSelected" : "Filter.noResults")}</p>
 			</div>
@@ -108,10 +148,10 @@ export function ModulesList({ filter, term }: Props) {
 				if (cards.length === 0) return null;
 				return (
 					<section key={category} className="space-y-2">
-						<h3 className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+						<h3 className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
 							{t(`Filter.categories.${category}`)}
 						</h3>
-						<div className="grid @6xl:grid-cols-3 @lg:grid-cols-2 grid-cols-1 gap-3">{cards.map(renderCard)}</div>
+						<div className="grid grid-cols-1 gap-3 @lg:grid-cols-2 @6xl:grid-cols-3">{cards.map(renderCard)}</div>
 					</section>
 				);
 			})}

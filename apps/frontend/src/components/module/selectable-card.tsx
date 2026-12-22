@@ -35,11 +35,11 @@ export function SelectableCard({
 		<div
 			data-slot="card"
 			className={cn(
-				"relative flex gap-3 rounded-xl border bg-card p-3 transition-colors",
+				"bg-card relative flex gap-3 rounded-xl border p-3 transition-colors",
 				isSelected ? "border-primary bg-primary/5" : "border-border",
 				!isDisabled && "hover:border-primary/60"
 			)}>
-			<div className={cn("h-fit rounded-lg bg-primary/10 p-1.5", isDisabled && "opacity-50")}>
+			<div className={cn("bg-primary/10 h-fit rounded-lg p-1.5", isDisabled && "opacity-50")}>
 				<Icon {...icon} className="size-6" />
 			</div>
 
@@ -48,8 +48,8 @@ export function SelectableCard({
 					<Label
 						htmlFor={id}
 						className={cn(
-							"min-w-0 font-semibold leading-tight after:absolute after:inset-0 after:rounded-xl",
-							isDisabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"
+							"min-w-0 leading-tight font-semibold after:absolute after:inset-0 after:rounded-xl",
+							isDisabled ? "text-muted-foreground cursor-not-allowed" : "cursor-pointer"
 						)}>
 						<span className="break-words">{title}</span>
 					</Label>
@@ -70,7 +70,7 @@ export function SelectableCard({
 				{summary.length > 0 && (
 					<ul className="flex flex-wrap gap-1 pt-1">
 						{summary.map((item) => (
-							<li key={item} className="rounded-md bg-primary/10 px-1.5 py-0.5 font-medium text-xs">
+							<li key={item} className="bg-primary/10 rounded-md px-1.5 py-0.5 text-xs font-medium">
 								{item}
 							</li>
 						))}
@@ -79,7 +79,7 @@ export function SelectableCard({
 
 				{isDisabled &&
 					disabledReasons.map((reason) => (
-						<p key={reason} className="text-amber-700 text-xs dark:text-amber-400">
+						<p key={reason} className="text-xs text-amber-700 dark:text-amber-400">
 							{reason}
 						</p>
 					))}

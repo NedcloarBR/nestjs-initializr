@@ -29,7 +29,7 @@ export function ModuleCategoryFilter({ value, selectedCount, onSelect }: Props) 
 					aria-pressed={filter.value === value}
 					onClick={() => onSelect(filter.value)}
 					className={cn(
-						"cursor-pointer rounded-full border px-2.5 py-1 font-medium text-xs outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+						"focus-visible:ring-ring/50 cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px]",
 						filter.value === value
 							? "border-primary bg-primary text-primary-foreground"
 							: "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
