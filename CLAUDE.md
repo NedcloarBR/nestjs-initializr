@@ -2,22 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project context (TCC)
-
-This project is the **TCC (Trabalho de Conclusão de Curso)** of **Miguel Alexandre Uhlein**, submitted to **Faculdade de Tecnologia SENAI Porto Alegre** for the course *Análise e Desenvolvimento de Sistemas* (Curricular Unit S096).
-
-**Title:** Desenvolvimento de uma Ferramenta Web para Geração Modular e Personalizável de Boilerplates do Framework NestJS
-
-**Problem being solved:** The absence of a tool that automates and standardizes NestJS project creation — making setup slow, repetitive, and error-prone, especially in multi-service or multi-team environments.
-
-**Core deliverables (specific objectives from the proposal):**
-- Intuitive web UI for configuring and generating projects
-- Selection of modules, dependencies, and optional integrations (adapters, package managers, Node.js version, etc.)
-- Automated generation of a complete, functional boilerplate as a downloadable ZIP
-- Apply NestJS architecture best practices
-- Validate the tool with real developers (surveys/forms)
-- Publish as open-source
-
 ## Commands
 
 **Install:** `yarn install`
