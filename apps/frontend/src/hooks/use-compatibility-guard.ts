@@ -4,7 +4,7 @@ import type { UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";
 import { fallbackLogger, isLoggerSupported, loggerTitles } from "@/constants/loggers";
 import { hasAvailableChoices } from "@/constants/module-options";
-import { getModuleTitle, type ModuleName } from "@/constants/modules";
+import { getModuleTitle, type ModuleName, missingRequirements } from "@/constants/modules";
 import {
 	type CompatibilitySelection,
 	defaultNestVersion,
@@ -106,6 +106,20 @@ export function useCompatibilityGuard(form: UseFormReturn<GeneratorFormInputType
 			form.setValue("modules", supportedModules, options);
 			const removed = modules.filter((name) => !supportedModules.includes(name));
 			notify(t("modules", { modules: removed.map(getModuleTitle).join(", ") }));
+			return;
+		}
+
+		const satisfiedModules = modules.filter((name) => missingRequirements(name, modules).length === 0);
+		if (satisfiedModules.length !== modules.length) {
+			form.setValue("modules", satisfiedModules, options);
+			const removed = modules.filter((name) => !satisfiedModules.includes(name));
+			const required = [...new Set(removed.flatMap((name) => missingRequirements(name, modules)))];
+			notify(
+				t("requirements", {
+					modules: removed.map(getModuleTitle).join(", "),
+					required: required.map(getModuleTitle).join(", ")
+				})
+			);
 		}
 	}, [form, nestVersion, moduleFormat, nodeVersion, mainType, testRunner, logger, validator, modules, docker, t]);
 }

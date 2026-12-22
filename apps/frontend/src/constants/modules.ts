@@ -338,3 +338,11 @@ export const moduleConflicts: Record<string, ModuleName[]> = {
 };
 
 export const linterFormatterRequiredModules: ModuleName[] = ["husky"];
+
+/** Modules that only work with others turned on: @nestjs/webhooks delivers through @nestjs/outbox */
+export const moduleRequirements: Partial<Record<ModuleName, ModuleName[]>> = {
+	webhooks: ["outbox"]
+};
+
+export const missingRequirements = (name: string, selected: readonly string[]): ModuleName[] =>
+	(moduleRequirements[name as ModuleName] ?? []).filter((module) => !selected.includes(module));

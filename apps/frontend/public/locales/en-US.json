@@ -106,6 +106,7 @@
 				"description": "Database access with Prisma, an ORM that generates a typed client from the schema. The module and the service live in the project's code, free to change."
 			},
 			"linterMissing": "Needs a linter. Choose one in Linter and formatter.",
+			"requires": "Needs {modules}. Turn it on to use this one.",
 			"conflictsWith": "Does not work together with {modules}. Turn one off to use the other.",
 			"health": {
 				"description": "A route that tells whether the application and the services it depends on, such as databases and queues, are working. Load balancers, orchestrators and monitors query it."
@@ -847,6 +848,7 @@
 			"mainType": "Platform changed to Fastify, because Node only exists in NestJS 12.",
 			"testRunner": "Jest replaced by Vitest, because Jest does not work in this combination.",
 			"modules": "Turned off, because they do not work with the new choices: {modules}.",
+			"requirements": "{modules} turned off, because it needs {required}.",
 			"logger": "{from} replaced by {to}, because {from} does not work on this Node.js.",
 			"validator": "Validation switched from {from} to class-validator, because NestJS 11 does not accept Standard Schema.",
 			"adjusted": "Choices adjusted"
