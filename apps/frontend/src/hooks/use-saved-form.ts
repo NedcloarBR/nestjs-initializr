@@ -44,7 +44,9 @@ export function useSavedForm(form: UseFormReturn<GeneratorFormInputType, unknown
 			window.history.replaceState(null, "", `${pathname}${search}`);
 			return;
 		}
-		const draft = generatorFormSchema(t).safeParse(moveLegacyLogger(getDraft() ?? {}));
+		const saved = getDraft();
+		if (!saved) return;
+		const draft = generatorFormSchema(t).safeParse(moveLegacyLogger(saved));
 		if (draft.success) form.reset(draft.data);
 	}, []);
 

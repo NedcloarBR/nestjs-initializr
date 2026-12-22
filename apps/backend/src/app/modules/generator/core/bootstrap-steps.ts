@@ -108,25 +108,3 @@ export function bootstrapFiles(steps: readonly BootstrapStep[]): GeneratedFile[]
 		{ name: "index.ts", path: BOOTSTRAP_DIR, content: `${index}\n` }
 	];
 }
-
-/** Every project: a deploy (SIGTERM) lets the modules close their connections and finish what they were doing */
-export function gracefulShutdownStep(mainType: MainType): BootstrapStep {
-	const { application } = PLATFORM_ADAPTERS[mainType];
-	return {
-		order: BOOTSTRAP_ORDER.shutdown,
-		file: {
-			name: "graceful-shutdown.ts",
-			exports: ["gracefulShutdown"],
-			content: `
-import { Logger } from "@nestjs/common";
-import type { ${application} } from "@nestjs/platform-${mainType}";
-
-export function gracefulShutdown(app: ${application}): void {
-  app.enableShutdownHooks();
-  Logger.verbose("Graceful shutdown enabled", "Bootstrap");
-}
-`.trim()
-		},
-		call: "gracefulShutdown(app);"
-	};
-}

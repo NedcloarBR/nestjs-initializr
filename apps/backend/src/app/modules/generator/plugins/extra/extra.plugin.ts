@@ -2,7 +2,7 @@ import { Plugin } from "../../../../common/index.js";
 import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { isStandardSchema } from "../../../../constants/validators.js";
 import { BasePlugin } from "../../core/base-plugin.js";
-import { compressionStep, securityStep, validationStep } from "./templates/index.js";
+import { compressionStep, gracefulShutdownStep, securityStep, validationStep } from "./templates/index.js";
 
 /**
  * Extra Plugin - `src/bootstrap` setup for the extras (cors, helmet, compression, validation)
@@ -10,11 +10,12 @@ import { compressionStep, securityStep, validationStep } from "./templates/index
  * - CORS and Helmet: setupSecurity, shared with the CSRF protection of the authentication module
  * - Compression: setupCompression (fastify or express variant)
  * - Validation: setupValidation, a global ValidationPipe (class-validator) or StandardSchemaValidationPipe
+ * - Graceful shutdown: gracefulShutdown, so SIGTERM runs the shutdown hooks of the modules
  */
 @Plugin({
 	name: "extra",
 	displayName: "Extras",
-	description: "Additional configurations for CORS, Helmet, Compression and Validation",
+	description: "Additional configurations for CORS, Helmet, Compression, Validation and graceful shutdown",
 	priority: 100
 })
 export class ExtraPlugin extends BasePlugin {
@@ -27,6 +28,7 @@ export class ExtraPlugin extends BasePlugin {
 		if (this.hasExtra("helmet") || this.hasExtra("cors")) this.setupSecurity();
 		if (this.hasExtra("compression")) this.setupCompression();
 		if (this.hasExtra("validation")) this.setupValidation();
+		if (this.hasExtra("graceful-shutdown")) this.addBootstrapStep(gracefulShutdownStep(this.mainType));
 	}
 
 	private setupSecurity(): void {

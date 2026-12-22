@@ -29,7 +29,7 @@ describe("CorePlugin", () => {
 		});
 
 		it("writes main.ts and the bootstrap folder after every plugin ran", async () => {
-			const { paths, file } = await generateProject({});
+			const { paths, file } = await generateProject({ extras: ["graceful-shutdown"] });
 
 			expect(paths).toContain("src/main.ts");
 			expect(paths).toContain("src/bootstrap/graceful-shutdown.ts");

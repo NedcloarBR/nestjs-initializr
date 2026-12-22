@@ -686,6 +686,10 @@
 				"compression": {
 					"title": "Compression",
 					"description": "Compresses the responses, so they arrive faster and use less network."
+				},
+				"graceful-shutdown": {
+					"title": "Graceful shutdown",
+					"description": "When the API stops (a deploy, for example), closes the connections and finishes the work in progress before exiting."
 				}
 			},
 			"help": "Features that apply to every route of the API."
