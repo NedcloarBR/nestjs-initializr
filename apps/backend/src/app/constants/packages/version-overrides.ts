@@ -55,7 +55,7 @@ export const NEST_VERSION_OVERRIDES: Record<NestVersion, VersionOverrides> = {
  */
 export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
 	// nestjs-i18n 10.7+, @scalar/nestjs-api-reference 1.1+, @elastic/elasticsearch 9.5+ and
-	// amqp-connection-manager 5.0.1+ require Node.js 22;
+	// amqp-connection-manager 5.0.1+ and @nats-io/transport-node 3.5+ require Node.js 22;
 	// better-sqlite3 12.10+ ships no binaries for Node.js 20; nestjs-cls 7 (and its transactional plugin 4,
 	// adapters 2), helmet 9, Vitest 5, commitlint 21 and lint-staged 17 require Node.js 22;
 	// ESLint 10 needs 20.19, and NestJS 11 projects accept 20.0
@@ -66,6 +66,7 @@ export const NODE_VERSION_OVERRIDES: Record<NodeVersion, VersionOverrides> = {
 		"better-sqlite3": "~12.9.0",
 		"@elastic/elasticsearch": "~9.4.3",
 		"amqp-connection-manager": "~5.0.0",
+		"@nats-io/transport-node": "~3.4.0",
 		"nestjs-cls": "^6.3.1",
 		"@nestjs-cls/transactional": "^3.3.1",
 		"@nestjs-cls/transactional-adapter-typeorm": "^1.4.1",

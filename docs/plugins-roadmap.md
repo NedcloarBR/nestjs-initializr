@@ -32,7 +32,7 @@ This document lists the modules the generator offers and the ones planned next. 
 | `event-emitter` | Events inside the app with `@nestjs/event-emitter` | - |
 | `cqrs` | Commands, queries and events with `@nestjs/cqrs` | - |
 | `websockets` | Real-time gateways | Socket.IO or ws |
-| `microservices` | Hybrid app with a message transport | TCP, Redis or RabbitMQ |
+| `microservices` | Hybrid app with a message transport | TCP, gRPC, Redis, RabbitMQ, NATS, Kafka or MQTT |
 | `serve-static` | Serves the `public` folder (SPA fallback, API keeps 404) | - |
 | `cache` | `@nestjs/cache-manager` | Memory or Redis |
 | `bullmq` | Job queues in Redis with `@nestjs/bullmq` | Bull Board behind Basic auth (Express/Fastify) |
@@ -64,7 +64,7 @@ Generated projects have no business example. What a module gains from the others
 | `mail` + `outbox` | `MailService.sendAfterCommit()`: the mail leaves only if the transaction commits |
 | `authentication` + `throttler` | A lower limit on sign-up, sign-in and password reset |
 | `throttler`, `locks`, `idempotency`, `authentication` on Redis | One shared client |
-| `health` + any service | Checks of the database, Redis, RabbitMQ, Elasticsearch, Discord, Lavalink and WhatsApp |
+| `health` + any service | Checks of the database, Redis, the message broker, Elasticsearch, Discord, Lavalink and WhatsApp |
 | a logger + `authentication` | Sign-ins, refused requests and password changes in the `security` file; the user in each line |
 | a logger or `cls` + `schedule`, `mail` on `bullmq` | Each run has its own id and name in the lines, and the last one says how it ended |
 | `cls` + TypeORM transactions | One context for both |

@@ -405,6 +405,31 @@ export const NPM_DEPENDENCIES = {
 		name: "amqp-connection-manager",
 		version: "^5.0.1"
 	},
+	// NATS client of NestJS 11; NestJS 12 loads @nats-io/transport-node instead
+	nats: {
+		name: "nats",
+		version: "^2.29.3"
+	},
+	"@nats-io/transport-node": {
+		name: "@nats-io/transport-node",
+		version: "^3.5.0"
+	},
+	kafkajs: {
+		name: "kafkajs",
+		version: "^2.2.4"
+	},
+	mqtt: {
+		name: "mqtt",
+		version: "^5.18.1"
+	},
+	"@grpc/grpc-js": {
+		name: "@grpc/grpc-js",
+		version: "^1.14.7"
+	},
+	"@grpc/proto-loader": {
+		name: "@grpc/proto-loader",
+		version: "^0.8.1"
+	},
 	// The exact version @nestjs/platform-socket.io depends on: the gateway only imports its types from it
 	"socket.io": {
 		name: "socket.io",

@@ -24,8 +24,10 @@ import {
 	Music,
 	Network,
 	Rabbit,
+	RadioTower,
 	ScrollText,
 	Search,
+	Send,
 	ShieldCheck,
 	SlidersHorizontal,
 	Sprout,
@@ -702,8 +704,12 @@ export const moduleOptions: Partial<Record<OptionsOwner, ModuleOption[]>> = {
 			multiple: false,
 			choices: [
 				{ value: "tcp", label: "TCP", icon: Cable },
+				{ value: "grpc", label: "gRPC", icon: Network },
 				{ value: "redis", label: "Redis", icon: databaseIcon("redis") },
-				{ value: "rabbitmq", label: "RabbitMQ", icon: Rabbit }
+				{ value: "rabbitmq", label: "RabbitMQ", icon: Rabbit },
+				{ value: "nats", label: "NATS", icon: Send },
+				{ value: "kafka", label: "Kafka", icon: Layers },
+				{ value: "mqtt", label: "MQTT", icon: RadioTower }
 			],
 			default: ["tcp"]
 		}

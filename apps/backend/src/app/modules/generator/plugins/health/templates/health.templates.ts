@@ -1,5 +1,6 @@
 import type { GeneratedFile } from "../../../../../common/interfaces/index.js";
 import { REDIS_IMPORT } from "../../database/templates/redis.templates.js";
+import { type BrokerTransport, transportEnums, transportTypes } from "../../microservices/templates/index.js";
 import type { ThrottlerLimits } from "../../throttler/templates/index.js";
 
 export const HEALTH_DIR = "src/modules/health";
@@ -42,7 +43,8 @@ export interface HealthOptions {
 	withWhatsApp: boolean;
 	withElasticsearch?: boolean;
 	withRedis?: boolean;
-	withRabbitmq?: boolean;
+	/** Broker of the microservices transport */
+	broker?: BrokerTransport;
 }
 
 interface HealthCheck {
@@ -134,16 +136,19 @@ const redisCheck: HealthCheck = {
       }`
 };
 
-const rabbitmqCheck: HealthCheck = {
-	imports: [
-		'import { type RmqOptions, Transport } from "@nestjs/microservices";',
-		'import { microserviceOptions } from "@/config/microservices.options";'
-	],
-	terminus: ["MicroserviceHealthIndicator"],
-	parameters: ["private readonly microservice: MicroserviceHealthIndicator"],
-	check:
-		'() => this.microservice.pingCheck<RmqOptions>("rabbitmq", { ...microserviceOptions(), transport: Transport.RMQ })'
-};
+/** Connects to the broker with the options of the app, as a client */
+function brokerCheck(broker: BrokerTransport): HealthCheck {
+	const type = transportTypes[broker];
+	return {
+		imports: [
+			`import { type ${type}, Transport } from "@nestjs/microservices";`,
+			'import { microserviceOptions } from "@/config/microservices.options";'
+		],
+		terminus: ["MicroserviceHealthIndicator"],
+		parameters: ["private readonly microservice: MicroserviceHealthIndicator"],
+		check: `() => this.microservice.pingCheck<${type}>("${broker}", { ...microserviceOptions(), transport: Transport.${transportEnums[broker]} })`
+	};
+}
 
 const whatsappCheck: HealthCheck = {
 	imports: ['import { NestWhatsHealthIndicator } from "nestwhats";'],
@@ -179,14 +184,14 @@ function dependencyChecks({
 	withWhatsApp,
 	withElasticsearch,
 	withRedis,
-	withRabbitmq
+	broker
 }: HealthOptions): HealthCheck[] {
 	return [
 		...(prisma ? [prismaCheck(prisma)] : []),
 		...orms.map(ormCheck),
 		...(drizzle ? [drizzleCheck(drizzle)] : []),
 		...(withRedis ? [redisCheck] : []),
-		...(withRabbitmq ? [rabbitmqCheck] : []),
+		...(broker ? [brokerCheck(broker)] : []),
 		...(withElasticsearch ? [elasticsearchCheck] : []),
 		...(withDiscord ? [discordCheck] : []),
 		...(withLavalink ? [lavalinkCheck] : []),
