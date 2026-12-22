@@ -270,6 +270,14 @@ export const moduleOptions: Partial<Record<OptionsOwner, ModuleOption[]>> = {
 			default: ["apollo"]
 		}
 	],
+	"github-actions": [
+		{
+			name: "workflows",
+			multiple: true,
+			choices: labelled(["ci", "dependabot"]),
+			default: ["ci", "dependabot"]
+		}
+	],
 	husky: [
 		{
 			name: "hooks",

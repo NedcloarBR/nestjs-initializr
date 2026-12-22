@@ -19,6 +19,7 @@ This document lists the modules the generator offers and the ones planned next. 
 | `config` | Typed configuration namespaces, validated at startup | - |
 | `toolkit` | `@nedcloarbr/nestjs-toolkit` integration | - |
 | `husky` | Git hooks with lint-staged and commitlint | - |
+| `github-actions` | CI workflow (lint, build, tests, Docker image) and Dependabot | CI, Dependabot |
 | `swagger` | OpenAPI documentation with ui, json and yaml endpoints | Scalar API Reference |
 | `graphql` | GraphQL API, code-first | Apollo or Mercurius |
 | `i18n` | `@nestjs/i18n` on NestJS 12, `nestjs-i18n` on NestJS 11 | Languages, resolvers |

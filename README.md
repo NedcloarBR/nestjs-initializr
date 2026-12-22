@@ -52,6 +52,7 @@ Automatically configure the most popular modules:
 - **Swagger** - Automatic API documentation
 - **Scalar API Reference** - Modern alternative documentation
 - **Husky** - Git hooks for quality gates
+- **GitHub Actions** - CI workflow and Dependabot updates
 - **Necord** - Discord bot with Lavalink, pagination, and localization support
 - **NestJS Toolkit** - Additional utilities and helpers
 - **NestWhats** - WhatsApp integration

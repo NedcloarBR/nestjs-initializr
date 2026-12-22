@@ -45,6 +45,13 @@ const rawModules = [
 		category: ModuleCategory.CONFIG
 	},
 	{
+		title: "GitHub Actions",
+		name: "github-actions",
+		descriptionKey: "Modules.github-actions.description",
+		iconType: "svg",
+		category: ModuleCategory.CONFIG
+	},
+	{
 		title: "NestJS i18n",
 		name: "i18n",
 		descriptionKey: "Modules.i18n.description",
