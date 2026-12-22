@@ -106,6 +106,7 @@
 				"description": "Acesso a banco de dados com o Prisma, um ORM que gera um cliente tipado a partir do schema. O módulo e o service ficam no código do projeto, livres para alterar."
 			},
 			"linterMissing": "Precisa de um linter. Escolha um em Linter e formatação.",
+			"requires": "Precisa do {modules}. Ligue-o para usar este.",
 			"conflictsWith": "Não funciona junto com {modules}. Desligue um para usar o outro.",
 			"health": {
 				"description": "Rota que informa se a aplicação e os serviços de que ela depende, como banco de dados e filas, estão funcionando. É consultada por balanceadores, orquestradores e monitores."
@@ -847,6 +848,7 @@
 			"mainType": "Plataforma trocada para Fastify, porque a Node só existe no NestJS 12.",
 			"testRunner": "Jest trocado por Vitest, porque o Jest não funciona nesta combinação.",
 			"modules": "Desligado, porque não funciona com as novas escolhas: {modules}.",
+			"requirements": "{modules} desligado, porque precisa do {required}.",
 			"logger": "{from} trocado por {to}, porque o {from} não funciona neste Node.js.",
 			"validator": "Validação trocada de {from} para class-validator, porque o NestJS 11 não aceita Standard Schema.",
 			"adjusted": "Escolhas ajustadas"

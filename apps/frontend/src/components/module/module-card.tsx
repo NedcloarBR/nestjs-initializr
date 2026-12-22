@@ -1,7 +1,12 @@
 import { useTranslations } from "next-intl";
 import { useController, useFormContext, useWatch } from "react-hook-form";
 import { hasAvailableChoices } from "@/constants/module-options";
-import { linterFormatterRequiredModules, type ModuleName, moduleConflicts } from "@/constants/modules";
+import {
+	linterFormatterRequiredModules,
+	type ModuleName,
+	missingRequirements,
+	moduleConflicts
+} from "@/constants/modules";
 import {
 	type CompatibilitySelection,
 	isModuleSupported,
@@ -39,12 +44,14 @@ export function ModuleCard({ title, name, description, iconType, titles }: Props
 	const isSelected = selected.includes(name);
 	const { summary, action, dialog, open } = useModuleOptions(name, title, isSelected);
 	const conflicts = (moduleConflicts[name] ?? []).filter((module) => selected.includes(module));
+	const missing = missingRequirements(name, selected);
 
 	const isSupported = isModuleSupported(name, { nestVersion, mainType, nodeVersion });
 	const nodeVersions = moduleNodeVersions[name];
 	const unmetRequirements = [
 		!(docker || hasAvailableChoices(name, context)) && t("dockerMissing"),
 		linterFormatterRequiredModules.includes(name) && !linterFormatter && t("linterMissing"),
+		missing.length > 0 && t("requires", { modules: missing.map((module) => titles[module]).join(", ") }),
 		conflicts.length > 0 && t("conflictsWith", { modules: conflicts.map((module) => titles[module]).join(", ") })
 	].filter((reason): reason is string => Boolean(reason));
 	const disabledReasons = isSupported
