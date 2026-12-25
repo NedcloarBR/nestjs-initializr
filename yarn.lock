@@ -3057,7 +3057,7 @@ __metadata:
     sonner: "npm:^2.0.8"
     tailwind-merge: "npm:^3.7.3"
     tailwindcss: "npm:4.3.5"
-    ts-morph: "npm:^28.0.0"
+    ts-morph: "npm:^29.0.0"
     ts-node: "npm:10.9.2"
     tslib: "npm:^2.9.1"
     tw-animate-css: "npm:^1.5.0"
@@ -5844,14 +5844,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ts-morph/common@npm:~0.29.0":
-  version: 0.29.1
-  resolution: "@ts-morph/common@npm:0.29.1"
+"@ts-morph/common@npm:~0.30.0":
+  version: 0.30.0
+  resolution: "@ts-morph/common@npm:0.30.0"
   dependencies:
     minimatch: "npm:^11.0.1"
     path-browserify: "npm:^1.0.1"
     tinyglobby: "npm:^0.2.14"
-  checksum: 10c0/410326753d1caa71a0fe7bf65ba31b995436d87648297a924a13ba078ebd155722e3d04fc249e2c84af9e6e85c9e5f00a1595534a175cd089ecaadadb0bc5214
+  checksum: 10c0/0ce55cc2bc0940f2c08e55cffdc5e1d04b29cfd66b873f8b874d19a3d6b30c393550d86c356dcd8a2b4d42039c8af69bdba02327873a0aea23c963337349b79e
   languageName: node
   linkType: hard
 
@@ -11287,13 +11287,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ts-morph@npm:^28.0.0":
-  version: 28.0.0
-  resolution: "ts-morph@npm:28.0.0"
+"ts-morph@npm:^29.0.0":
+  version: 29.0.0
+  resolution: "ts-morph@npm:29.0.0"
   dependencies:
-    "@ts-morph/common": "npm:~0.29.0"
+    "@ts-morph/common": "npm:~0.30.0"
     code-block-writer: "npm:^13.0.3"
-  checksum: 10c0/969570a5e983b4193735fff43878ce7b78787b4860bf3d23f330c86d7de707286969e5a82d486dce333eea27bf9d373a46f9de58a80c0bf86d2a462620563a55
+  checksum: 10c0/e2ee46d50d09b605c62ed83fbbbc3143aa2168a795c568a79d2bb6f27abf0a78a2648f288c3065d537337ab0d44cf6dba5af468424fd0015b2e90f2f5c868a30
   languageName: node
   linkType: hard
 
