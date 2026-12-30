@@ -24,6 +24,7 @@ export type PackageOverride = Pick<TransitiveOverride, "name" | "version" | "par
 const TRANSITIVE_OVERRIDES: TransitiveOverride[] = [
 	{ name: "minimatch", version: "^11.0.10", parent: "@nestjs/cli", nestVersions: ["12"] },
 	{ name: "effect", version: "^3.22.1", parent: "@prisma/config", requires: "prisma" },
+	{ name: "mysql2", version: "^3.25.0", parent: "prisma", requires: "prisma" },
 	{ name: "unzipper", version: "^0.12.5", parent: "whatsapp-web.js", requires: "whatsapp-web.js" },
 	{ name: "@graphql-tools/utils", version: "^12.0.2", parent: "@apollo/server", requires: "@apollo/server" },
 	{
