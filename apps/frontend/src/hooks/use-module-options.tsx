@@ -1,6 +1,6 @@
 import { Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, startTransition, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { ModuleOptionsDialog } from "@/components/module/module-options-dialog";
 import { Button } from "@/components/ui";
@@ -54,8 +54,15 @@ export function useModuleOptions(owner: OptionsOwner, title: string, isSelected:
 	const context = useChoiceContext();
 	const choiceLabel = useChoiceLabel();
 	const [isOpen, setIsOpen] = useState(false);
+	// Every card has one: mounted on its first opening and kept, so closing still animates
+	const [hasOpened, setHasOpened] = useState(false);
 	const options = moduleOptions[owner];
-	const open = () => setIsOpen(true);
+	// A transition, so the switch that turned the module on is drawn before the dialog is built
+	const open = () =>
+		startTransition(() => {
+			setHasOpened(true);
+			setIsOpen(true);
+		});
 	if (!options) return { summary: [], action: null, dialog: null, open };
 
 	return {
@@ -66,7 +73,7 @@ export function useModuleOptions(owner: OptionsOwner, title: string, isSelected:
 				<span className="sr-only">{t("configure", { module: title })}</span>
 			</Button>
 		),
-		dialog: (
+		dialog: hasOpened && (
 			<ModuleOptionsDialog module={owner} title={title} options={options} isOpen={isOpen} onOpenChange={setIsOpen} />
 		),
 		open

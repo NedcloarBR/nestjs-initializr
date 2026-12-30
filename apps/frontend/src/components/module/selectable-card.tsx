@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Icon, Label, Switch } from "../ui";
 
@@ -29,8 +29,41 @@ function useJustSelected(isSelected: boolean): boolean {
 	return isJust;
 }
 
+const sameList = (a: readonly string[] = [], b: readonly string[] = []) =>
+	a.length === b.length && a.every((item, index) => item === b[index]);
+
+/** Only what is drawn: the lists are rebuilt on every render of the parent, with the same items */
+function isSameCard(a: Props, b: Props): boolean {
+	return (
+		a.id === b.id &&
+		a.title === b.title &&
+		a.description === b.description &&
+		a.isSelected === b.isSelected &&
+		a.icon.name === b.icon.name &&
+		a.icon.iconType === b.icon.iconType &&
+		a.icon.subfolder === b.icon.subfolder &&
+		a.action === b.action &&
+		a.onToggle === b.onToggle &&
+		sameList(a.disabledReasons, b.disabledReasons) &&
+		sameList(a.summary, b.summary)
+	);
+}
+
+/**
+ * Every card watches the whole form, so a change anywhere renders all of them again. The card itself is drawn
+ * again only when what it shows changed; `onToggle` stays the same function and always calls the latest one.
+ */
+export function SelectableCard(props: Props) {
+	const latest = useRef(props.onToggle);
+	useLayoutEffect(() => {
+		latest.current = props.onToggle;
+	});
+	const onToggle = useCallback(() => latest.current(), []);
+	return <CardBody {...props} onToggle={onToggle} />;
+}
+
 /** The whole card toggles the switch; `action` stays above that click area */
-export function SelectableCard({
+const CardBody = memo(function CardBody({
 	id,
 	title,
 	description,
@@ -50,8 +83,8 @@ export function SelectableCard({
 			data-card={id}
 			data-selected={isSelected}
 			className={cn(
-				"data-[highlight=true]:ring-ring ease-out-quint relative flex scroll-mt-28 gap-3.5 rounded-xl border p-4 transition-[border-color,background-color,box-shadow] duration-300 data-[highlight=true]:ring-2",
-				"before:via-primary before:pointer-events-none before:absolute before:inset-x-8 before:-top-px before:h-px before:bg-gradient-to-r before:from-transparent before:to-transparent before:opacity-0 before:transition-opacity before:duration-500",
+				"data-[highlight=true]:ring-ring ease-out-quint relative flex scroll-mt-28 gap-3.5 rounded-xl border p-4 transition-[border-color,background-color,box-shadow] duration-200 data-[highlight=true]:ring-2",
+				"before:via-primary before:pointer-events-none before:absolute before:inset-x-8 before:-top-px before:h-px before:bg-gradient-to-r before:from-transparent before:to-transparent before:opacity-0 before:transition-opacity before:duration-300",
 				isSelected && "before:opacity-100",
 				isSelected ? "border-primary/60 bg-card shadow-[0_10px_30px_-18px_var(--primary)]" : "bg-card/70",
 				!(isDisabled || isSelected) && "hover:border-border-strong",
@@ -112,4 +145,4 @@ export function SelectableCard({
 			</div>
 		</div>
 	);
-}
+}, isSameCard);
