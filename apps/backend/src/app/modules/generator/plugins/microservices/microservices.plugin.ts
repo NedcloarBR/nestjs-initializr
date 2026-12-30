@@ -4,11 +4,18 @@ import { ENV, SERVICE_PORTS } from "../../../../constants/generated-services.js"
 import { randomSecret } from "../../core/env-secrets.js";
 import { RedisPlugin } from "../database/redis-plugin.js";
 import {
+	GRPC_DIR,
+	GRPC_USAGE,
+	grpcFiles,
+	kafkaService,
 	MICROSERVICE_TRANSPORTS,
 	MICROSERVICES_USAGE,
 	type MicroserviceTransport,
 	microservicesOptionsTemplate,
 	microservicesStep,
+	mosquittoConfigTemplate,
+	mosquittoService,
+	natsService,
 	rabbitmqService
 } from "./templates/index.js";
 
@@ -20,7 +27,7 @@ import {
 @Plugin({
 	name: "microservices",
 	displayName: "Microservices",
-	description: "Message and event handlers over TCP, Redis or RabbitMQ, next to the HTTP API",
+	description: "Message and event handlers over TCP, gRPC, Redis, RabbitMQ, NATS, Kafka or MQTT, next to the HTTP API",
 	priority: 400,
 	options: {
 		transport: {
@@ -42,19 +49,74 @@ export class MicroservicesPlugin extends RedisPlugin {
 		const options = microservicesOptionsTemplate(transport);
 		this.createFile(options.name, options.path, options.content);
 		this.addBootstrapStep(microservicesStep(this.mainType));
-		this.addUsage(MICROSERVICES_USAGE);
+		this.addUsage(transport === "grpc" ? GRPC_USAGE : MICROSERVICES_USAGE);
 	}
 
 	private setupTransport(transport: MicroserviceTransport): void {
-		if (transport === "tcp") {
-			this.appendEnv([`${ENV.microservicePort}=${SERVICE_PORTS.microservice}`]);
-			return;
-		}
-		if (transport === "redis") {
-			this.addPkg("ioredis");
-			this.setupRedis();
-			return;
-		}
+		const setups: Record<MicroserviceTransport, () => void> = {
+			tcp: () => this.appendEnv([`${ENV.microservicePort}=${SERVICE_PORTS.microservice}`]),
+			grpc: () => this.setupGrpc(),
+			redis: () => {
+				this.addPkg("ioredis");
+				this.setupRedis();
+			},
+			rabbitmq: () => this.setupRabbitmq(),
+			nats: () => this.setupNats(),
+			kafka: () => this.setupKafka(),
+			mqtt: () => this.setupMqtt()
+		};
+		setups[transport]();
+	}
+
+	/** Serves the standard health service, described with the other services in src/assets/proto */
+	private setupGrpc(): void {
+		this.addPkg("@grpc/grpc-js");
+		this.addPkg("@grpc/proto-loader");
+		this.appendEnv([`${ENV.microservicePort}=${SERVICE_PORTS.grpc}`]);
+		this.useAssets();
+		for (const file of grpcFiles) this.createFile(file.name, file.path, file.content);
+		this.setConstants({ import: "GrpcModule", from: `${GRPC_DIR}/grpc.module` });
+	}
+
+	private setupNats(): void {
+		this.addPkg(this.forNestVersion({ "11": "nats", "12": "@nats-io/transport-node" }));
+		const password = randomSecret("nats");
+		const port = SERVICE_PORTS.nats;
+		this.appendEnv([
+			`${ENV.natsUrl}=nats://localhost:${port}`,
+			`${ENV.natsPort}=${port}`,
+			`${ENV.natsUsername}=app`,
+			`${ENV.natsPassword}=${password}`
+		]);
+		this.addDocker({ environment: [`${ENV.natsUrl}=nats://nats:${port}`], service: natsService });
+	}
+
+	private setupKafka(): void {
+		this.addPkg("kafkajs");
+		const port = SERVICE_PORTS.kafka;
+		this.appendEnv([`${ENV.kafkaBrokers}=localhost:${port}`, `${ENV.kafkaPort}=${port}`]);
+		this.addDocker({
+			environment: [`${ENV.kafkaBrokers}=kafka:${SERVICE_PORTS.kafkaInternal}`],
+			service: kafkaService
+		});
+	}
+
+	private setupMqtt(): void {
+		this.addPkg("mqtt");
+		const password = randomSecret("mqtt");
+		const port = SERVICE_PORTS.mqtt;
+		this.appendEnv([
+			`${ENV.mqttUrl}=mqtt://localhost:${port}`,
+			`${ENV.mqttPort}=${port}`,
+			`${ENV.mqttUsername}=app`,
+			`${ENV.mqttPassword}=${password}`
+		]);
+		if (!this.withDocker) return;
+		this.createFile(mosquittoConfigTemplate.name, mosquittoConfigTemplate.path, mosquittoConfigTemplate.content);
+		this.addDocker({ environment: [`${ENV.mqttUrl}=mqtt://mosquitto:${port}`], service: mosquittoService });
+	}
+
+	private setupRabbitmq(): void {
 		this.addPkg("amqplib");
 		this.addPkg("amqp-connection-manager");
 		const password = randomSecret("rabbitmq");

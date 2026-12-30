@@ -3,6 +3,8 @@ export const MODULE_NAMES = [
 	"config",
 	"graphql",
 	"husky",
+	"github-actions",
+	"devcontainer",
 	"i18n",
 	"necord",
 	"necord-lavalink",

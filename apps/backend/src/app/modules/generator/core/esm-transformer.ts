@@ -4,6 +4,8 @@ import { USAGE_SNIPPETS_DIR } from "./usage-notes.js";
 
 const ALIAS_PREFIX = "@/";
 const ALIAS_ROOT = "src";
+/** Folders of TypeScript the build or the tests run: the sources and the e2e tests */
+const SOURCE_ROOTS = [ALIAS_ROOT, "test"];
 
 const SPECIFIER_PATTERN = /(\bfrom\s+|\bimport\s+|\bimport\s*\(\s*)(["'])([^"']+)\2/g;
 
@@ -63,7 +65,9 @@ function rewriteSpecifier(specifier: string, fileDir: string, sourcePaths: Set<s
 const isReadme = (file: GeneratedFile): boolean => file.path === "" && file.name === "README.md";
 
 function isTypeScriptFile(file: GeneratedFile): boolean {
-	return file.name.endsWith(".ts") && (file.path === ALIAS_ROOT || file.path.startsWith(`${ALIAS_ROOT}/`));
+	return (
+		file.name.endsWith(".ts") && SOURCE_ROOTS.some((root) => file.path === root || file.path.startsWith(`${root}/`))
+	);
 }
 
 function toPosix(value: string): string {

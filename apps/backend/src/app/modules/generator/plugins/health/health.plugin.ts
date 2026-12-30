@@ -3,7 +3,7 @@ import type { GeneratorContext } from "../../../../common/interfaces/index.js";
 import { RedisPlugin } from "../database/redis-plugin.js";
 import { databaseState } from "../database/sql-orm-base.js";
 import { type DrizzleDatabase, drizzleDrivers } from "../drizzle/templates/index.js";
-import { isRabbitmqProject } from "../microservices/templates/index.js";
+import { brokerOf } from "../microservices/templates/index.js";
 import { throttlerLimits } from "../throttler/templates/index.js";
 import {
 	HEALTH_DIR,
@@ -17,7 +17,7 @@ import {
  * Health Plugin - Health check endpoint with @nestjs/terminus
  *
  * This plugin creates src/modules/health with GET /health, which checks the memory of the process and, when the
- * project has them, the database, Redis, RabbitMQ, Elasticsearch, the Discord bot, the Lavalink server and the
+ * project has them, the database, Redis, the broker of the microservices (RabbitMQ, NATS, Kafka, MQTT), Elasticsearch, the Discord bot, the Lavalink server and the
  * WhatsApp sessions. The Docker
  * healthcheck uses it.
  */
@@ -55,7 +55,7 @@ export class HealthPlugin extends RedisPlugin {
 			withWhatsApp: this.hasModule("nestwhats"),
 			withElasticsearch: this.hasModule("elasticsearch"),
 			withRedis,
-			withRabbitmq: isRabbitmqProject(this.ctx.metadata)
+			broker: brokerOf(this.ctx.metadata)
 		});
 
 		for (const file of files) this.createFile(file.name, file.path, file.content);

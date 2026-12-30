@@ -71,7 +71,7 @@ const collect = <T>(
 ) => [...new Set(contributions.flatMap((item) => pick(item) ?? []))];
 
 /** Containers more than one plugin needs, such as Redis, are declared by each of them */
-const uniqueServices = (contributions: readonly DockerContribution[]): ComposeService[] => [
+export const uniqueServices = (contributions: readonly DockerContribution[]): ComposeService[] => [
 	...new Map(contributions.flatMap(({ service }) => (service ? [[service.name, service] as const] : []))).values()
 ];
 
@@ -170,7 +170,7 @@ export function createDockerfileTemplate(
 }
 
 /** Compose only accepts lowercase letters, numbers, `-` and `_` in project names, and npm names may have a scope */
-function composeProjectName(projectName: string): string {
+export function composeProjectName(projectName: string): string {
 	return (
 		projectName
 			.toLowerCase()
@@ -183,6 +183,10 @@ const volumeName = (folder: string) => `app-${folder.replace(/^\./, "").replace(
 
 const list = (key: string, items: readonly string[]) =>
 	items.length > 0 ? [`    ${key}:`, ...items.map((item) => `      - ${item}`)] : [];
+
+/** Variables that point the app at the other containers, over the values of .env */
+export const appEnvironment = (contributions: readonly DockerContribution[]): string[] =>
+	collect(contributions, (item) => item.environment);
 
 /** Name of the app in docker-compose.yml: docker compose exec app ... */
 export const APP_SERVICE = "app";
@@ -206,7 +210,7 @@ function appService(contributions: readonly DockerContribution[]): ComposeServic
 			COMPOSE_HARDENING,
 			list("ports", ['"4404:4404"', ...collect(contributions, (item) => item.ports).map((port) => `"${port}"`)]),
 			"    env_file: .env",
-			list("environment", ["NODE_ENV=production", ...collect(contributions, (item) => item.environment)]),
+			list("environment", ["NODE_ENV=production", ...appEnvironment(contributions)]),
 			list(
 				"volumes",
 				dataFolders.map((folder) => `${volumeName(folder)}:${WORKDIR}/${folder}`)

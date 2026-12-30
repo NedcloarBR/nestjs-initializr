@@ -90,6 +90,12 @@
 			"graphql": {
 				"description": "API em GraphQL, em que o cliente pede em uma única consulta só os campos de que precisa. O schema é gerado a partir das classes e resolvers."
 			},
+			"github-actions": {
+				"description": "Roda o lint, o build e os testes a cada push e pull request no GitHub, e mantém as dependências atualizadas com o Dependabot."
+			},
+			"devcontainer": {
+				"description": "Abre o projeto num container com o Node.js e as extensões do editor já prontos e, com Docker, os serviços do projeto rodando ao lado."
+			},
 			"husky": {
 				"description": "Roda verificações automáticas nos hooks do Git, como lint, testes e formato da mensagem, e barra commits e pushes com problema."
 			},
@@ -333,6 +339,14 @@
 						"GuildScheduledEvents": "Eventos agendados do servidor.",
 						"AutoModerationConfiguration": "Mudanças nas regras do AutoMod.",
 						"AutoModerationExecution": "Ações que o AutoMod executa."
+					}
+				},
+				"workflows": {
+					"label": "O que configurar",
+					"help": "Arquivos que o GitHub lê em .github.",
+					"choices": {
+						"ci": "CI: instala pelo lockfile, roda o lint, o build e os testes unitários, e monta a imagem Docker.",
+						"dependabot": "Dependabot: abre pull requests semanais com as atualizações dos pacotes, das actions e das imagens."
 					}
 				},
 				"hooks": {
