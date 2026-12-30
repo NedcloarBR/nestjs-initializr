@@ -967,6 +967,7 @@
 		}
 	},
 	"Dialog": {
-		"close": "Fechar"
+		"close": "Fechar",
+		"closeHint": "Fechar (Esc)"
 	}
 }

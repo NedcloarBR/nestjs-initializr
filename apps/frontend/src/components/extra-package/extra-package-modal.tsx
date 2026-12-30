@@ -3,17 +3,19 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useController, useFormContext } from "react-hook-form";
 import { SiNpm } from "react-icons/si";
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui";
+import { Button, Dialog, DialogCloseButton, DialogContent, DialogDescription, DialogTitle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { NPMPackage, SimpleNPMPackage } from "@/types/npm";
 
 const SEARCH_DELAY_MS = 300;
 const SKELETON_ROWS = ["a", "b", "c", "d", "e"];
 
-/** Some packages publish their README banner as the description */
+/** Some packages publish their README banner, or Markdown, as the description */
 function plainText(description: string | undefined): string {
 	return (description ?? "")
 		.replace(/<[^>]*>/g, " ")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
 		.replace(/\s+/g, " ")
 		.trim();
 }
@@ -124,7 +126,7 @@ function PackageRow({ pkg, added, onAdd, onRemove, onKindChange }: RowProps) {
 						<span className="hidden group-hover/added:inline">{t("remove")}</span>
 					</Button>
 				) : (
-					<Button type="button" size="sm" className="h-8" onClick={() => onAdd(isDev)}>
+					<Button type="button" variant="outline" size="sm" className="h-8" onClick={() => onAdd(isDev)}>
 						<Plus aria-hidden />
 						{t("add")}
 					</Button>
@@ -186,11 +188,7 @@ export function ExtraPackageModal({ packages, isOpen, onOpenChange, fetchPackage
 						<DialogTitle className="text-base">{t("title")}</DialogTitle>
 						<DialogDescription className="text-[13px]">{t("searchDescription")}</DialogDescription>
 					</div>
-					<DialogClose asChild>
-						<Button type="button" variant="ghost" size="icon" aria-label={t("close")}>
-							<X />
-						</Button>
-					</DialogClose>
+					<DialogCloseButton />
 				</header>
 
 				<div className="flex items-center gap-3 border-y px-5">

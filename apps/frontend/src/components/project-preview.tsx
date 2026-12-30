@@ -7,7 +7,7 @@ import { highlight, languageOf } from "@/lib/highlight";
 import { isMiddleButton, wheelScrollX } from "@/lib/tab-strip";
 import { cn } from "@/lib/utils";
 import { FileIcon, FolderIcon } from "./file-icon";
-import { Button, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Spinner } from "./ui";
+import { Button, Dialog, DialogCloseButton, DialogContent, DialogDescription, DialogTitle, Spinner } from "./ui";
 
 const OPENED_FOLDERS = new Set(["src", "src/app"]);
 const FIRST_FILES = ["src/app/app.module.ts", "src/main.ts", "package.json"];
@@ -326,11 +326,7 @@ export function ProjectPreview({ files, isLoading, onClose, onGenerate }: Props)
 						<Rocket aria-hidden />
 						<span className="hidden sm:inline">{t("download")}</span>
 					</Button>
-					<DialogClose asChild>
-						<Button type="button" variant="ghost" size="icon" aria-label={t("close")}>
-							<X />
-						</Button>
-					</DialogClose>
+					<DialogCloseButton />
 				</header>
 
 				{files ? (

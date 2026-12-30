@@ -1,5 +1,6 @@
-import { Check } from "lucide-react";
+import { Check, Settings2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { useController, useFormContext } from "react-hook-form";
 import { loggerTitles } from "@/constants/loggers";
 import {
@@ -22,10 +23,9 @@ import {
 	Button,
 	Dialog,
 	DialogClose,
+	DialogCloseButton,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
-	DialogHeader,
 	DialogTitle,
 	Icon,
 	Label
@@ -79,7 +79,8 @@ function ChoiceMark({ isChosen, isMultiple }: { isChosen: boolean; isMultiple: b
 
 export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChange }: Props) {
 	const t = useTranslations("Generator.ModuleOptions");
-	const languageNames = new Intl.DisplayNames([useLocale()], { type: "language" });
+	const locale = useLocale();
+	const languageNames = useMemo(() => new Intl.DisplayNames([locale], { type: "language" }), [locale]);
 	const { control } = useFormContext();
 	const { field } = useController({ name: "moduleOptions", control });
 	const context = useChoiceContext();
@@ -133,13 +134,19 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 
 	return (
 		<Dialog open={isOpen} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
-				<DialogHeader>
-					<DialogTitle>{t("title", { module: title })}</DialogTitle>
-					<DialogDescription>{t("description")}</DialogDescription>
-				</DialogHeader>
+			<DialogContent showClose={false} className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+				<header className="flex items-center gap-3 border-b px-5 py-4">
+					<span className="bg-primary-gradient shadow-btn grid size-9 shrink-0 place-items-center rounded-[10px] text-white">
+						<Settings2 aria-hidden className="size-4.5" />
+					</span>
+					<div className="min-w-0 flex-1">
+						<DialogTitle className="text-base">{t("title", { module: title })}</DialogTitle>
+						<DialogDescription className="text-[13px]">{t("description")}</DialogDescription>
+					</div>
+					<DialogCloseButton />
+				</header>
 
-				<div className="space-y-6">
+				<div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-5">
 					{options.map((option) => {
 						if (!isOptionShown(module, option, values, context)) return null;
 						const listed = listChoices(module, option, values, context);
@@ -219,11 +226,11 @@ export function ModuleOptionsDialog({ module, title, options, isOpen, onOpenChan
 					})}
 				</div>
 
-				<DialogFooter>
+				<footer className="flex justify-end border-t px-5 py-3">
 					<DialogClose asChild>
 						<Button type="button">{t("done")}</Button>
 					</DialogClose>
-				</DialogFooter>
+				</footer>
 			</DialogContent>
 		</Dialog>
 	);

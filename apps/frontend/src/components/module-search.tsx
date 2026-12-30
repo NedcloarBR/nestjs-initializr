@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useState } from "react";
 import { cn } from "@/lib/utils";
 import { type ListItem, useModuleItems, useSelectedNames } from "./module/module-list";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, Icon } from "./ui";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Icon } from "./ui";
+import { Kbd } from "./ui/kbd";
 
 const iconFolders: Record<ListItem["type"], string | undefined> = {
 	module: "modules",
@@ -39,6 +40,7 @@ interface Props {
 
 /** Finds a module by name or by what it does, like the search of a documentation site */
 export function ModuleSearch({ isOpen, onOpenChange }: Props) {
+	const tDialog = useTranslations("Dialog");
 	const t = useTranslations("Generator");
 	const { items } = useModuleItems();
 	const selectedNames = useSelectedNames();
@@ -97,6 +99,11 @@ export function ModuleSearch({ isOpen, onOpenChange }: Props) {
 						aria-activedescendant={results[active] ? `module-search-${results[active].name}` : undefined}
 						className="text-heading placeholder:text-muted-foreground h-14 flex-1 bg-transparent text-base outline-none"
 					/>
+					<DialogClose
+						aria-label={tDialog("close")}
+						className="text-muted-foreground hover:text-heading focus-visible:ring-ring/50 cursor-pointer rounded-md transition-colors outline-none focus-visible:ring-[3px]">
+						<Kbd keys={["Esc"]} />
+					</DialogClose>
 				</div>
 				<div id="module-search-results" role="listbox" className="max-h-[min(60dvh,28rem)] overflow-y-auto p-2">
 					{results.length === 0 && (
