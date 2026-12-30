@@ -50,8 +50,8 @@ describe("transitive overrides", () => {
 			getPackageOverrides(["@nestjs/graphql", "prisma"], { nestVersion: "12", nodeVersion: "24" }).map(
 				({ name }) => name
 			)
-		).toEqual(["minimatch", "effect"]);
-		expect(nest11.map(({ name }) => name)).toEqual(["effect", "@graphql-tools/utils", "ws"]);
+		).toEqual(["minimatch", "effect", "mysql2"]);
+		expect(nest11.map(({ name }) => name)).toEqual(["effect", "mysql2", "@graphql-tools/utils", "ws"]);
 	});
 
 	it("keep better-sqlite3 on the last release with binaries for Node.js 20", () => {
@@ -80,11 +80,12 @@ describe("transitive overrides", () => {
 		expect(getPackageJsonOverrides("npm", nest11)).toEqual({
 			overrides: {
 				"@prisma/config": { effect: "^3.22.1" },
+				prisma: { mysql2: "^3.25.0" },
 				"@nestjs/graphql": { "@graphql-tools/utils": "^12.0.2", ws: "^8.23.0" }
 			}
 		});
 		expect(getPackageJsonOverrides("yarn", nest11)).toMatchObject({
-			resolutions: { "@prisma/config/effect": "^3.22.1" }
+			resolutions: { "@prisma/config/effect": "^3.22.1", "prisma/mysql2": "^3.25.0" }
 		});
 		expect(getPackageJsonOverrides("pnpm", nest11)).toEqual({});
 		expect(getPackageManagerFiles("pnpm", nest11)[0].content).toContain(

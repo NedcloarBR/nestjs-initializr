@@ -125,7 +125,7 @@
 	},
 	"resolutions": {
 		"next/postcss": "8.5.35",
-		"minimatch@npm:11.0.8": "11.0.12",
-		"readdir-glob/minimatch": "^11.0.12"
+		"minimatch@npm:11.0.8": "11.0.30",
+		"readdir-glob/minimatch": "^11.0.30"
 	}
 }
