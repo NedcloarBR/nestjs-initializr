@@ -124,7 +124,20 @@ Left out: Google Cloud TTS and Java Timed Lyrics (archived), Lyrics.kt and XM (n
 | `nest-commander` | CLI commands |
 | `mikro-orm` | MikroORM |
 | `better-auth` | Authentication with Better Auth |
-| NATS transport | For `microservices`; on NestJS 12 it needs `@nats-io/transport-node`, which requires Node.js 22 |
+
+---
+
+## 🏗️ Next: infrastructure
+
+Choices about where and how the project runs, besides the containers it already has (Mailpit, MinIO and the Grafana stack of OpenTelemetry are in their modules). Each one follows the rules of `addDocker()`: hardened containers, ports of auxiliary services on `127.0.0.1`, health checks.
+
+| Plugin | Description | Options |
+|--------|-------------|---------|
+| `reverse-proxy` | A container in front of the app: TLS, compression, request size and timeouts, static files; the app stops publishing its port and trusts the proxy headers (`trustProxy` on Fastify, `trust proxy` on Express) | nginx, Caddy (automatic TLS), Traefik |
+| `admin-tools` | Interfaces for the services of the project, only in development (a compose profile) | Adminer or pgAdmin, RedisInsight, Kafka UI, NATS dashboard |
+| `kubernetes` | Deployment, Service, Ingress, probes from the health routes, ConfigMap and Secret from `.env.example` | Plain manifests, Kustomize, Helm chart |
+| `backups` | Scheduled dumps of the project's databases, kept in a volume or in the storage bucket | PostgreSQL, MySQL, MongoDB |
+| `load-testing` | k6 scripts for the routes the project has (health, auth), run by a script and in CI | - |
 
 ---
 
@@ -134,8 +147,6 @@ Left out: Google Cloud TTS and Java Timed Lyrics (archived), Lyrics.kt and XM (n
 |--------|-------------|
 | `monorepo` | Nx/Turborepo setup with multiple apps |
 | `serverless` | AWS Lambda, Vercel, or Netlify deployment |
-| `grpc` | Protobuf + gRPC server/client setup |
-| `kafka` | Kafka transport for `microservices` |
 
 ---
 
