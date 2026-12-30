@@ -98,6 +98,7 @@ export const VERSION_CAPS: Partial<Record<PackageKey, string>> = {
 	keyv: "cache-manager 7 depends on keyv 5",
 	"@keyv/redis": "@keyv/redis 6 requires keyv 6, which cache-manager 7 does not use",
 	"better-sqlite3": "@prisma/adapter-better-sqlite3 and @nestwhats/platform-baileys accept only 12",
+	prisma: "@prisma/client and its adapters have no version 8 yet, and nestjs-prisma accepts up to 7",
 	graphql: "Apollo Server 5 and @nestjs/mercurius accept only graphql 16",
 	"@fastify/static": "@nestjs/swagger accepts up to version 10",
 	"@apollo/server": APOLLO_5,
