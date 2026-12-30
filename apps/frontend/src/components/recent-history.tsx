@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight, HistoryIcon, Trash2Icon, X } from "lucide-react";
+import { ArrowRight, HistoryIcon, Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
 	Button,
 	Dialog,
-	DialogClose,
+	DialogCloseButton,
 	DialogContent,
 	DialogDescription,
 	DialogTitle,
@@ -111,11 +111,7 @@ export function RecentHistory({ loadData }: Props) {
 						<DialogTitle className="text-base">{t("title")}</DialogTitle>
 						<DialogDescription className="text-[13px]">{t("description")}</DialogDescription>
 					</div>
-					<DialogClose asChild>
-						<Button type="button" variant="ghost" size="icon" aria-label={t("close")}>
-							<X />
-						</Button>
-					</DialogClose>
+					<DialogCloseButton />
 				</header>
 
 				{recentHistory.length > 0 ? (

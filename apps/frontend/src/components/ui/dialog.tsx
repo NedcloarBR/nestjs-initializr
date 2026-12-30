@@ -20,12 +20,28 @@ function DialogClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.C
 	return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
+/** The close button of every dialog: a bordered key, so it reads as a button before the pointer reaches it */
+function DialogCloseButton({ className }: { className?: string }) {
+	const t = useTranslations("Dialog");
+	return (
+		<DialogPrimitive.Close
+			aria-label={t("close")}
+			title={t("closeHint")}
+			className={cn(
+				"bg-background/60 text-muted-foreground hover:border-border-strong hover:bg-accent hover:text-heading focus-visible:ring-ring/50 grid size-9 shrink-0 cursor-pointer place-items-center rounded-[10px] border transition-[color,background-color,border-color,scale] duration-200 outline-none focus-visible:ring-[3px] active:scale-[0.97]",
+				className
+			)}>
+			<XIcon aria-hidden className="size-4" />
+		</DialogPrimitive.Close>
+	);
+}
+
 function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
 	return (
 		<DialogPrimitive.Overlay
 			data-slot="dialog-overlay"
 			className={cn(
-				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=open]:animate-in fixed inset-0 z-50 bg-black/55 backdrop-blur-[3px] data-[state=closed]:duration-150 data-[state=open]:duration-300",
+				"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=open]:animate-in fixed inset-0 z-50 bg-black/65 data-[state=closed]:duration-150 data-[state=open]:duration-200",
 				className
 			)}
 			{...props}
@@ -39,24 +55,18 @@ function DialogContent({
 	showClose = true,
 	...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { showClose?: boolean }) {
-	const t = useTranslations("Dialog");
 	return (
 		<DialogPortal data-slot="dialog-portal">
 			<DialogOverlay />
 			<DialogPrimitive.Content
 				data-slot="dialog-content"
 				className={cn(
-					"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.96] data-[state=open]:slide-in-from-bottom-3 data-[state=open]:ease-out-quint bg-card data-[state=closed]:animate-out data-[state=open]:animate-in fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-[0_24px_60px_rgb(0_0_0/0.35)] data-[state=closed]:duration-150 data-[state=open]:duration-400 sm:max-w-lg",
+					"data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-[0.98] data-[state=open]:zoom-in-[0.96] data-[state=open]:slide-in-from-bottom-3 data-[state=open]:ease-out-quint bg-card data-[state=closed]:animate-out data-[state=open]:animate-in fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-xl border p-6 shadow-[0_24px_60px_rgb(0_0_0/0.35)] data-[state=closed]:duration-150 data-[state=open]:duration-250 sm:max-w-lg",
 					className
 				)}
 				{...props}>
 				{children}
-				{showClose && (
-					<DialogPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
-						<XIcon />
-						<span className="sr-only">{t("close")}</span>
-					</DialogPrimitive.Close>
-				)}
+				{showClose && <DialogCloseButton className="absolute top-4 right-4" />}
 			</DialogPrimitive.Content>
 		</DialogPortal>
 	);
@@ -105,6 +115,7 @@ function DialogDescription({ className, ...props }: React.ComponentProps<typeof 
 export {
 	Dialog,
 	DialogClose,
+	DialogCloseButton,
 	DialogContent,
 	DialogDescription,
 	DialogFooter,

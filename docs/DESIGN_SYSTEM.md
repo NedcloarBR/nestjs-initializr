@@ -21,7 +21,7 @@ States use `text-warning`, `text-success`, `text-destructive` and `text-info`. B
 
 ## Utilities
 
-- `panel`: floating surfaces (header, sidebar), translucent with the panel glow.
+- `panel`: floating surfaces (header, sidebar), opaque with the panel glow. No `backdrop-filter` anywhere, panels or overlays: the browser blurs again on every frame of a scroll or an animation, which halved the frame rate on a slow CPU.
 - `bg-primary-gradient shadow-btn`: the main button and the icon tile of dialogs. One main button per area.
 - `--glow`: the radial red glow of the page, already applied to the body.
 
@@ -50,15 +50,15 @@ Motion answers what the reader does and shows what changed; nothing moves on its
 | --- | --- |
 | `ease-out-quint` | Default curve: fast start, long settle |
 | `ease-spring` | Only for a choice the reader just made (switch thumb, `animate-pop`) |
-| `enter-<n>` | The entrance of the page, once: header 0, sidebar 1, title 2, lead and rail 3, the form 4 (70 ms apart) |
+| `enter-<n>` | The entrance of the page, once: header 0, sidebar 1, title 2, lead and rail 3, the form 4 (50 ms apart, 500 ms each) |
 | `animate-pop` | Icon tile of a card the reader turned on (`useJustSelected`, never on load), copy confirmed |
 | `animate-swap` | Text that changes in place: counts (`key={count}`), commands, a new file in the editor |
 | `starting:` | Rows and chips that join a list (`starting:opacity-0 starting:-translate-x-2`) |
 
 - One highlight slides to the current item instead of each item lighting up: the sidebar (`useIndicator`) and the terminal tabs. Measure the element from the value it stands for (`a[href="#${current}"]`), so the effect really depends on it; Biome's autofix removes dependencies the body does not read.
 - Folders open by animating `grid-template-rows` from `0fr` to `1fr`; children mount on the first opening and stay, so closing slides too.
-- Dialogs zoom from 0.96 and rise a little in 400 ms, and close in 150 ms.
-- Durations: 200 ms for colors and presses, 300 ms for borders, shadows and rows, 400–500 ms for things that travel (indicators, dialogs).
+- Dialogs zoom from 0.96 and rise a little in 250 ms, and close in 150 ms; the overlay fades in 200 ms.
+- Durations: 200 ms for colors, presses and the borders of cards, 300 ms for rows, 400–500 ms only for things that travel across the page (indicators, folders). Anything the reader waits for before acting, such as a dialog, stays under 300 ms.
 - Buttons sink to `scale-[0.97]` while pressed; the main button grows its red shadow on hover.
 
 ## Details
@@ -83,7 +83,9 @@ Summary chips (choices of a card, stack of a recent project, `Prod`/`Dev`) are `
 
 ### Dialogs
 
-Dialogs of their own (preview, extra packages, recents) open with a header row: the icon in a `bg-primary-gradient shadow-btn` tile, title and description, and the close button (`DialogContent showClose={false}` with its own `DialogClose`). Lists scroll inside the dialog, and footers hold the counts and destructive actions. Searches look like the Ctrl K palette: an icon and a borderless input across the dialog.
+Dialogs of their own (preview, extra packages, recents, module options) open with a header row: the icon in a `bg-primary-gradient shadow-btn` tile, title and description, and `DialogCloseButton` (`DialogContent showClose={false}`), a bordered 36 px key with `Fechar (Esc)` as its title; every dialog closes with it, never with a bare icon. The search palette shows an `Esc` key at the end of its input instead. Lists scroll inside the dialog, and footers hold the counts and destructive actions. Searches look like the Ctrl K palette: an icon and a borderless input across the dialog.
+
+A dialog a card owns is mounted on its first opening, not with the card: dozens of closed dialogs would render again on every change of the form.
 
 While something loads, the dialog opens at once and shows a skeleton (`animate-pulse` bars) instead of waiting for the answer.
 

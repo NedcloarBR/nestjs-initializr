@@ -967,6 +967,7 @@
 		}
 	},
 	"Dialog": {
-		"close": "Close"
+		"close": "Close",
+		"closeHint": "Close (Esc)"
 	}
 }
