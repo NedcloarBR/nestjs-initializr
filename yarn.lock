@@ -3082,7 +3082,7 @@ __metadata:
     lint-staged: "npm:^17.7.1"
     lucide-react: "npm:^1.94.0"
     next: "npm:15.5.31"
-    next-intl: "npm:^4.17.4"
+    next-intl: "npm:^4.17.5"
     next-themes: "npm:^0.4.6"
     nx: "npm:24.1.1"
     postcss: "npm:8.5.35"
@@ -9256,9 +9256,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"next-intl@npm:^4.17.4":
-  version: 4.17.4
-  resolution: "next-intl@npm:4.17.4"
+"next-intl@npm:^4.17.5":
+  version: 4.17.5
+  resolution: "next-intl@npm:4.17.5"
   dependencies:
     "@eloqnt/extractor": "npm:~0.1.2"
     "@eloqnt/icu-minify": "npm:^4.16.1"
@@ -9276,7 +9276,7 @@ __metadata:
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/16394adfdf7cdef91d0c9b72e5861c73ee1845cf4fdff332b745e6596b49362a8c0312936204b1018a2d9ab232da5b33276cde4045c7b7ea310b71c58b351581
+  checksum: 10c0/84cecfb9ac3103ac522e1f1d1e55fa0b41772f046594d67d18ae4deaa1e81abdb1787f0186423b468b10d81abeb6b5c8222e578cbba26208d24272b0d2824004
   languageName: node
   linkType: hard
 

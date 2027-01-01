@@ -62,7 +62,7 @@
 		"keyv": "^6.2.0",
 		"lucide-react": "^1.94.0",
 		"next": "15.5.31",
-		"next-intl": "^4.17.4",
+		"next-intl": "^4.17.5",
 		"next-themes": "^0.4.6",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
